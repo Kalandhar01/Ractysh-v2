@@ -101,8 +101,7 @@ export function ConstructionDivisionExperience() {
       gsap.set(root.querySelectorAll("[data-construction-reveal]"), {
         clearProps: "all",
         opacity: 1,
-        y: 0,
-        filter: "blur(0px)"
+        y: 0
       });
       gsap.set(root.querySelectorAll("[data-timeline-progress]"), { scaleX: 1 });
       gsap.set(root.querySelectorAll("[data-timeline-step]"), { opacity: 1, y: 0 });
@@ -114,8 +113,8 @@ export function ConstructionDivisionExperience() {
       const heroCopy = gsap.utils.toArray<HTMLElement>("[data-construction-hero-copy]");
       const timelineSteps = gsap.utils.toArray<HTMLElement>("[data-timeline-step]");
 
-      gsap.set(revealItems, { opacity: 0, y: 34, filter: "blur(10px)", force3D: true });
-      gsap.set(heroCopy, { opacity: 0, y: 42, filter: "blur(12px)", force3D: true });
+      gsap.set(revealItems, { opacity: 0, y: 34, force3D: true });
+      gsap.set(heroCopy, { opacity: 0, y: 42, force3D: true });
       gsap.set(timelineSteps, { opacity: 0.45, y: 18, force3D: true });
       gsap.set("[data-timeline-progress]", { scaleX: 0, transformOrigin: "0% 50%", force3D: true });
 
@@ -124,7 +123,6 @@ export function ConstructionDivisionExperience() {
         .to(heroCopy, {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
           duration: 1.2,
           stagger: 0.12
         })
@@ -133,7 +131,6 @@ export function ConstructionDivisionExperience() {
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 1,
             stagger: 0.1
           },
@@ -166,7 +163,6 @@ export function ConstructionDivisionExperience() {
         gsap.to(item, {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
           duration: 0.92,
           delay: Math.min(index * 0.035, 0.18),
           ease: "power3.out",

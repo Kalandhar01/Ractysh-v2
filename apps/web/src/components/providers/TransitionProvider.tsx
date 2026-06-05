@@ -11,7 +11,6 @@ import {
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { gsap } from "gsap";
 import { BrandLogo } from "@/components/BrandLogo";
 import { PageTransition } from "@/components/providers/PageTransition";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
@@ -91,75 +90,85 @@ function RouteLoadingOverlay({ visible }: { visible: boolean }) {
   useEffect(() => {
     if (!visible || reduceMotion || !overlayRef.current) return;
 
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        "[data-route-loader-content]",
-        { scale: 1 },
-        { scale: 1.012, duration: 8, repeat: -1, yoyo: true, ease: "sine.inOut" }
-      );
+    let cancelled = false;
+    let ctx: { revert: () => void } | null = null;
 
-      gsap.fromTo(
-        "[data-route-loader-title]",
-        { opacity: 0.82 },
-        { opacity: 1, duration: 1.9, repeat: -1, yoyo: true, ease: "sine.inOut" }
-      );
+    void import("gsap").then(({ gsap }) => {
+      if (cancelled || !overlayRef.current) return;
 
-      gsap.to("[data-route-loader-depth='far']", {
-        x: 10,
-        y: -8,
-        opacity: 0.42,
-        duration: 9,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut"
-      });
+      ctx = gsap.context(() => {
+        gsap.fromTo(
+          "[data-route-loader-content]",
+          { scale: 1 },
+          { scale: 1.012, duration: 8, repeat: -1, yoyo: true, ease: "sine.inOut" }
+        );
 
-      gsap.to("[data-route-loader-depth='mid']", {
-        x: -6,
-        y: 7,
-        opacity: 0.72,
-        duration: 7,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut"
-      });
+        gsap.fromTo(
+          "[data-route-loader-title]",
+          { opacity: 0.82 },
+          { opacity: 1, duration: 1.9, repeat: -1, yoyo: true, ease: "sine.inOut" }
+        );
 
-      gsap.fromTo(
-        "[data-route-loader-particle]",
-        { y: 5, opacity: 0.14 },
-        {
-          y: -5,
-          opacity: 0.48,
-          duration: 2.2,
+        gsap.to("[data-route-loader-depth='far']", {
+          x: 10,
+          y: -8,
+          opacity: 0.42,
+          duration: 9,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        gsap.to("[data-route-loader-depth='mid']", {
+          x: -6,
+          y: 7,
+          opacity: 0.72,
+          duration: 7,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        gsap.fromTo(
+          "[data-route-loader-particle]",
+          { y: 5, opacity: 0.14 },
+          {
+            y: -5,
+            opacity: 0.48,
+            duration: 2.2,
+            repeat: -1,
+            yoyo: true,
+            stagger: 0.18,
+            ease: "sine.inOut"
+          }
+        );
+
+        gsap.to("[data-route-loader-light]", {
+          xPercent: 24,
+          yPercent: -18,
+          opacity: 0.74,
+          duration: 12,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut"
+        });
+
+        gsap.to("[data-route-loader-node]", {
+          scale: 1.32,
+          opacity: 0.96,
+          duration: 0.9,
           repeat: -1,
           yoyo: true,
           stagger: 0.18,
-          ease: "sine.inOut"
-        }
-      );
+          ease: "power3.out"
+        });
+      }, overlayRef);
+    });
 
-      gsap.to("[data-route-loader-light]", {
-        xPercent: 24,
-        yPercent: -18,
-        opacity: 0.74,
-        duration: 12,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut"
-      });
-
-      gsap.to("[data-route-loader-node]", {
-        scale: 1.32,
-        opacity: 0.96,
-        duration: 0.9,
-        repeat: -1,
-        yoyo: true,
-        stagger: 0.18,
-        ease: "power3.out"
-      });
-    }, overlayRef);
-
-    return () => ctx.revert();
+    return () => {
+      cancelled = true;
+      ctx?.revert();
+    };
   }, [visible, reduceMotion]);
 
   return (
@@ -171,21 +180,21 @@ function RouteLoadingOverlay({ visible }: { visible: boolean }) {
           role="status"
           aria-live="polite"
           aria-label="Loading the next Ractysh page"
-          initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.992, filter: "blur(10px)" }}
+          initial={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: 0.992 }}
           animate={
             reduceMotion
               ? { opacity: 1 }
-              : { opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.46, ease: premiumEase } }
+              : { opacity: 1, scale: 1, transition: { duration: 0.46, ease: premiumEase } }
           }
           exit={
             reduceMotion
               ? { opacity: 0 }
-              : { opacity: 0, scale: 1.03, filter: "blur(16px)", transition: { duration: 0.9, ease: premiumEase } }
+              : { opacity: 0, scale: 1.03, transition: { duration: 0.9, ease: premiumEase } }
           }
           style={{
             backfaceVisibility: "hidden",
             transform: "translateZ(0)",
-            willChange: "opacity, transform, filter"
+            willChange: "opacity, transform"
           }}
         >
           <div className="route-loader-motion-bg" aria-hidden="true">
@@ -240,11 +249,10 @@ function RouteLoadingOverlay({ visible }: { visible: boolean }) {
                   className="route-loader-status"
                   animate={
                     reduceMotion
-                      ? { opacity: 1, y: 0, filter: "blur(0px)" }
+                      ? { opacity: 1, y: 0 }
                       : {
                           opacity: [0, 1, 1, 0],
-                          y: [10, 0, 0, -10],
-                          filter: ["blur(8px)", "blur(0px)", "blur(0px)", "blur(8px)"]
+                          y: [10, 0, 0, -10]
                         }
                   }
                   transition={{

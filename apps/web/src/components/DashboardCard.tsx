@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { CalendarDays, Check, Hourglass, LockKeyhole, ShieldCheck, Star, UserRound } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
@@ -20,7 +21,7 @@ interface DashboardCardProps {
   statusMotionDelay?: number;
 }
 
-function OperationBadge({ label, compact = false, showcase = false }: { label: string; compact?: boolean; showcase?: boolean }) {
+const OperationBadge = memo(function OperationBadge({ label, compact = false, showcase = false }: { label: string; compact?: boolean; showcase?: boolean }) {
   const sizeClasses = compact
     ? showcase
       ? "h-[3.05rem] w-[3.05rem] rounded-lg"
@@ -98,9 +99,9 @@ function OperationBadge({ label, compact = false, showcase = false }: { label: s
       {label}
     </div>
   );
-}
+});
 
-export function DashboardCard({
+export const DashboardCard = memo(function DashboardCard({
   title,
   eyebrow,
   status,
@@ -161,19 +162,12 @@ export function DashboardCard({
         <motion.p
           data-mobile-dashboard-status
           className={cn("font-semibold", compact ? (showcase ? "text-[0.72rem]" : "text-[0.62rem] md:text-[0.72rem]") : "text-sm", status === "Ongoing" ? "text-[#178b61]" : "text-[#5967d9]")}
-          initial={animateStatus ? { opacity: 0, textShadow: "0 0 0 rgba(198,164,91,0)" } : false}
+          initial={animateStatus ? { opacity: 0 } : false}
           animate={
             animateStatus
               ? statusMotionState === "visible"
-                ? {
-                    opacity: 1,
-                    textShadow: [
-                      "0 0 0 rgba(198,164,91,0)",
-                      "0 0 14px rgba(198,164,91,0.34)",
-                      "0 0 0 rgba(198,164,91,0)"
-                    ]
-                  }
-                : { opacity: 0, textShadow: "0 0 0 rgba(198,164,91,0)" }
+                ? { opacity: 1 }
+                : { opacity: 0 }
               : undefined
           }
           transition={{ delay: statusMotionDelay, duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
@@ -209,4 +203,4 @@ export function DashboardCard({
       </div>
     </article>
   );
-}
+});

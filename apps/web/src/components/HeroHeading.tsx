@@ -32,13 +32,29 @@ export function HeroHeading({ hero, isReady, onTypingComplete }: HeroHeadingProp
 
   const [visibleCharacters, setVisibleCharacters] = useState(0);
   const [hasTyped, setHasTyped] = useState(false);
+  const [useCompositorReveal, setUseCompositorReveal] = useState(false);
   const isTyping = isReady && !hasTyped;
   let characterIndex = 0;
+
+  useEffect(() => {
+    const media = window.matchMedia("(max-width: 767px)");
+    const updateRevealMode = () => setUseCompositorReveal(media.matches);
+
+    updateRevealMode();
+    media.addEventListener("change", updateRevealMode);
+    return () => media.removeEventListener("change", updateRevealMode);
+  }, []);
 
   useEffect(() => {
     if (!isReady) {
       setVisibleCharacters(0);
       setHasTyped(false);
+      return;
+    }
+
+    if (useCompositorReveal) {
+      setVisibleCharacters(headlineCharacterCount);
+      setHasTyped(true);
       return;
     }
 
@@ -65,7 +81,7 @@ export function HeroHeading({ hero, isReady, onTypingComplete }: HeroHeadingProp
         window.clearTimeout(timeoutId);
       }
     };
-  }, [isReady]);
+  }, [isReady, useCompositorReveal]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -93,7 +109,7 @@ export function HeroHeading({ hero, isReady, onTypingComplete }: HeroHeadingProp
   }, []);
 
   return (
-    <div className={cn("hero-copy mx-auto max-w-[72rem] text-center", isReady ? "opacity-100" : "opacity-0")}>
+    <div className={cn("hero-copy mx-auto max-w-[72rem] text-center", isReady ? "opacity-100" : "opacity-0", useCompositorReveal && "hero-copy-mobile-reveal")}>
       <div
         data-hero-eyebrow
         className="mb-6 inline-flex items-center gap-4 text-[0.88rem] font-medium text-[#343434]"

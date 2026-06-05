@@ -57,7 +57,6 @@ export function BrandLogo({
         fill
         priority={priority}
         sizes={renderedSizes[size]}
-        unoptimized
         className={cn("object-contain", imageClassName)}
       />
     </span>

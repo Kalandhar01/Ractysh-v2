@@ -450,7 +450,7 @@ export function RealEstateLuxuryPage() {
     if (!root) return;
 
     if (reduceMotion) {
-      gsap.set(root.querySelectorAll("[data-real-reveal]"), { autoAlpha: 1, y: 0, filter: "blur(0px)" });
+      gsap.set(root.querySelectorAll("[data-real-reveal]"), { autoAlpha: 1, y: 0 });
       return;
     }
 
@@ -458,11 +458,10 @@ export function RealEstateLuxuryPage() {
       gsap.utils.toArray<HTMLElement>("[data-real-reveal]").forEach((element, index) => {
         gsap.fromTo(
           element,
-          { autoAlpha: 0, y: 42, filter: "blur(8px)" },
+          { autoAlpha: 0, y: 42 },
           {
             autoAlpha: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.95,
             delay: (index % 4) * 0.04,
             ease: "power3.out",
@@ -544,16 +543,16 @@ export function RealEstateLuxuryPage() {
             </motion.p>
             <h1 className="mt-8 font-display text-[clamp(4rem,8vw,8.35rem)] font-semibold leading-[0.85] tracking-[0] text-[#15110d]">
               <motion.span
-                initial={{ opacity: 0, y: 46, filter: "blur(10px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                initial={{ opacity: 0, y: 46 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.05, delay: 0.08, ease }}
                 className="block"
               >
                 Invest In
               </motion.span>
               <motion.span
-                initial={{ opacity: 0, y: 46, filter: "blur(10px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                initial={{ opacity: 0, y: 46 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1.05, delay: 0.18, ease }}
                 className="block text-[#9d742a]"
               >

@@ -187,8 +187,8 @@ export function FinalCTASection() {
       >
         <div>
           <motion.p
-            initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.64 }}
             transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
             className="text-[0.78rem] font-semibold uppercase tracking-[0.26em] text-[#9A7428]"
@@ -203,8 +203,8 @@ export function FinalCTASection() {
               <motion.span
                 key={line}
                 aria-hidden="true"
-                initial={{ opacity: 0, y: 80, filter: "blur(8px)" }}
-                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                initial={{ opacity: 0, y: 80 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.62 }}
                 transition={{ duration: 1.2, delay: 0.08 + index * 0.11, ease: [0.22, 1, 0.36, 1] }}
                 className={index === headingLines.length - 1 ? "block text-[#74675b]" : "block"}

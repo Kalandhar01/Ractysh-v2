@@ -541,9 +541,9 @@ function ConnectedTeamsCopy({
   return (
     <motion.div
       key={experience.title}
-      initial={{ opacity: 0, y: 80, scale: 0.92, filter: "blur(10px)" }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: -26, filter: "blur(8px)" }}
+      initial={{ opacity: 0, y: 80, scale: 0.92 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -26 }}
       transition={{ duration: shouldReduceMotion ? 0 : 1.2, ease }}
       className="pl-3 will-change-[opacity,transform,filter]"
     >
@@ -624,9 +624,9 @@ function ConnectedTeamsVisual({ phase }: { phase: number }) {
     <motion.div
       ref={rootRef}
       data-connected-teams-visual
-      initial={{ opacity: 0, y: 42, scale: 0.96, filter: "blur(8px)" }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: -24, filter: "blur(8px)" }}
+      initial={{ opacity: 0, y: 42, scale: 0.96 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: -24 }}
       transition={{ duration: shouldReduceMotion ? 0 : 0.9, ease }}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
@@ -902,8 +902,8 @@ function ConnectedTeamsVisual({ phase }: { phase: number }) {
               initial={false}
               animate={
                 nodeActive
-                  ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
-                  : { opacity: 0, y: 80, scale: 0.92, filter: "blur(10px)" }
+                  ? { opacity: 1, y: 0, scale: 1 }
+                  : { opacity: 0, y: 80, scale: 0.92 }
               }
               transition={{ duration: shouldReduceMotion ? 0 : 1.2, ease }}
               className="connected-team-node-position absolute will-change-[opacity,transform,filter]"
@@ -1128,8 +1128,7 @@ function LifeStoryVisual({ activeIndex }: { activeIndex: number }) {
                 ? {
                     opacity: activeIndex === index ? 1 : 0,
                     visibility: activeIndex === index ? "visible" : "hidden",
-                    transform: "none",
-                    filter: "blur(0px)"
+                    transform: "none"
                   }
                 : undefined
             }
@@ -1491,13 +1490,13 @@ export function PremiumCareersPage() {
         const storyDuration = totalSegments + 0.95;
 
         gsap.set([lifeGrid, lifeGlow, lifeBackdrop].filter(Boolean), { force3D: true });
-        gsap.set(copyPanels, { autoAlpha: 0, y: lifePanelY, filter: "blur(10px)", force3D: true });
-        gsap.set(allCopyItems, { autoAlpha: 0, y: lifeItemY, filter: "blur(10px)", force3D: true });
-        gsap.set(visualLayers, { autoAlpha: 0, scale: 1.035, filter: "blur(8px)", force3D: true });
+        gsap.set(copyPanels, { autoAlpha: 0, y: lifePanelY, force3D: true });
+        gsap.set(allCopyItems, { autoAlpha: 0, y: lifeItemY, force3D: true });
+        gsap.set(visualLayers, { autoAlpha: 0, scale: 1.035, force3D: true });
         gsap.set(visualImages, { scale: 1.14, xPercent: 1, yPercent: -1, force3D: true });
-        gsap.set(allGlass, { autoAlpha: 0, y: lifeGlassY, scale: lifeGlassScale, filter: "blur(10px)", force3D: true });
+        gsap.set(allGlass, { autoAlpha: 0, y: lifeGlassY, scale: lifeGlassScale, force3D: true });
         gsap.set(networkRoutes, { opacity: 0, strokeDasharray: 1, strokeDashoffset: 1 });
-        gsap.set(networkNodes, { autoAlpha: 0, y: networkHiddenY, scale: networkHiddenScale, filter: "blur(8px)", force3D: true });
+        gsap.set(networkNodes, { autoAlpha: 0, y: networkHiddenY, scale: networkHiddenScale, force3D: true });
         gsap.set(progressFill, { scaleY: 0, transformOrigin: "top center", force3D: true });
         gsap.set(progressGlow, { autoAlpha: 0.34, yPercent: 0, force3D: true });
         gsap.set(menuButtons, { opacity: (index) => (index === 0 ? 1 : 0.54), force3D: true });
@@ -1506,14 +1505,14 @@ export function PremiumCareersPage() {
 
         if (copyPanels[0]) {
           const firstItems = gsap.utils.toArray<HTMLElement>("[data-life-copy-item]", copyPanels[0]);
-          gsap.set(copyPanels[0], { autoAlpha: 1, y: 0, filter: "blur(0px)" });
-          gsap.set(firstItems, { autoAlpha: 1, y: 0, filter: "blur(0px)" });
+          gsap.set(copyPanels[0], { autoAlpha: 1, y: 0 });
+          gsap.set(firstItems, { autoAlpha: 1, y: 0 });
         }
 
         if (visualLayers[0]) {
           const firstGlass = gsap.utils.toArray<HTMLElement>("[data-life-glass]", visualLayers[0]);
-          gsap.set(visualLayers[0], { autoAlpha: 1, scale: 1, filter: "blur(0px)" });
-          gsap.set(firstGlass, { autoAlpha: 1, y: 0, scale: lifeGlassScale, filter: "blur(0px)" });
+          gsap.set(visualLayers[0], { autoAlpha: 1, scale: 1 });
+          gsap.set(firstGlass, { autoAlpha: 1, y: 0, scale: lifeGlassScale });
         }
 
         const lifeTimeline = gsap.timeline({
@@ -1606,7 +1605,6 @@ export function PremiumCareersPage() {
             {
               autoAlpha: 0,
               y: -26,
-              filter: "blur(8px)",
               duration: 0.52,
               stagger: 0.03
             },
@@ -1617,29 +1615,26 @@ export function PremiumCareersPage() {
             {
               autoAlpha: 0,
               y: -34,
-              filter: "blur(10px)",
               duration: 0.76
             },
             position - 0.52
           );
           lifeTimeline.fromTo(
             currentCopy,
-            { autoAlpha: 0, y: lifePanelY, filter: "blur(10px)" },
+            { autoAlpha: 0, y: lifePanelY },
             {
               autoAlpha: 1,
               y: 0,
-              filter: "blur(0px)",
               duration: 0.92
             },
             position - 0.5
           );
           lifeTimeline.fromTo(
             currentItems,
-            { autoAlpha: 0, y: lifeItemY, filter: "blur(10px)" },
+            { autoAlpha: 0, y: lifeItemY },
             {
               autoAlpha: 1,
               y: 0,
-              filter: "blur(0px)",
               duration: 0.84,
               stagger: 0.08
             },
@@ -1652,7 +1647,6 @@ export function PremiumCareersPage() {
               autoAlpha: 0,
               y: isMobileViewport ? -14 : -20,
               scale: lifeGlassScale,
-              filter: "blur(8px)",
               duration: 0.56,
               stagger: 0.04
             },
@@ -1663,18 +1657,16 @@ export function PremiumCareersPage() {
             {
               autoAlpha: 0,
               scale: 1.018,
-              filter: "blur(8px)",
               duration: 1.05
             },
             position - 0.62
           );
           lifeTimeline.fromTo(
             currentLayer,
-            { autoAlpha: 0, scale: 1.035, filter: "blur(8px)" },
+            { autoAlpha: 0, scale: 1.035 },
             {
               autoAlpha: 1,
               scale: 1,
-              filter: "blur(0px)",
               duration: 1.08
             },
             position - 0.62
@@ -1693,12 +1685,11 @@ export function PremiumCareersPage() {
           );
           lifeTimeline.fromTo(
             currentGlass,
-            { autoAlpha: 0, y: lifeGlassY, scale: lifeGlassScale, filter: "blur(10px)" },
+            { autoAlpha: 0, y: lifeGlassY, scale: lifeGlassScale },
             {
               autoAlpha: 1,
               y: 0,
               scale: lifeGlassScale,
-              filter: "blur(0px)",
               duration: 0.92,
               stagger: 0.08
             },
@@ -1747,7 +1738,6 @@ export function PremiumCareersPage() {
             autoAlpha: 1,
             y: 0,
             scale: networkVisibleScale,
-            filter: "blur(0px)",
             duration: 0.9,
             stagger: 0.09
           },
@@ -1904,8 +1894,8 @@ export function PremiumCareersPage() {
                 {["Build the", "future of", "enterprise", "excellence."].map((line, index) => (
                   <motion.span
                     key={line}
-                    initial={{ opacity: 0, y: 46, filter: "blur(10px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    initial={{ opacity: 0, y: 46 }}
+                    animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.92, delay: 0.08 + index * 0.08, ease }}
                     className="block whitespace-nowrap will-change-[opacity,transform,filter]"
                   >
@@ -1917,8 +1907,8 @@ export function PremiumCareersPage() {
                 {["Build the", "future of", "enterprise", "excellence."].map((line, index) => (
                   <motion.span
                     key={line}
-                    initial={{ opacity: 0, y: 46, filter: "blur(10px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    initial={{ opacity: 0, y: 46 }}
+                    animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.92, delay: 0.08 + index * 0.08, ease }}
                     className="block whitespace-nowrap will-change-[opacity,transform,filter]"
                   >
@@ -1990,8 +1980,8 @@ export function PremiumCareersPage() {
           </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 28, scale: 0.98, filter: "blur(8px)" }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            initial={{ opacity: 0, y: 28, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 1.05, delay: 0.24, ease }}
             onPointerMove={handleHeroPointerMove}
             onPointerLeave={handleHeroPointerLeave}
@@ -2265,8 +2255,7 @@ export function PremiumCareersPage() {
                         ? {
                             opacity: activeLifeIndex === index ? 1 : 0,
                             visibility: activeLifeIndex === index ? "visible" : "hidden",
-                            transform: "none",
-                            filter: "blur(0px)"
+                            transform: "none"
                           }
                         : undefined
                     }

@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Sparkles, X } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { EnterpriseBriefingSubscribe, subscribedStorageKey, type SubscribeInteractionStatus } from "@/components/EnterpriseBriefingSubscribe";
+import type { SubscribeInteractionStatus } from "@/components/EnterpriseBriefingSubscribe";
 import type { SubscriptionPopupContent } from "@/lib/types";
 
 interface SubscriptionPopupProps {
@@ -15,6 +16,7 @@ const popupDelayMs = 15_000;
 const autoCloseDelayMs = 24_000;
 const sessionStorageKey = "ractysh-subscription-popup-shown-session";
 const emailStorageKey = "ractysh-subscription-email";
+const subscribedStorageKey = "ractysh_subscribed";
 const popupTitle = "Subscribe for premium ecosystem updates.";
 const popupDescription =
   "Receive updates on Architecture, Construction, Real Estate, Export-Import, OTC Exchange and enterprise systems.";
@@ -26,6 +28,11 @@ const popupSparkles = [
   { left: "58%", top: "28%", delay: 0.18, x: 10, y: -20 },
   { left: "78%", top: "62%", delay: 0.3, x: 16, y: -26 }
 ];
+
+const EnterpriseBriefingSubscribe = dynamic(
+  () => import("@/components/EnterpriseBriefingSubscribe").then((mod) => mod.EnterpriseBriefingSubscribe),
+  { ssr: false }
+);
 
 function hasStoredSubscription() {
   try {
@@ -55,9 +62,9 @@ function PopupSubscriptionSuccess() {
   return (
     <motion.div
       key="popup-subscription-success"
-      initial={{ opacity: 0, y: 16, scale: 0.98, filter: "blur(8px)" }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: 12, scale: 0.985, filter: "blur(8px)" }}
+      initial={{ opacity: 0, y: 16, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 12, scale: 0.985 }}
       transition={{ duration: 0.72, ease: popupEase }}
       className="relative flex min-h-[15rem] flex-col items-center justify-center overflow-hidden rounded-[16px] border border-[#d6b45f]/24 bg-[#fffaf0]/72 px-5 py-7 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.74)]"
       role="status"
@@ -167,7 +174,7 @@ export function SubscriptionPopup({ popup }: SubscriptionPopupProps) {
         <motion.div
           initial={{ opacity: 0, y: -30, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -18, scale: 0.97, filter: "blur(6px)" }}
+          exit={{ opacity: 0, y: -18, scale: 0.97 }}
           transition={{ duration: 0.6, ease: popupEase }}
           className="fixed inset-x-4 bottom-4 z-[9999] w-auto sm:inset-x-auto sm:bottom-auto sm:right-6 sm:top-[7.75rem] sm:w-[360px] lg:right-6 lg:top-[8rem]"
           role="dialog"
@@ -203,9 +210,9 @@ export function SubscriptionPopup({ popup }: SubscriptionPopupProps) {
                 ) : (
                   <motion.div
                     key="popup-subscription-form"
-                    initial={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, y: 12, filter: "blur(6px)" }}
+                    initial={{ opacity: 1, y: 0 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 12 }}
                     transition={{ duration: 0.36, ease: popupEase }}
                   >
                     <button

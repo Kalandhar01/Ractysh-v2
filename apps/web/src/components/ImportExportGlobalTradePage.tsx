@@ -222,24 +222,23 @@ export function ImportExportGlobalTradePage() {
         .timeline({ defaults: { ease: "power4.out" } })
         .fromTo(
           heroItems,
-          { opacity: 0, y: 34, filter: "blur(7px)" },
-          { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.86, stagger: 0.08 }
+          { opacity: 0, y: 34 },
+          { opacity: 1, y: 0, duration: 0.86, stagger: 0.08 }
         )
         .fromTo(
           "[data-hero-globe]",
-          { opacity: 0, x: 34, scale: 0.985, filter: "blur(8px)" },
-          { opacity: 1, x: 0, scale: 1, filter: "blur(0px)", duration: 1.05 },
+          { opacity: 0, x: 34, scale: 0.985 },
+          { opacity: 1, x: 0, scale: 1, duration: 1.05 },
           "-=0.62"
         );
 
       revealItems.forEach((item, index) => {
         gsap.fromTo(
           item,
-          { opacity: 0, y: 42, filter: "blur(7px)" },
+          { opacity: 0, y: 42 },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.88,
             delay: Math.min(index * 0.018, 0.16),
             ease: "power3.out",
@@ -838,9 +837,8 @@ function GlobalTradeShowcaseSection() {
                 alt={panel.alt}
                 fill
                 sizes="100vw"
-                quality={95}
+                quality={86}
                 priority={index === 0}
-                unoptimized
                 className="trade-panel-image object-cover"
                 style={{ objectPosition: panel.objectPosition }}
               />
@@ -927,8 +925,7 @@ function TradeEcosystemLayoutGrid() {
                 alt={block.alt}
                 fill
                 sizes="(min-width: 1024px) 34vw, (min-width: 768px) 50vw, 100vw"
-                quality={95}
-                unoptimized
+                quality={86}
                 className="object-cover"
               />
 
@@ -972,8 +969,7 @@ function TradeEcosystemLayoutGrid() {
                   alt={selectedBlock.detailAlt}
                   fill
                   sizes="(min-width: 768px) 42vw, 100vw"
-                  quality={95}
-                  unoptimized
+                  quality={86}
                   className="object-cover"
                 />
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,18,15,0.08),rgba(23,18,15,0.54))]" />
@@ -1042,8 +1038,7 @@ function EnterpriseAdvantageSection() {
                     alt={story.alt}
                     fill
                     sizes="(min-width: 1024px) 48vw, 100vw"
-                    quality={95}
-                    unoptimized
+                    quality={86}
                     className="object-cover"
                   />
                   <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(23,18,15,0.04),rgba(23,18,15,0.42))]" />

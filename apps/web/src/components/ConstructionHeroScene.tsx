@@ -43,7 +43,7 @@ export default function ConstructionHeroScene({ pointerRef, progressRef, reduceM
   return (
     <Canvas
       className="h-full w-full"
-      dpr={[1, 1.5]}
+      dpr={[1, 1.25]}
       gl={{
         alpha: true,
         antialias: true,
@@ -92,7 +92,7 @@ export default function ConstructionHeroScene({ pointerRef, progressRef, reduceM
           far={3.8}
           resolution={256}
           position={[0.7, -1.12, 0]}
-          frames={reduceMotion ? 1 : Infinity}
+          frames={1}
         />
         <AdaptiveDpr pixelated />
         <Preload all />

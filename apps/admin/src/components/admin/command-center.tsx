@@ -923,7 +923,7 @@ function OpeningExperience({ data, active }: { data: AdminCommandCenterData; act
     <motion.section
       className="fixed inset-0 z-[100] overflow-hidden bg-[#080808] text-[#F5F5F5]"
       initial={{ opacity: 1 }}
-      exit={{ opacity: 0, filter: "blur(10px)", scale: 1.015 }}
+      exit={{ opacity: 0, scale: 1.015 }}
       transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       aria-label="Ractysh Command Center opening"
     >
@@ -960,8 +960,8 @@ function OpeningExperience({ data, active }: { data: AdminCommandCenterData; act
       <div className="relative z-10 flex min-h-screen items-center justify-center px-5 py-8">
         <div className="grid w-full max-w-6xl gap-8">
           <motion.div
-            initial={{ opacity: 0, y: 18, filter: "blur(12px)" }}
-            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             className="mx-auto grid max-w-3xl justify-items-center text-center"
           >
@@ -977,8 +977,8 @@ function OpeningExperience({ data, active }: { data: AdminCommandCenterData; act
               {divisions.map((division, index) => (
                 <motion.div
                   key={division}
-                  initial={{ opacity: 0, y: 14, filter: "blur(14px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.62, delay: 0.55 + index * 0.22, ease: [0.22, 1, 0.36, 1] }}
                   className="flex items-center gap-3 rounded-[8px] border border-[#232323]/80 bg-[#111111]/75 px-4 py-3 backdrop-blur"
                 >

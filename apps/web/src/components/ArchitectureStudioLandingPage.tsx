@@ -83,18 +83,17 @@ export function ArchitectureStudioLandingPage() {
       const revealItems = gsap.utils.toArray<HTMLElement>("[data-arch-hero-reveal]");
 
       if (reduceMotion) {
-        gsap.set(revealItems, { opacity: 1, y: 0, filter: "blur(0px)", clearProps: "transform" });
+        gsap.set(revealItems, { opacity: 1, y: 0, clearProps: "transform" });
         return;
       }
 
-      gsap.set(revealItems, { opacity: 0, y: 34, filter: "blur(10px)", force3D: true });
+      gsap.set(revealItems, { opacity: 0, y: 34, force3D: true });
 
       gsap
         .timeline({ defaults: { ease: "power4.out" } })
         .to(revealItems, {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
           duration: 1.08,
           stagger: 0.11
         });

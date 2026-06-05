@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { fallbackContent } from "@/data/fallbackContent";
 import type { ConsultationRequest, SiteContent } from "@/lib/types";
 
@@ -191,7 +192,7 @@ function normalizeSiteContent(payload: Partial<SiteContent> | null | undefined):
   };
 }
 
-export async function getSiteContent(): Promise<SiteContent> {
+export const getSiteContent = cache(async function getSiteContent(): Promise<SiteContent> {
   try {
     const response = await fetch(`${API_URL}/api/site`, {
       cache: "no-store",
@@ -203,9 +204,9 @@ export async function getSiteContent(): Promise<SiteContent> {
   } catch {
     return fallbackContent;
   }
-}
+});
 
-export async function getExecutiveIntelligence(): Promise<ExecutiveIntelligencePayload | null> {
+export const getExecutiveIntelligence = cache(async function getExecutiveIntelligence(): Promise<ExecutiveIntelligencePayload | null> {
   try {
     const response = await fetch(`${serverApiUrl()}/api/newsletters?limit=6`, {
       cache: "no-store",
@@ -217,7 +218,7 @@ export async function getExecutiveIntelligence(): Promise<ExecutiveIntelligenceP
   } catch {
     return null;
   }
-}
+});
 
 export async function getNewsletterBySlug(slug: string): Promise<NewsletterSummary | null> {
   try {

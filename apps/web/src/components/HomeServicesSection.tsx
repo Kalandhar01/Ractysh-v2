@@ -130,7 +130,7 @@ export function HomeServicesSection() {
       const panelDepth = panels.map((panel) => gsap.utils.toArray<HTMLElement>("[data-service-depth]", panel));
 
       gsap.set(section, { force3D: true });
-      gsap.set(introItems, { opacity: 0, y: 36, filter: "blur(10px)", force3D: true });
+      gsap.set(introItems, { opacity: 0, y: 36, force3D: true });
       gsap.set(panels, {
         opacity: 0,
         xPercent: 42,
@@ -146,7 +146,7 @@ export function HomeServicesSection() {
       gsap.set(images, { scale: 1.22, xPercent: 0, yPercent: 0, filter: "saturate(0.78) contrast(1.08)", force3D: true });
       gsap.set(curtains, { xPercent: 0, force3D: true });
       gsap.set(depthLayers, { yPercent: 0, xPercent: 0, force3D: true });
-      gsap.set(panelCopyItems.flat(), { opacity: 0, y: 28, filter: "blur(8px)", force3D: true });
+      gsap.set(panelCopyItems.flat(), { opacity: 0, y: 28, force3D: true });
       gsap.set(panelWords.flat(), { opacity: 0, yPercent: 112, rotateX: -20, transformOrigin: "50% 100%", force3D: true });
       gsap.set(markerFills, { scaleX: 0, transformOrigin: "0% 50%", force3D: true });
       gsap.set(markerLabels, { opacity: 0.42, color: "rgba(239, 230, 214, 0.56)" });
@@ -163,7 +163,7 @@ export function HomeServicesSection() {
         force3D: true
       });
       gsap.set(finalImages, { scale: 1.16, xPercent: 7, force3D: true });
-      gsap.set(finalCopy, { opacity: 0, y: 22, filter: "blur(8px)", force3D: true });
+      gsap.set(finalCopy, { opacity: 0, y: 22, force3D: true });
 
       let currentProgressIndex = -1;
 
@@ -289,7 +289,6 @@ export function HomeServicesSection() {
             {
               opacity: 1,
               y: 0,
-              filter: "blur(0px)",
               stagger: 0.08,
               duration: 0.74,
               ease: "power3.out"
@@ -358,7 +357,6 @@ export function HomeServicesSection() {
             {
               opacity: 0,
               y: -22,
-              filter: "blur(8px)",
               stagger: 0.035,
               duration: 0.45,
               ease: "power2.in"
@@ -401,7 +399,6 @@ export function HomeServicesSection() {
         .to(introItems, {
           opacity: 1,
           y: 0,
-          filter: "blur(0px)",
           stagger: 0.09,
           duration: 0.9,
           ease: "power4.out"
@@ -427,7 +424,6 @@ export function HomeServicesSection() {
           {
             opacity: 0,
             y: -28,
-            filter: "blur(8px)",
             duration: 0.68,
             ease: "power2.inOut"
           },
@@ -497,7 +493,6 @@ export function HomeServicesSection() {
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             stagger: 0.05,
             duration: 0.72,
             ease: "power3.out"

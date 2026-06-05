@@ -245,8 +245,8 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
           <div className="relative z-20 mx-auto flex min-h-[100svh] w-full max-w-[92rem] items-end px-5 pb-12 pt-[7.25rem]">
             <div data-founder-identity-overlay className="max-w-[42rem] pb-1">
               <motion.p
-                initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.78, delay: 0.64, ease: motionEase }}
                 className="text-[0.72rem] font-bold uppercase leading-none tracking-[0] text-[#d7c08b] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:text-[0.78rem]"
               >
@@ -254,8 +254,8 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
               </motion.p>
 
               <motion.h1
-                initial={{ opacity: 0, y: 28, filter: "blur(10px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                initial={{ opacity: 0, y: 28 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.96, delay: 0.8, ease: motionEase }}
                 className="mt-4 max-w-[38rem] bg-[linear-gradient(112deg,#fff5df_0%,#e2c98d_29%,#b88d49_52%,#f8ead0_73%,#caa762_100%)] bg-clip-text font-display text-[2.1rem] font-semibold uppercase leading-[0.95] tracking-[0] text-transparent drop-shadow-[0_14px_34px_rgba(0,0,0,0.5)] sm:text-[2.7rem]"
               >
@@ -271,8 +271,8 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
               />
 
               <motion.p
-                initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.86, delay: 1.08, ease: motionEase }}
                 className="mt-5 max-w-[31rem] !font-display text-[1.22rem] font-medium leading-[1.18] tracking-[0] text-[#f4e4c2] drop-shadow-[0_10px_24px_rgba(0,0,0,0.48)] sm:text-[1.4rem]"
               >
@@ -285,8 +285,8 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
         <div className="relative hidden min-h-[100svh] overflow-hidden md:flex md:flex-col md:px-8 md:pb-16 md:pt-[7.25rem] lg:hidden">
           <FounderHeroAtmosphere />
           <motion.div
-            initial={{ opacity: 0, y: 26, scale: 0.985, filter: "blur(10px)" }}
-            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            initial={{ opacity: 0, y: 26, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 1.08, ease: motionEase }}
             className="relative z-10 mx-auto h-[min(64svh,42rem)] min-h-[38rem] w-full max-w-[34rem] overflow-hidden rounded-[8px] border border-[#d9bd7a]/38 bg-[#130c09] shadow-[0_38px_120px_rgba(0,0,0,0.42),0_0_0_1px_rgba(255,247,232,0.06)_inset] max-[768px]:aspect-[1212/1298] max-[768px]:h-auto max-[768px]:min-h-0 max-[768px]:overflow-visible"
           >
@@ -321,8 +321,8 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
         <div className="relative hidden min-h-[100svh] overflow-hidden lg:grid lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-10 lg:px-10 lg:pb-16 lg:pt-[7.25rem] xl:gap-14 xl:px-14 2xl:px-16">
           <FounderHeroAtmosphere />
           <motion.div
-            initial={{ opacity: 0, x: -34, scale: 0.982, filter: "blur(10px)" }}
-            animate={{ opacity: 1, x: 0, scale: 1, filter: "blur(0px)" }}
+            initial={{ opacity: 0, x: -34, scale: 0.982 }}
+            animate={{ opacity: 1, x: 0, scale: 1 }}
             transition={{ duration: 1.08, ease: motionEase }}
             className="relative z-10 flex h-full min-h-[calc(100svh-9rem)] items-center justify-start"
           >
@@ -355,8 +355,8 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
           <div className="relative z-10 flex min-h-[calc(100svh-9rem)] items-center">
             <div className="w-full max-w-[37rem]">
               <motion.div
-                initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                initial={{ opacity: 0, y: 18 }}
+                animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.82, delay: 0.32, ease: motionEase }}
                 className="mb-8 flex items-center gap-3 text-[#d9bd7a]"
                 aria-hidden="true"
@@ -559,8 +559,8 @@ function FounderHeroCopy({
   return (
     <div data-founder-identity-overlay className={textAlignClass}>
       <motion.p
-        initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={{ opacity: 0, y: 22 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.78, delay: startDelay, ease: motionEase }}
         className="text-[0.76rem] font-bold uppercase leading-none tracking-[0.18em] text-[#d7c08b] drop-shadow-[0_8px_20px_rgba(0,0,0,0.28)]"
       >
@@ -568,8 +568,8 @@ function FounderHeroCopy({
       </motion.p>
 
       <motion.h1
-        initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.94, delay: startDelay + 0.14, ease: motionEase }}
         className="mt-5 max-w-[40rem] bg-[linear-gradient(112deg,#fff5df_0%,#e2c98d_28%,#b88d49_52%,#f8ead0_76%,#caa762_100%)] bg-clip-text font-display text-[3.15rem] font-semibold uppercase leading-[0.9] tracking-[0] text-transparent drop-shadow-[0_18px_44px_rgba(0,0,0,0.42)] md:text-[3.9rem] lg:text-[4.45rem] xl:text-[5rem]"
       >
@@ -585,8 +585,8 @@ function FounderHeroCopy({
       />
 
       <motion.p
-        initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={{ opacity: 0, y: 22 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.84, delay: startDelay + 0.38, ease: motionEase }}
         className="mt-6 max-w-[34rem] !font-display text-[1.55rem] font-medium leading-[1.15] tracking-[0] text-[#f4e4c2] drop-shadow-[0_10px_24px_rgba(0,0,0,0.34)] md:text-[1.82rem] lg:text-[1.95rem]"
       >
@@ -594,8 +594,8 @@ function FounderHeroCopy({
       </motion.p>
 
       <motion.p
-        initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={{ opacity: 0, y: 22 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.84, delay: startDelay + 0.52, ease: motionEase }}
         className="mt-6 max-w-[35rem] text-[1rem] font-medium leading-8 text-[#d7cab6] opacity-[0.88] lg:text-[1.05rem]"
       >
@@ -603,8 +603,8 @@ function FounderHeroCopy({
       </motion.p>
 
       <motion.div
-        initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
-        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.82, delay: startDelay + 0.66, ease: motionEase }}
         className="mt-8 flex flex-wrap items-center gap-4"
       >

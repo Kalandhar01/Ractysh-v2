@@ -78,7 +78,7 @@ export default function ImportExportGlobeScene() {
   return (
     <Canvas
       className="absolute inset-0 h-full w-full"
-      dpr={[1, 1.7]}
+      dpr={[1, 1.35]}
       gl={{ alpha: true, antialias: true, powerPreference: "high-performance" }}
       performance={{ min: 0.66 }}
     >
@@ -95,7 +95,7 @@ export default function ImportExportGlobeScene() {
         <directionalLight color="#8B1118" intensity={0.5} position={[-3.8, 1.2, 2.6]} />
         <pointLight color="#D8B56D" intensity={1.1} position={[-2.8, 2.2, 3.4]} />
         <pointLight color="#fff8e6" intensity={0.52} position={[2.8, -1.5, 2.8]} />
-        <Environment resolution={96}>
+        <Environment resolution={64}>
           <mesh>
             <sphereGeometry args={[12, 28, 16]} />
             <meshBasicMaterial color="#D8B56D" side={THREE.BackSide} transparent opacity={0.045} />

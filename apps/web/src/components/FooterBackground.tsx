@@ -10,7 +10,6 @@ export function FooterBackground() {
         alt=""
         fill
         sizes="100vw"
-        unoptimized
         className="absolute inset-0 object-cover object-center"
       />
       <div className="absolute inset-0 bg-[#080807]/20" />

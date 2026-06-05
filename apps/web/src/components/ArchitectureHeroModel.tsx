@@ -23,8 +23,8 @@ export default function ArchitectureHeroModel({ reduceMotion }: ArchitectureHero
     <div data-architecture-hero-model className="absolute inset-0">
       <Canvas
         className="h-full w-full"
-        dpr={[1, 1.6]}
-        gl={{ alpha: true, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true }}
+        dpr={[1, 1.25]}
+        gl={{ alpha: true, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: false }}
         shadows
         performance={{ min: 0.7 }}
       >
@@ -55,7 +55,7 @@ export default function ArchitectureHeroModel({ reduceMotion }: ArchitectureHero
           far={3.2}
           resolution={256}
           position={[0, -1.04, 0]}
-          frames={reduceMotion ? 1 : Infinity}
+          frames={1}
         />
         <AdaptiveDpr pixelated />
         <Preload all />

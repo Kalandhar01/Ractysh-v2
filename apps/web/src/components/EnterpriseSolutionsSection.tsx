@@ -44,8 +44,8 @@ export function EnterpriseSolutionsSection() {
       <div className="relative z-10 mx-auto grid w-full max-w-[1440px] items-center gap-16 lg:min-h-screen lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-16 xl:gap-20">
         <motion.div
           className="max-w-[42rem] lg:pl-[2vw]"
-          initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          initial={{ opacity: 0, y: 22 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-12%" }}
           transition={{ duration: 0.9, ease }}
         >
@@ -76,8 +76,8 @@ export function EnterpriseSolutionsSection() {
 
         <motion.div
           className="relative mx-auto flex min-h-[31rem] w-full max-w-[45rem] items-center justify-center lg:min-h-[42rem] lg:max-w-none"
-          initial={{ opacity: 0, y: 28, filter: "blur(10px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-12%" }}
           transition={{ duration: 1, ease, delay: 0.14 }}
         >

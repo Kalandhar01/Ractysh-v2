@@ -203,9 +203,9 @@ export function ServiceRequestCTA({
               role="dialog"
               aria-modal="true"
               aria-labelledby="service-request-title"
-              initial={reduceMotion ? false : { opacity: 0, y: 20, scale: 0.96, filter: "blur(10px)" }}
-              animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: 14, scale: 0.97, filter: "blur(6px)" }}
+              initial={reduceMotion ? false : { opacity: 0, y: 20, scale: 0.96 }}
+              animate={reduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: 14, scale: 0.97 }}
               transition={{ duration: reduceMotion ? 0.01 : 0.62, ease }}
               className="relative w-full max-w-[560px] overflow-hidden rounded-[24px] border border-[#d8bd78]/55 bg-[linear-gradient(145deg,rgba(255,252,246,0.92),rgba(249,241,224,0.82)_54%,rgba(238,222,190,0.66))] p-5 text-[#17120f] shadow-[0_34px_110px_rgba(0,0,0,0.38),0_0_64px_rgba(214,180,95,0.16),inset_0_1px_0_rgba(255,255,255,0.76),inset_0_-1px_0_rgba(125,96,42,0.08)] outline outline-1 outline-white/35 backdrop-blur-[24px] will-change-transform sm:p-7"
             >

@@ -126,8 +126,8 @@ export function EnterprisePillarLandingPage({ pillar }: EnterprisePillarLandingP
                 <motion.span
                   key={line}
                   aria-hidden="true"
-                  initial={reduceMotion ? false : { opacity: 0, y: 42, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 42 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduceMotion ? 0 : 1.05, delay: 0.1 + index * 0.1, ease }}
                   className={index === 1 ? "block text-[#f0d58e]" : "block"}
                 >

@@ -97,8 +97,8 @@ export function FivePillarEcosystemPage() {
               {["Five pillars.", "One operating", "enterprise group."].map((line, index) => (
                 <motion.span
                   key={line}
-                  initial={reduceMotion ? false : { opacity: 0, y: 46, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  initial={reduceMotion ? false : { opacity: 0, y: 46 }}
+                  animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: reduceMotion ? 0 : 0.92, delay: 0.08 + index * 0.08, ease }}
                   className={index === 1 ? "block text-[#dfc178]" : "block"}
                 >

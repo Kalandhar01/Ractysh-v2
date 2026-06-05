@@ -168,8 +168,8 @@ export function ArchitectureServiceHubPage() {
       if (heroVisual) {
         gsap.fromTo(
           heroVisual,
-          { opacity: 0, y: 16, scale: 0.995, filter: "blur(2px)" },
-          { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", duration: 1.18, delay: 0.18, ease: "power3.out" }
+          { opacity: 0, y: 16, scale: 0.995 },
+          { opacity: 1, y: 0, scale: 1, duration: 1.18, delay: 0.18, ease: "power3.out" }
         );
       }
 
@@ -201,11 +201,10 @@ export function ArchitectureServiceHubPage() {
       revealItems.forEach((item) => {
         gsap.fromTo(
           item,
-          { opacity: 0, y: 42, filter: "blur(10px)" },
+          { opacity: 0, y: 42 },
           {
             opacity: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.95,
             ease: "power4.out",
             scrollTrigger: {
@@ -255,13 +254,12 @@ export function ArchitectureServiceHubPage() {
       panels.forEach((panel, index) => {
         gsap.fromTo(
           panel,
-          { opacity: 0, y: 74, x: index % 2 === 0 ? 40 : -40, scale: 0.965, filter: "blur(10px)" },
+          { opacity: 0, y: 74, x: index % 2 === 0 ? 40 : -40, scale: 0.965 },
           {
             opacity: 1,
             y: 0,
             x: 0,
             scale: 1,
-            filter: "blur(0px)",
             duration: 1.05,
             ease: "power4.out",
             scrollTrigger: {
@@ -292,13 +290,12 @@ export function ArchitectureServiceHubPage() {
       if (showcaseCards.length) {
         gsap.fromTo(
           showcaseCards,
-          { opacity: 0, y: 76, xPercent: 7, clipPath: "inset(0 38% 0 0)", filter: "blur(10px)" },
+          { opacity: 0, y: 76, xPercent: 7, clipPath: "inset(0 38% 0 0)" },
           {
             opacity: 1,
             y: 0,
             xPercent: 0,
             clipPath: "inset(0 0% 0 0)",
-            filter: "blur(0px)",
             duration: 1.05,
             stagger: 0.12,
             ease: "power4.out",
@@ -489,11 +486,10 @@ export function ArchitectureServiceHubPage() {
         gsap.utils.toArray<HTMLElement>("[data-ash-service-step]", root).forEach((step) => {
           gsap.fromTo(
             step,
-            { scale: 0.94, opacity: 0.64, filter: "blur(5px)" },
+            { scale: 0.94, opacity: 0.64 },
             {
               scale: 1,
               opacity: 1,
-              filter: "blur(0px)",
               ease: "none",
               scrollTrigger: {
                 trigger: step,

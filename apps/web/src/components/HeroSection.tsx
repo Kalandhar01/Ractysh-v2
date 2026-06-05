@@ -22,7 +22,7 @@ export function HeroSection({ hero, divisions }: HeroSectionProps) {
   const dashboardFloatAllowedRef = useRef(false);
   const dashboardFloatTimerRef = useRef<number | null>(null);
   const heroTypingCompleteRef = useRef(false);
-  const [heroCopyReady, setHeroCopyReady] = useState(false);
+  const [heroCopyReady, setHeroCopyReady] = useState(true);
   const [dashboardFloatReady, setDashboardFloatReady] = useState(false);
 
   const clearDashboardFloatTimer = useCallback(() => {
@@ -57,7 +57,7 @@ export function HeroSection({ hero, divisions }: HeroSectionProps) {
     const root = rootRef.current;
     if (!root) return;
 
-    setHeroCopyReady(false);
+    setHeroCopyReady(true);
     setDashboardFloatReady(false);
     clearDashboardFloatTimer();
     dashboardEntranceCompleteRef.current = false;
@@ -81,8 +81,8 @@ export function HeroSection({ hero, divisions }: HeroSectionProps) {
         gsap.set(cards, { autoAlpha: 0 });
         gsap.set(placeholders, { opacity: 0 });
         gsap.set(slotCards, { opacity: 1, y: 0 });
-        gsap.set("[data-main-dashboard]", { opacity: 0, y: 30, scale: 0.985, transformOrigin: "50% 62%" });
-        gsap.set(mobileControlCards, { opacity: 0, y: 12 });
+        gsap.set("[data-main-dashboard]", { opacity: 0, y: 18, scale: 0.992, transformOrigin: "50% 62%" });
+        gsap.set(mobileControlCards, { opacity: 0, y: 8 });
 
         gsap
           .timeline({
@@ -91,7 +91,6 @@ export function HeroSection({ hero, divisions }: HeroSectionProps) {
             onComplete: () => {
               if (isActive) {
                 dashboardEntranceCompleteRef.current = true;
-                setHeroCopyReady(true);
                 scheduleDashboardFloat();
               }
             }
@@ -153,7 +152,6 @@ export function HeroSection({ hero, divisions }: HeroSectionProps) {
           opacity: 1,
           scale: 1,
           y: 0,
-          filter: "blur(0px)",
           duration: 0.82,
           ease: "power4.out"
         })

@@ -206,11 +206,10 @@ export function OtcExchangeServiceExperience() {
       revealItems.forEach((element, index) => {
         gsap.fromTo(
           element,
-          { autoAlpha: 0, y: 48, filter: "blur(8px)" },
+          { autoAlpha: 0, y: 48 },
           {
             autoAlpha: 1,
             y: 0,
-            filter: "blur(0px)",
             duration: 0.95,
             delay: Math.min((index % 5) * 0.04, 0.16),
             ease: "power3.out",

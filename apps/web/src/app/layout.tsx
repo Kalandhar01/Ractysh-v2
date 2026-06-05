@@ -32,8 +32,8 @@ export const metadata: Metadata = {
   description:
     "A five-pillar private enterprise group across Architecture, Construction, Real Estate, Export & Import and OTC Exchange.",
   icons: {
-    icon: [{ url: "/brand/ractysh-logo.png", type: "image/png" }],
-    apple: [{ url: "/brand/ractysh-logo.png", type: "image/png" }]
+    icon: [{ url: "/brand/ractysh-icon-32.png", type: "image/png", sizes: "32x32" }],
+    apple: [{ url: "/brand/ractysh-icon-192.png", type: "image/png", sizes: "192x192" }]
   }
 };
 
@@ -44,6 +44,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${buildManifestFont.variable} ${manrope.variable} ${cormorantGaramond.variable}`}>
+      <head>
+        <link rel="preload" as="image" href="/landingpage-light-theme.avif" type="image/avif" fetchPriority="high" />
+      </head>
       <body className="page-noise font-sans">
         <SmoothScrollProvider>
           <Suspense fallback={null}>

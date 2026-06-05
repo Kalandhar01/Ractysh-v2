@@ -46,7 +46,7 @@ export function HomeHeroWhoStoryFlow({ hero, divisions }: HomeHeroWhoStoryFlowPr
         setWhoPanelVisibility(true);
         gsap.set([heroPanel, whoPanel], {
           autoAlpha: 1,
-          clearProps: "transform,filter"
+          clearProps: "transform"
         });
         requestAnimationFrame(() => ScrollTrigger.refresh());
         return;
@@ -58,14 +58,12 @@ export function HomeHeroWhoStoryFlow({ hero, divisions }: HomeHeroWhoStoryFlowPr
         autoAlpha: 1,
         scale: 1,
         yPercent: 0,
-        filter: "blur(0px)",
         transformOrigin: "50% 36%"
       });
       gsap.set(whoPanel, {
         autoAlpha: 0,
-        y: 60,
-        scale: 1.03,
-        filter: "blur(5px)",
+        y: 32,
+        scale: 1.018,
         transformOrigin: "50% 56%"
       });
 
@@ -90,7 +88,6 @@ export function HomeHeroWhoStoryFlow({ hero, divisions }: HomeHeroWhoStoryFlowPr
             autoAlpha: 0,
             yPercent: -7,
             scale: 0.972,
-            filter: "blur(5px)",
             duration: 0.9
           },
           0
@@ -101,7 +98,6 @@ export function HomeHeroWhoStoryFlow({ hero, divisions }: HomeHeroWhoStoryFlowPr
             autoAlpha: 1,
             y: 0,
             scale: 1,
-            filter: "blur(0px)",
             duration: 0.9
           },
           0.08
