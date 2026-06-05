@@ -1,4 +1,5 @@
 import type { ContactInquiry } from "@prisma/client";
+import { inferDivisionFromText } from "@ractysh/shared";
 import { prisma } from "../lib/prisma.js";
 import type { ContactInquiryInput, DemoInquiryInput } from "../validation/inquiry.js";
 import { safelyIngestLead } from "./ingestionService.js";
@@ -20,6 +21,7 @@ export type InquiryPayload =
 export function mapContactInquiry(record: ContactInquiry) {
   return {
     id: record.id,
+    division: record.division,
     name: record.name,
     email: record.email,
     phone: record.phone,
@@ -41,6 +43,7 @@ export async function createInquiry(payload: InquiryPayload): Promise<StoredInqu
     const company = payload.kind === "contact" ? payload.company : payload.companyName;
     const service = payload.kind === "contact" ? payload.service : payload.discussionTopic;
     const subject = payload.kind === "contact" ? payload.subject : payload.discussionTopic;
+    const division = payload.kind === "contact" ? payload.division : inferDivisionFromText(payload.discussionTopic);
     const message =
       payload.kind === "contact"
         ? payload.message
@@ -50,6 +53,7 @@ export async function createInquiry(payload: InquiryPayload): Promise<StoredInqu
     const record = await prisma.contactInquiry.create({
       data: {
         name,
+        division,
         email: payload.email,
         phone: payload.phone || undefined,
         company: company || undefined,
@@ -67,6 +71,7 @@ export async function createInquiry(payload: InquiryPayload): Promise<StoredInqu
       phone: payload.phone || undefined,
       companyName: company || undefined,
       source: payload.kind,
+      division,
       sourceType: payload.kind === "contact" ? "website_contact_form" : "book_consultation_form",
       service: service || undefined,
       location: undefined,

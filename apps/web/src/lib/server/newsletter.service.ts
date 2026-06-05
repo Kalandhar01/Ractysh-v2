@@ -30,6 +30,7 @@ export async function listNewsletterSubscribers(): Promise<NewsletterSubscriber[
 
 export async function subscribeNewsletterSubscriber(input: {
   email: string;
+  division?: string;
   request?: Request;
   source?: string;
 }): Promise<NewsletterSubscribeResult> {
@@ -44,7 +45,7 @@ export async function subscribeNewsletterSubscriber(input: {
 
       try {
         const subscriber = await prisma.newsletterSubscriber.create({
-          data: { email }
+          data: { email, division: input.division || "ractysh-group" }
         });
         const dbMs = elapsedMs(dbStartedAt);
 

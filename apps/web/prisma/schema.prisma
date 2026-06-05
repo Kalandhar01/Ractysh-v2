@@ -9,6 +9,7 @@ datasource db {
 
 model ServiceRequest {
   id        String   @id @default(cuid())
+  division  String   @default("ractysh-group")
   name      String
   email     String
   service   String
@@ -16,6 +17,7 @@ model ServiceRequest {
   createdAt DateTime @default(now())
 
   @@index([email])
+  @@index([division, createdAt])
   @@index([service])
   @@index([createdAt])
 }

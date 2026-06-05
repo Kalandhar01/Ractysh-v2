@@ -11,9 +11,11 @@ export const dynamic = "force-dynamic";
 
 const optionalText = z.string().trim().optional().nullable();
 const statusFilterSchema = z.enum(["New", "Read", "Responded", "Archived"]);
+const divisionSchema = z.string().trim().min(1).max(80).optional().default("ractysh-group").transform(normalizeDivision);
 
 const blogSchema = z.object({
   id: optionalText,
+  division: divisionSchema,
   title: z.string().trim().min(1).max(180),
   slug: optionalText,
   excerpt: z.string().trim().min(1).max(600),
@@ -34,6 +36,7 @@ const blogSchema = z.object({
 
 const serviceSchema = z.object({
   id: optionalText,
+  division: divisionSchema,
   companyId: optionalText,
   title: z.string().trim().min(1).max(180),
   slug: optionalText,
@@ -55,6 +58,7 @@ const serviceSchema = z.object({
 
 const jobSchema = z.object({
   id: optionalText,
+  division: divisionSchema,
   title: z.string().trim().min(1).max(180),
   slug: optionalText,
   location: z.string().trim().min(1).max(160),
@@ -66,6 +70,7 @@ const jobSchema = z.object({
 
 const newsletterSchema = z.object({
   id: optionalText,
+  division: divisionSchema,
   title: z.string().trim().min(1).max(180),
   slug: optionalText,
   excerpt: z.string().trim().min(1).max(600),
@@ -81,6 +86,7 @@ const newsletterSchema = z.object({
 });
 
 const mediaUrlSchema = z.object({
+  division: divisionSchema,
   title: z.string().trim().min(1).max(180),
   altText: optionalText,
   kind: z.enum(["image", "video", "document", "model", "other"]).optional().default("image"),
@@ -90,6 +96,54 @@ const mediaUrlSchema = z.object({
   providerId: optionalText,
   mimeType: optionalText
 });
+
+const businessSchema = z.object({
+  id: optionalText,
+  slug: z.string().trim().min(1).max(80).transform(normalizeDivision),
+  name: z.string().trim().min(1).max(160),
+  legalName: optionalText,
+  summary: z.string().trim().min(1).max(700),
+  description: optionalText,
+  website: optionalText,
+  status: z.enum(["active", "inactive", "archived"]).optional().default("active"),
+  position: z.number().int().optional().default(0)
+});
+
+const domainSchema = z.object({
+  id: optionalText,
+  domain: z.string().trim().min(1).max(255).transform(normalizeDomain),
+  division: divisionSchema,
+  companyId: optionalText,
+  status: z.enum(["active", "inactive", "archived"]).optional().default("active"),
+  primary: z.boolean().optional().default(false),
+  notes: optionalText
+});
+
+function normalizeDivision(value: string): string {
+  const slug = value
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "and")
+    .replace(/\botc\b/g, "otc-exchange")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  if (slug === "group" || slug === "ractysh") return "ractysh-group";
+  if (slug === "import-and-export" || slug === "export-import") return "import-export";
+  if (slug === "otc") return "otc-exchange";
+  return slug || "ractysh-group";
+}
+
+function normalizeDomain(value: string): string {
+  const raw = value.trim().toLowerCase();
+  const withProtocol = /^[a-z]+:\/\//.test(raw) ? raw : `https://${raw}`;
+
+  try {
+    return new URL(withProtocol).hostname.replace(/^www\./, "");
+  } catch {
+    return raw.replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0] || raw;
+  }
+}
 
 function slugify(value: string): string {
   const slug = value
@@ -166,22 +220,34 @@ async function responseWithData(admin: { id: string; email: string; name: string
   });
 }
 
-async function ensureServiceCompany(companyId?: string | null): Promise<string> {
+function divisionLabel(value: string): string {
+  if (value === "ractysh-group") return "Ractysh Group";
+  if (value === "otc-exchange") return "OTC Exchange";
+  return value
+    .split("-")
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ")
+    .replace("Import Export", "Import & Export");
+}
+
+async function ensureServiceCompany(companyId?: string | null, division = "ractysh-group"): Promise<string> {
   if (companyId) return companyId;
 
-  const existing = await prisma.companyDivision.findFirst({
-    orderBy: [{ position: "asc" }, { createdAt: "asc" }],
+  const normalizedDivision = normalizeDivision(division);
+  const existing = await prisma.companyDivision.findUnique({
+    where: { slug: normalizedDivision },
     select: { id: true }
   });
   if (existing) return existing.id;
 
   const company = await prisma.companyDivision.create({
     data: {
-      slug: "ractysh-enterprise",
-      name: "Ractysh Enterprise",
-      legalName: "Ractysh Enterprise Pvt Ltd",
-      summary: "Enterprise command center managed services.",
-      description: "Services created from the Ractysh enterprise command center.",
+      slug: normalizedDivision,
+      name: divisionLabel(normalizedDivision),
+      legalName: `${divisionLabel(normalizedDivision)} - Ractysh Enterprise`,
+      summary: `${divisionLabel(normalizedDivision)} enterprise division.`,
+      description: "Division created from the Ractysh enterprise command center.",
       position: 0
     }
   });
@@ -271,6 +337,7 @@ async function handleMultipart(request: NextRequest, admin: { id: string; email:
   }
 
   const folder = String(formData.get("folder") || "Unassigned");
+  const division = normalizeDivision(String(formData.get("division") || folder || "ractysh-group"));
   const upload = await uploadToCloudinary(file, folder);
   if (!upload?.secure_url) {
     return NextResponse.json(
@@ -282,6 +349,7 @@ async function handleMultipart(request: NextRequest, admin: { id: string; email:
   const asset = await prisma.mediaAsset.create({
     data: {
       title: String(formData.get("title") || file.name),
+      division,
       altText: String(formData.get("altText") || "") || null,
       kind: String(formData.get("kind") || "image") as "image",
       url: upload.secure_url,
@@ -358,6 +426,7 @@ export async function POST(request: NextRequest) {
     if (intent === "blog.upsert") {
       const parsed = blogSchema.parse(body);
       const data = {
+        division: parsed.division,
         title: parsed.title,
         slug: parsed.slug?.trim() || slugify(parsed.title),
         excerpt: parsed.excerpt,
@@ -410,6 +479,7 @@ export async function POST(request: NextRequest) {
     if (intent === "newsletter.upsert") {
       const parsed = newsletterSchema.parse(body);
       const data = {
+        division: parsed.division,
         title: parsed.title,
         slug: parsed.slug?.trim() || slugify(parsed.title),
         excerpt: parsed.excerpt,
@@ -444,9 +514,10 @@ export async function POST(request: NextRequest) {
 
     if (intent === "service.upsert") {
       const parsed = serviceSchema.parse(body);
-      const companyId = await ensureServiceCompany(parsed.companyId);
+      const companyId = await ensureServiceCompany(parsed.companyId, parsed.division);
       const data = {
         companyId,
+        division: parsed.division,
         title: parsed.title,
         slug: parsed.slug?.trim() || slugify(parsed.title),
         summary: parsed.summary,
@@ -513,6 +584,7 @@ export async function POST(request: NextRequest) {
     if (intent === "job.upsert") {
       const parsed = jobSchema.parse(body);
       const data = {
+        division: parsed.division,
         title: parsed.title,
         slug: parsed.slug?.trim() || slugify(parsed.title),
         location: parsed.location,
@@ -560,6 +632,7 @@ export async function POST(request: NextRequest) {
     if (intent === "settings.update") {
       const parsed = z.object({
         id: optionalText,
+        division: divisionSchema,
         key: z.string().trim().min(1).max(120),
         label: z.string().trim().min(1).max(160),
         scope: z.string().trim().max(80).optional().default("global"),
@@ -570,6 +643,7 @@ export async function POST(request: NextRequest) {
         update: {
           label: parsed.label,
           scope: parsed.scope,
+          division: parsed.division,
           value: parsed.value as object,
           updatedById: admin.id
         },
@@ -577,11 +651,101 @@ export async function POST(request: NextRequest) {
           key: parsed.key,
           label: parsed.label,
           scope: parsed.scope,
+          division: parsed.division,
           value: parsed.value as object,
           updatedById: admin.id
         }
       });
       await audit(request, admin.id, "update", "Settings", setting.id, `Updated settings ${setting.label}.`);
+      return responseWithData(admin);
+    }
+
+    if (intent === "business.upsert") {
+      const parsed = businessSchema.parse(body);
+      const legalName = parsed.legalName || `${parsed.name} - Ractysh Enterprise`;
+      const business = parsed.id && !parsed.id.startsWith("default:")
+        ? await prisma.companyDivision.update({
+            where: { id: parsed.id },
+            data: {
+              slug: parsed.slug,
+              name: parsed.name,
+              legalName,
+              summary: parsed.summary,
+              description: parsed.description || null,
+              website: parsed.website || null,
+              status: parsed.status,
+              position: parsed.position
+            }
+          })
+        : await prisma.companyDivision.upsert({
+            where: { slug: parsed.slug },
+            update: {
+              name: parsed.name,
+              legalName,
+              summary: parsed.summary,
+              description: parsed.description || null,
+              website: parsed.website || null,
+              status: parsed.status,
+              position: parsed.position
+            },
+            create: {
+              slug: parsed.slug,
+              name: parsed.name,
+              legalName,
+              summary: parsed.summary,
+              description: parsed.description || null,
+              website: parsed.website || null,
+              status: parsed.status,
+              position: parsed.position
+            }
+          });
+
+      await audit(request, admin.id, parsed.id ? "update" : "create", "CompanyDivision", business.id, `Saved business ${business.name}.`);
+      return responseWithData(admin);
+    }
+
+    if (intent === "domain.upsert") {
+      const parsed = domainSchema.parse(body);
+      const companyId = parsed.companyId || (await ensureServiceCompany(null, parsed.division));
+
+      if (parsed.primary) {
+        await prisma.domainMapping.updateMany({
+          where: { division: parsed.division, ...(parsed.id ? { id: { not: parsed.id } } : {}) },
+          data: { primary: false }
+        });
+      }
+
+      const domain = parsed.id
+        ? await prisma.domainMapping.update({
+            where: { id: parsed.id },
+            data: {
+              domain: parsed.domain,
+              division: parsed.division,
+              companyId,
+              status: parsed.status,
+              primary: parsed.primary,
+              notes: parsed.notes || null
+            }
+          })
+        : await prisma.domainMapping.create({
+            data: {
+              domain: parsed.domain,
+              division: parsed.division,
+              companyId,
+              status: parsed.status,
+              primary: parsed.primary,
+              notes: parsed.notes || null
+            }
+          });
+
+      await audit(request, admin.id, parsed.id ? "update" : "create", "DomainMapping", domain.id, `Saved domain ${domain.domain}.`);
+      return responseWithData(admin);
+    }
+
+    if (intent === "domain.delete") {
+      const parsed = z.object({ id: z.string() }).parse(body);
+      await prisma.domainMapping.delete({ where: { id: parsed.id } });
+      await audit(request, admin.id, "delete", "DomainMapping", parsed.id, "Deleted domain mapping.");
       return responseWithData(admin);
     }
 

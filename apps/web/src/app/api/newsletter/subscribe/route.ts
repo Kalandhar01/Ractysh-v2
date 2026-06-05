@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { inferDivisionFromText, normalizeDivisionKey } from "@ractysh/shared";
 import { subscribeNewsletterSubscriber } from "@/lib/server/newsletter.service";
 
 export const runtime = "nodejs";
@@ -16,7 +17,8 @@ const subscribeSchema = z.object({
     .min(1, "Please enter your email.")
     .max(180, "Email is too long.")
     .email("Please enter a valid email."),
-  source: z.string().trim().max(120).optional()
+  source: z.string().trim().max(120).optional(),
+  division: z.string().trim().max(80).optional()
 });
 
 function clientIdentifier(request: Request): string {
@@ -52,7 +54,8 @@ async function requestPayload(request: Request): Promise<Record<string, unknown>
     const formData = await request.formData();
     return {
       email: formData.get("email"),
-      source: formData.get("source")
+      source: formData.get("source"),
+      division: formData.get("division")
     };
   }
 
@@ -87,6 +90,9 @@ export async function POST(request: Request) {
     const result = await subscribeNewsletterSubscriber({
       email: parsed.data.email,
       source: parsed.data.source || "footer_newsletter",
+      division: parsed.data.division
+        ? normalizeDivisionKey(parsed.data.division)
+        : inferDivisionFromText(parsed.data.source, request.headers.get("host"), request.headers.get("referer")),
       request
     });
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { inferDivisionFromText, normalizeDivisionKey } from "@ractysh/shared";
 
 export const consultationServiceTypes = [
   "Architecture & Design",
@@ -65,6 +66,7 @@ export const consultationSubmissionSchema = z.object({
   ),
   phoneNumber: optionalText(40),
   serviceType: serviceInterestSchema,
+  division: optionalText(80),
   budgetRange: optionalText(80),
   projectTimeline: optionalText(80),
   projectDescription: requiredText(
@@ -74,7 +76,10 @@ export const consultationSubmissionSchema = z.object({
     4000
   ),
   preferredConsultationType: preferredConsultationTypeSchema
-});
+}).transform((value) => ({
+  ...value,
+  division: value.division ? normalizeDivisionKey(value.division) : inferDivisionFromText(value.serviceType)
+}));
 
 export const workflowStageKeySchema = z.enum([
   "consultation_submitted",

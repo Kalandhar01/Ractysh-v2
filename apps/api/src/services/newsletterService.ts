@@ -1,11 +1,11 @@
-import type { Newsletter, NewsletterStatus } from "@prisma/client";
+import { Prisma, type Newsletter, type NewsletterStatus } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import type { NewsletterCreateInput, NewsletterSubscribeInput, NewsletterUpdateInput } from "../validation/newsletter.js";
 import { safelyIngestLead, safelyIngestNewsletter } from "./ingestionService.js";
 
 export class NewsletterDatabaseUnavailableError extends Error {
-  constructor() {
-    super("Newsletter database is unavailable.");
+  constructor(message = "Newsletter database is unavailable.") {
+    super(message);
     this.name = "NewsletterDatabaseUnavailableError";
   }
 }
@@ -46,15 +46,99 @@ export interface NewsletterTickerItem {
 }
 
 let newsletterPrismaEnabled = false;
+let schemaWarningLogged = false;
+let databaseUnavailableMessage = "Newsletter database is unavailable.";
+let publicSchemaReady: boolean | undefined;
 
 export function setNewsletterPrismaEnabled(value: boolean): void {
   newsletterPrismaEnabled = value;
+  if (value) {
+    databaseUnavailableMessage = "Newsletter database is unavailable.";
+    publicSchemaReady = undefined;
+  }
 }
 
 function assertDatabase(): void {
   if (!newsletterPrismaEnabled) {
-    throw new NewsletterDatabaseUnavailableError();
+    throw new NewsletterDatabaseUnavailableError(databaseUnavailableMessage);
   }
+}
+
+function emptyExecutiveIntelligence() {
+  return {
+    featured: null,
+    latest: null,
+    recentIssues: [],
+    trending: null,
+    ticker: [],
+    metrics: {
+      subscriberCount: 0,
+      issueCount: 0,
+      recentPublication: null
+    }
+  };
+}
+
+function isNewsletterSchemaMismatch(error: unknown): boolean {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
+  if (error.code !== "P2021" && error.code !== "P2022") return false;
+
+  const modelName = typeof error.meta?.modelName === "string" ? error.meta.modelName : "";
+  return modelName === "Newsletter" || /Newsletter/i.test(error.message);
+}
+
+function useSchemaFallback(): void {
+  newsletterPrismaEnabled = false;
+  publicSchemaReady = false;
+  databaseUnavailableMessage = "Newsletter database schema is out of date. Run the latest Prisma migration.";
+
+  if (!schemaWarningLogged) {
+    schemaWarningLogged = true;
+    console.warn(
+      "[newsletter] Database schema is missing Newsletter fields. Public newsletter endpoints are using empty fallbacks until migrations are applied."
+    );
+  }
+}
+
+function shouldUsePublicFallback(error: unknown): boolean {
+  if (error instanceof NewsletterDatabaseUnavailableError) return true;
+  if (!isNewsletterSchemaMismatch(error)) return false;
+
+  useSchemaFallback();
+  return true;
+}
+
+async function hasNewsletterDivisionColumn(): Promise<boolean> {
+  const rows = await prisma.$queryRaw<Array<{ exists: boolean }>>`
+    SELECT EXISTS (
+      SELECT 1
+      FROM information_schema.columns
+      WHERE table_schema = current_schema()
+        AND table_name = 'Newsletter'
+        AND column_name = 'division'
+    ) AS "exists"
+  `;
+
+  return Boolean(rows[0]?.exists);
+}
+
+async function hasPublicNewsletterDatabase(): Promise<boolean> {
+  try {
+    assertDatabase();
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return false;
+    throw error;
+  }
+
+  if (publicSchemaReady !== undefined) return publicSchemaReady;
+
+  if (!(await hasNewsletterDivisionColumn())) {
+    useSchemaFallback();
+    return false;
+  }
+
+  publicSchemaReady = true;
+  return true;
 }
 
 function iso(value: Date | null): string | null {
@@ -286,104 +370,124 @@ export async function deleteNewsletter(id: string): Promise<void> {
 }
 
 export async function getPublicNewsletterBySlug(slug: string): Promise<NewsletterDto | null> {
-  assertDatabase();
+  try {
+    if (!(await hasPublicNewsletterDatabase())) return null;
 
-  const record = await prisma.newsletter.findFirst({
-    where: {
-      slug,
-      ...publicWhere()
-    }
-  });
+    const record = await prisma.newsletter.findFirst({
+      where: {
+        slug,
+        ...publicWhere()
+      }
+    });
 
-  if (!record) return null;
+    if (!record) return null;
 
-  const updated = await prisma.newsletter.update({
-    where: { id: record.id },
-    data: { views: { increment: 1 } }
-  });
+    const updated = await prisma.newsletter.update({
+      where: { id: record.id },
+      data: { views: { increment: 1 } }
+    });
 
-  return mapNewsletter(updated, true);
+    return mapNewsletter(updated, true);
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return null;
+    throw error;
+  }
 }
 
 export async function getFeaturedNewsletter(): Promise<NewsletterDto | null> {
-  assertDatabase();
+  try {
+    if (!(await hasPublicNewsletterDatabase())) return null;
 
-  const record = await prisma.newsletter.findFirst({
-    where: {
-      featured: true,
-      ...publicWhere()
-    },
-    orderBy: [{ publishDate: "desc" }, { updatedAt: "desc" }]
-  });
+    const record = await prisma.newsletter.findFirst({
+      where: {
+        featured: true,
+        ...publicWhere()
+      },
+      orderBy: [{ publishDate: "desc" }, { updatedAt: "desc" }]
+    });
 
-  if (record) return mapNewsletter(record);
+    if (record) return mapNewsletter(record);
 
-  const latest = await prisma.newsletter.findFirst({
-    where: publicWhere(),
-    orderBy: [{ publishDate: "desc" }, { updatedAt: "desc" }]
-  });
+    const latest = await prisma.newsletter.findFirst({
+      where: publicWhere(),
+      orderBy: [{ publishDate: "desc" }, { updatedAt: "desc" }]
+    });
 
-  return latest ? mapNewsletter(latest) : null;
+    return latest ? mapNewsletter(latest) : null;
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return null;
+    throw error;
+  }
 }
 
 export async function getLatestNewsletter(): Promise<NewsletterDto | null> {
-  assertDatabase();
+  try {
+    if (!(await hasPublicNewsletterDatabase())) return null;
 
-  const record = await prisma.newsletter.findFirst({
-    where: publicWhere(),
-    orderBy: [{ publishDate: "desc" }, { updatedAt: "desc" }]
-  });
+    const record = await prisma.newsletter.findFirst({
+      where: publicWhere(),
+      orderBy: [{ publishDate: "desc" }, { updatedAt: "desc" }]
+    });
 
-  return record ? mapNewsletter(record) : null;
+    return record ? mapNewsletter(record) : null;
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return null;
+    throw error;
+  }
 }
 
 export async function getExecutiveIntelligence(limit = 6) {
-  assertDatabase();
+  try {
+    if (!(await hasPublicNewsletterDatabase())) return emptyExecutiveIntelligence();
 
-  const take = Math.min(Math.max(limit, 3), 12);
-  const where = publicWhere();
-  const [newsletters, featured, latest, trending, subscriberCount, issueCount] = await Promise.all([
-    prisma.newsletter.findMany({
-      where,
-      take,
-      orderBy: [{ publishDate: "desc" }, { updatedAt: "desc" }]
-    }),
-    getFeaturedNewsletter(),
-    getLatestNewsletter(),
-    prisma.newsletter.findFirst({
-      where,
-      orderBy: [{ views: "desc" }, { publishDate: "desc" }]
-    }),
-    prisma.subscriber.count({ where: { status: "active" } }),
-    prisma.newsletter.count({ where })
-  ]);
+    const take = Math.min(Math.max(limit, 3), 12);
+    const where = publicWhere();
+    const [newsletters, featured, latest, trending, subscriberCount, issueCount] = await Promise.all([
+      prisma.newsletter.findMany({
+        where,
+        take,
+        orderBy: [{ publishDate: "desc" }, { updatedAt: "desc" }]
+      }),
+      getFeaturedNewsletter(),
+      getLatestNewsletter(),
+      prisma.newsletter.findFirst({
+        where,
+        orderBy: [{ views: "desc" }, { publishDate: "desc" }]
+      }),
+      prisma.subscriber.count({ where: { status: "active" } }),
+      prisma.newsletter.count({ where })
+    ]);
 
-  const mapped = newsletters.map((record) => mapNewsletter(record));
-  const trendingDto = trending ? mapNewsletter(trending) : null;
-  const ticker: NewsletterTickerItem[] = [
-    latest ? { label: "Latest Publication", title: latest.title, category: latest.category, slug: latest.slug } : null,
-    featured ? { label: "Featured Insight", title: featured.title, category: featured.category, slug: featured.slug } : null,
-    trendingDto ? { label: "Trending Issue", title: trendingDto.title, category: trendingDto.category, slug: trendingDto.slug } : null,
-    ...mapped.slice(0, 4).map((item) => ({
-      label: "Executive Brief",
-      title: item.title,
-      category: item.category,
-      slug: item.slug
-    }))
-  ].filter((item): item is NewsletterTickerItem => Boolean(item));
+    const mapped = newsletters.map((record) => mapNewsletter(record));
+    const trendingDto = trending ? mapNewsletter(trending) : null;
+    const ticker: NewsletterTickerItem[] = [
+      latest ? { label: "Latest Publication", title: latest.title, category: latest.category, slug: latest.slug } : null,
+      featured ? { label: "Featured Insight", title: featured.title, category: featured.category, slug: featured.slug } : null,
+      trendingDto ? { label: "Trending Issue", title: trendingDto.title, category: trendingDto.category, slug: trendingDto.slug } : null,
+      ...mapped.slice(0, 4).map((item) => ({
+        label: "Executive Brief",
+        title: item.title,
+        category: item.category,
+        slug: item.slug
+      }))
+    ].filter((item): item is NewsletterTickerItem => Boolean(item));
 
-  return {
-    featured,
-    latest,
-    recentIssues: mapped,
-    trending: trendingDto,
-    ticker,
-    metrics: {
-      subscriberCount,
-      issueCount,
-      recentPublication: latest?.publishDate || null
-    }
-  };
+    return {
+      featured,
+      latest,
+      recentIssues: mapped,
+      trending: trendingDto,
+      ticker,
+      metrics: {
+        subscriberCount,
+        issueCount,
+        recentPublication: latest?.publishDate || null
+      }
+    };
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return emptyExecutiveIntelligence();
+    throw error;
+  }
 }
 
 export async function subscribeToNewsletter(input: NewsletterSubscribeInput) {
@@ -394,10 +498,12 @@ export async function subscribeToNewsletter(input: NewsletterSubscribeInput) {
     where: { email: input.email.toLowerCase() },
     create: {
       email: input.email.toLowerCase(),
+      division: input.division,
       source: input.source || "executive-intelligence-center",
       status: "active"
     },
     update: {
+      division: input.division,
       source: input.source || "executive-intelligence-center",
       status: "active",
       updatedAt: now
@@ -407,6 +513,7 @@ export async function subscribeToNewsletter(input: NewsletterSubscribeInput) {
   await safelyIngestLead({
     fullName: input.email.split("@")[0] || "Newsletter Subscriber",
     email: input.email,
+    division: input.division,
     source: input.source || "executive-intelligence-center",
     sourceType: "newsletter_form",
     service: "Executive Intelligence",

@@ -1,10 +1,10 @@
-import type { Blog, BlogStatus, Prisma } from "@prisma/client";
+import { Prisma, type Blog, type BlogStatus } from "@prisma/client";
 import { prisma } from "../lib/prisma.js";
 import type { BlogCreateInput, BlogUpdateInput } from "../validation/blog.js";
 
 export class BlogDatabaseUnavailableError extends Error {
-  constructor() {
-    super("Blog database is unavailable.");
+  constructor(message = "Blog database is unavailable.") {
+    super(message);
     this.name = "BlogDatabaseUnavailableError";
   }
 }
@@ -62,15 +62,96 @@ export interface BlogListPayload {
 type BlogRecord = Blog;
 
 let blogPrismaEnabled = false;
+let schemaWarningLogged = false;
+let databaseUnavailableMessage = "Blog database is unavailable.";
+let publicSchemaReady: boolean | undefined;
 
 export function setBlogPrismaEnabled(value: boolean): void {
   blogPrismaEnabled = value;
+  if (value) {
+    databaseUnavailableMessage = "Blog database is unavailable.";
+    publicSchemaReady = undefined;
+  }
 }
 
 function assertDatabase(): void {
   if (!blogPrismaEnabled) {
-    throw new BlogDatabaseUnavailableError();
+    throw new BlogDatabaseUnavailableError(databaseUnavailableMessage);
   }
+}
+
+function emptyBlogListPayload(options: BlogListOptions = {}): BlogListPayload {
+  const page = parsePage(options.page);
+  const limit = parseLimit(options.limit);
+
+  return {
+    blogs: [],
+    featured: null,
+    latest: [],
+    recentInsights: [],
+    categories: [],
+    pagination: pagination(page, limit, 0)
+  };
+}
+
+function isBlogSchemaMismatch(error: unknown): boolean {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return false;
+  if (error.code !== "P2021" && error.code !== "P2022") return false;
+
+  const modelName = typeof error.meta?.modelName === "string" ? error.meta.modelName : "";
+  return modelName === "Blog" || /Blog/i.test(error.message);
+}
+
+function useSchemaFallback(): void {
+  blogPrismaEnabled = false;
+  publicSchemaReady = false;
+  databaseUnavailableMessage = "Blog database schema is out of date. Run the latest Prisma migration.";
+
+  if (!schemaWarningLogged) {
+    schemaWarningLogged = true;
+    console.warn("[blog] Database schema is missing Blog fields. Public blog endpoints are using empty fallbacks until migrations are applied.");
+  }
+}
+
+function shouldUsePublicFallback(error: unknown): boolean {
+  if (error instanceof BlogDatabaseUnavailableError) return true;
+  if (!isBlogSchemaMismatch(error)) return false;
+
+  useSchemaFallback();
+  return true;
+}
+
+async function hasBlogDivisionColumn(): Promise<boolean> {
+  const rows = await prisma.$queryRaw<Array<{ exists: boolean }>>`
+    SELECT EXISTS (
+      SELECT 1
+      FROM information_schema.columns
+      WHERE table_schema = current_schema()
+        AND table_name = 'Blog'
+        AND column_name = 'division'
+    ) AS "exists"
+  `;
+
+  return Boolean(rows[0]?.exists);
+}
+
+async function hasPublicBlogDatabase(): Promise<boolean> {
+  try {
+    assertDatabase();
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return false;
+    throw error;
+  }
+
+  if (publicSchemaReady !== undefined) return publicSchemaReady;
+
+  if (!(await hasBlogDivisionColumn())) {
+    useSchemaFallback();
+    return false;
+  }
+
+  publicSchemaReady = true;
+  return true;
 }
 
 function iso(value: Date | null): string | null {
@@ -356,115 +437,135 @@ export async function listAdminBlogs(options: BlogListOptions = {}): Promise<Blo
 }
 
 export async function listPublicBlogs(options: BlogListOptions = {}): Promise<BlogListPayload> {
-  assertDatabase();
+  try {
+    if (!(await hasPublicBlogDatabase())) return emptyBlogListPayload(options);
 
-  const page = parsePage(options.page);
-  const limit = parseLimit(options.limit);
-  const where = whereFromOptions(options, true);
-  const publicFilter = publicWhere();
+    const page = parsePage(options.page);
+    const limit = parseLimit(options.limit);
+    const where = whereFromOptions(options, true);
+    const publicFilter = publicWhere();
 
-  const [records, total, featured, latest, insights, categories] = await Promise.all([
-    prisma.blog.findMany({
-      where,
-      skip: (page - 1) * limit,
-      take: limit,
-      orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
-    }),
-    prisma.blog.count({ where }),
-    prisma.blog.findFirst({
-      where: {
-        featured: true,
-        ...publicFilter
-      },
-      orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
-    }),
-    prisma.blog.findMany({
-      where: publicFilter,
-      take: 6,
-      orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
-    }),
-    prisma.blog.findMany({
-      where: {
-        ...publicFilter,
-        category: "Insights"
-      },
-      take: 6,
-      orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
-    }),
-    prisma.blog.groupBy({
-      by: ["category"],
-      where: publicFilter,
-      orderBy: { category: "asc" }
-    })
-  ]);
+    const [records, total, featured, latest, insights, categories] = await Promise.all([
+      prisma.blog.findMany({
+        where,
+        skip: (page - 1) * limit,
+        take: limit,
+        orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
+      }),
+      prisma.blog.count({ where }),
+      prisma.blog.findFirst({
+        where: {
+          featured: true,
+          ...publicFilter
+        },
+        orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
+      }),
+      prisma.blog.findMany({
+        where: publicFilter,
+        take: 6,
+        orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
+      }),
+      prisma.blog.findMany({
+        where: {
+          ...publicFilter,
+          category: "Insights"
+        },
+        take: 6,
+        orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
+      }),
+      prisma.blog.groupBy({
+        by: ["category"],
+        where: publicFilter,
+        orderBy: { category: "asc" }
+      })
+    ]);
 
-  const latestDtos = latest.map((record) => mapBlog(record));
+    const latestDtos = latest.map((record) => mapBlog(record));
 
-  return {
-    blogs: records.map((record) => mapBlog(record)),
-    featured: featured ? mapBlog(featured) : latestDtos[0] || null,
-    latest: latestDtos,
-    recentInsights: insights.length ? insights.map((record) => mapBlog(record)) : latestDtos.slice(0, 3),
-    categories: categories.map((record) => record.category),
-    pagination: pagination(page, limit, total)
-  };
+    return {
+      blogs: records.map((record) => mapBlog(record)),
+      featured: featured ? mapBlog(featured) : latestDtos[0] || null,
+      latest: latestDtos,
+      recentInsights: insights.length ? insights.map((record) => mapBlog(record)) : latestDtos.slice(0, 3),
+      categories: categories.map((record) => record.category),
+      pagination: pagination(page, limit, total)
+    };
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return emptyBlogListPayload(options);
+    throw error;
+  }
 }
 
 export async function getFeaturedBlog(): Promise<BlogDto | null> {
-  assertDatabase();
+  try {
+    if (!(await hasPublicBlogDatabase())) return null;
 
-  const record = await prisma.blog.findFirst({
-    where: {
-      featured: true,
-      ...publicWhere()
-    },
-    orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
-  });
+    const record = await prisma.blog.findFirst({
+      where: {
+        featured: true,
+        ...publicWhere()
+      },
+      orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
+    });
 
-  if (record) return mapBlog(record);
+    if (record) return mapBlog(record);
 
-  const latest = await prisma.blog.findFirst({
-    where: publicWhere(),
-    orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
-  });
+    const latest = await prisma.blog.findFirst({
+      where: publicWhere(),
+      orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
+    });
 
-  return latest ? mapBlog(latest) : null;
+    return latest ? mapBlog(latest) : null;
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return null;
+    throw error;
+  }
 }
 
 export async function getLatestBlogs(limit = 6): Promise<BlogDto[]> {
-  assertDatabase();
+  try {
+    if (!(await hasPublicBlogDatabase())) return [];
 
-  const records = await prisma.blog.findMany({
-    where: publicWhere(),
-    take: parseLimit(limit),
-    orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
-  });
+    const records = await prisma.blog.findMany({
+      where: publicWhere(),
+      take: parseLimit(limit),
+      orderBy: [{ publishedAt: "desc" }, { updatedAt: "desc" }]
+    });
 
-  return records.map((record) => mapBlog(record));
+    return records.map((record) => mapBlog(record));
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return [];
+    throw error;
+  }
 }
 
 export async function getPublicBlogBySlug(slug: string, options: { incrementViews?: boolean } = {}): Promise<BlogDto | null> {
-  assertDatabase();
+  try {
+    if (!(await hasPublicBlogDatabase())) return null;
 
-  const record = await prisma.blog.findFirst({
-    where: {
-      slug,
-      ...publicWhere()
+    const record = await prisma.blog.findFirst({
+      where: {
+        slug,
+        ...publicWhere()
+      }
+    });
+
+    if (!record) return null;
+
+    if (options.incrementViews === false) {
+      return mapBlog(record, true);
     }
-  });
 
-  if (!record) return null;
+    const updated = await prisma.blog.update({
+      where: { id: record.id },
+      data: { views: { increment: 1 } }
+    });
 
-  if (options.incrementViews === false) {
-    return mapBlog(record, true);
+    return mapBlog(updated, true);
+  } catch (error) {
+    if (shouldUsePublicFallback(error)) return null;
+    throw error;
   }
-
-  const updated = await prisma.blog.update({
-    where: { id: record.id },
-    data: { views: { increment: 1 } }
-  });
-
-  return mapBlog(updated, true);
 }
 
 export async function createBlog(input: BlogCreateInput): Promise<BlogDto> {

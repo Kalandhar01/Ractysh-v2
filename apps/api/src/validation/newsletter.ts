@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { inferDivisionFromText, normalizeDivisionKey } from "@ractysh/shared";
 
 const statuses = ["draft", "scheduled", "published", "archived"] as const;
 
@@ -58,8 +59,12 @@ export const newsletterSubscribeSchema = z.object({
       .email("Please enter a valid email.")
       .max(180)
   ),
-  source: optionalText(120).default("executive-intelligence-center")
-});
+  source: optionalText(120).default("executive-intelligence-center"),
+  division: optionalText(80)
+}).transform((value) => ({
+  ...value,
+  division: value.division ? normalizeDivisionKey(value.division) : inferDivisionFromText(value.source)
+}));
 
 export type NewsletterCreateInput = z.infer<typeof newsletterCreateSchema>;
 export type NewsletterUpdateInput = z.infer<typeof newsletterUpdateSchema>;

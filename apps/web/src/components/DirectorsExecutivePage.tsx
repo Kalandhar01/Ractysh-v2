@@ -272,7 +272,7 @@ export function DirectorsExecutivePage({ founder, directors }: DirectorsExecutiv
       <section className="px-5 py-16 md:px-8 md:py-20">
         <div className="mx-auto grid max-w-[78rem] gap-12 border-y border-[#ded1b8] py-14 md:grid-cols-[0.95fr_1fr] md:items-center">
           <blockquote data-directors-reveal className="font-display text-[clamp(2.25rem,5vw,5.4rem)] font-semibold leading-[0.98] tracking-[-0.055em] text-[#17120f]">
-            "Execution is the foundation of trust."
+            &ldquo;Execution is the foundation of trust.&rdquo;
           </blockquote>
           <div data-directors-reveal className="grid gap-6 sm:grid-cols-2">
             {timeline.map((item, index) => (

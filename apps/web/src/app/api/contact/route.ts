@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { inferDivisionFromText, normalizeDivisionKey } from "@ractysh/shared";
 import { elapsedMs, logSubmissionTiming, runBackgroundJob } from "@/lib/server/backgroundJobs";
 import { persistInquiry, sendInquiryEmail, type ContactInquiryPayload } from "@/lib/server/inquiryDelivery";
 
@@ -23,6 +24,7 @@ const contactSchema = z.object({
   companyName: z.string().trim().max(160, "Company is too long.").optional(),
   interest: z.string().trim().max(140, "Focus is too long.").optional(),
   subject: z.string().trim().max(180, "Subject is too long.").optional(),
+  division: z.string().trim().max(80).optional(),
   message: z.string().trim().min(1, "Please enter your message.").max(4000, "Message is too long."),
   sourcePage: z.string().trim().max(1000, "Source page is too long.").optional(),
   website: z.string().trim().max(200).optional(),
@@ -59,6 +61,7 @@ async function requestPayload(request: Request): Promise<ContactInquiryPayload> 
       companyName: textFromFormData(formData, "companyName", "company"),
       interest: textFromFormData(formData, "interest", "service", "coordinationFocus"),
       subject: textFromFormData(formData, "subject"),
+      division: textFromFormData(formData, "division"),
       message: textFromFormData(formData, "message"),
       sourcePage: textFromFormData(formData, "sourcePage", "pageUrl"),
       website: textFromFormData(formData, "website"),
@@ -75,6 +78,7 @@ async function requestPayload(request: Request): Promise<ContactInquiryPayload> 
     companyName: typeof json.companyName === "string" ? json.companyName : typeof json.company === "string" ? json.company : "",
     interest: typeof json.interest === "string" ? json.interest : typeof json.service === "string" ? json.service : "",
     subject: typeof json.subject === "string" ? json.subject : "",
+    division: typeof json.division === "string" ? json.division : "",
     message: typeof json.message === "string" ? json.message : "",
     sourcePage: typeof json.sourcePage === "string" ? json.sourcePage : typeof json.pageUrl === "string" ? json.pageUrl : "",
     website: typeof json.website === "string" ? json.website : "",
@@ -146,7 +150,10 @@ export async function POST(request: Request) {
       ...parsed.data,
       name: parsed.data.fullName,
       service: parsed.data.interest,
-      sourcePage: sourcePageForRequest(parsed.data, request)
+      sourcePage: sourcePageForRequest(parsed.data, request),
+      division: parsed.data.division
+        ? normalizeDivisionKey(parsed.data.division)
+        : inferDivisionFromText(parsed.data.interest, parsed.data.subject, sourcePageForRequest(parsed.data, request), request.headers.get("host"))
     };
     const hasAppRouterEmail = Boolean(process.env.RESEND_API_KEY);
     const sourcePage = payload.sourcePage;

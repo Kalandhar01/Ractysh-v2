@@ -3,6 +3,8 @@ import type { Prisma } from "@prisma/client";
 export type AdminView =
   | "home"
   | "overview"
+  | "businesses"
+  | "domains"
   | "command"
   | "leads"
   | "projects"
@@ -17,7 +19,7 @@ export type AdminView =
   | "audit";
 
 export type LeadFilter = "New" | "Read" | "Responded" | "Archived";
-export type ProjectKey = "group" | "infrastructure" | "architecture" | "construction" | "real-estate" | "import-export" | "otc-exchange";
+export type ProjectKey = string;
 export type NotificationPriority = "low" | "medium" | "high" | "critical";
 export type NotificationStatus = "unread" | "read" | "archived";
 
@@ -44,6 +46,7 @@ export type PipelineMetric = {
 export type LeadRow = {
   id: string;
   entityId: string;
+  division: ProjectKey;
   kind: "Contact" | "Consultation" | "Career";
   name: string;
   email: string;
@@ -58,8 +61,42 @@ export type LeadRow = {
 
 export type ProjectOption = {
   key: ProjectKey;
+  slug: string;
   label: string;
   keywords: string[];
+  description?: string;
+  href: string;
+  status?: string;
+  domain?: string | null;
+};
+
+export type BusinessRow = {
+  id: string;
+  key: ProjectKey;
+  slug: string;
+  label: string;
+  legalName: string;
+  summary: string;
+  description: string | null;
+  website: string | null;
+  status: string;
+  position: number;
+  primaryDomain: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type DomainMappingRow = {
+  id: string;
+  domain: string;
+  division: ProjectKey;
+  divisionLabel: string;
+  companyId: string | null;
+  status: string;
+  primary: boolean;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
 };
 
 export type ActivityRow = {
@@ -70,6 +107,7 @@ export type ActivityRow = {
   action: string;
   entity: string;
   project: ProjectKey;
+  division: ProjectKey;
   priority: NotificationPriority;
   createdAt: string;
 };
@@ -79,6 +117,7 @@ export type AlertRow = {
   title: string;
   detail: string;
   project: ProjectKey;
+  division: ProjectKey;
   priority: NotificationPriority;
   createdAt: string;
 };
@@ -89,6 +128,7 @@ export type ReviewRow = {
   detail: string;
   type: string;
   project: ProjectKey;
+  division: ProjectKey;
   priority: NotificationPriority;
   createdAt: string;
 };
@@ -98,6 +138,7 @@ export type NotificationRow = {
   title: string;
   message: string;
   project: ProjectKey;
+  division: ProjectKey;
   priority: NotificationPriority;
   status: NotificationStatus;
   entity: string | null;
@@ -110,6 +151,7 @@ export type NotificationRow = {
 
 export type BlogRow = {
   id: string;
+  division: ProjectKey;
   title: string;
   slug: string;
   excerpt: string;
@@ -134,6 +176,7 @@ export type BlogRow = {
 
 export type SubscriberRow = {
   id: string;
+  division: ProjectKey;
   email: string;
   status: string;
   source: string;
@@ -143,6 +186,7 @@ export type SubscriberRow = {
 
 export type NewsletterRow = {
   id: string;
+  division: ProjectKey;
   title: string;
   slug: string;
   excerpt: string;
@@ -161,6 +205,7 @@ export type NewsletterRow = {
 
 export type ServiceRow = {
   id: string;
+  division: ProjectKey;
   companyId: string;
   companyName: string;
   title: string;
@@ -184,6 +229,7 @@ export type ServiceRow = {
 
 export type MediaRow = {
   id: string;
+  division: ProjectKey;
   title: string;
   altText: string | null;
   kind: string;
@@ -200,6 +246,7 @@ export type MediaRow = {
 export type ProjectRow = {
   id: string;
   source: "Project" | "IngestedProject";
+  divisionKey: ProjectKey;
   title: string;
   division: string;
   project: ProjectKey;
@@ -216,6 +263,7 @@ export type ProjectRow = {
 
 export type DocumentRow = {
   id: string;
+  division: ProjectKey;
   filename: string;
   category: string;
   projectId: string | null;
@@ -229,6 +277,7 @@ export type DocumentRow = {
 
 export type JobRow = {
   id: string;
+  division: ProjectKey;
   title: string;
   slug: string;
   location: string;
@@ -241,6 +290,7 @@ export type JobRow = {
 
 export type ApplicationRow = {
   id: string;
+  division: ProjectKey;
   fullName: string;
   email: string;
   phone: string | null;
@@ -256,6 +306,7 @@ export type ApplicationRow = {
 
 export type ContactRow = {
   id: string;
+  division: ProjectKey;
   name: string;
   email: string;
   phone: string | null;
@@ -271,6 +322,7 @@ export type ContactRow = {
 
 export type SettingsRow = {
   id: string;
+  division: ProjectKey;
   key: string;
   label: string;
   scope: string;
@@ -310,6 +362,8 @@ export type AdminCommandCenterData = {
   admin: AdminSessionUser;
   generatedAt: string;
   projectOptions: ProjectOption[];
+  businesses: BusinessRow[];
+  domainMappings: DomainMappingRow[];
   overview: MetricCard[];
   executiveMetrics: MetricCard[];
   pipeline: PipelineMetric[];

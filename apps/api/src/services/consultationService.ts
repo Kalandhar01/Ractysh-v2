@@ -176,6 +176,7 @@ function mapConsultation(record: ConsultationWithRelations): ConsultationRecord 
     emailAddress: record.emailAddress,
     phoneNumber: record.phoneNumber,
     serviceType: record.serviceType as ConsultationSubmissionInput["serviceType"],
+    division: record.division,
     budgetRange: record.budgetRange,
     projectTimeline: record.projectTimeline,
     projectDescription: record.projectDescription,
@@ -222,6 +223,7 @@ async function captureConsultationIngestion(record: ConsultationRecord): Promise
     phone: record.phoneNumber || undefined,
     companyName: record.companyName || undefined,
     source: record.source || "book-consultation-page",
+    division: record.division,
     sourceType: "book_consultation_form",
     service: record.serviceType,
     status: "new",
@@ -251,6 +253,7 @@ async function captureConsultationIngestion(record: ConsultationRecord): Promise
           provider: document.provider || "metadata",
           providerId: document.providerId,
           category: "Consultation Requirement",
+          division: record.division,
           projectId: record.id,
           projectName: record.serviceType,
           uploadedBy: "client",
@@ -351,6 +354,7 @@ export async function createConsultation(
     const consultation = await tx.consultation.create({
       data: {
         fullName: input.fullName,
+        division: input.division,
         companyName: input.companyName,
         emailAddress: input.emailAddress,
         phoneNumber: input.phoneNumber,

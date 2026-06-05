@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma, type ServiceRequest } from "@prisma/client";
 import { z } from "zod";
+import { inferDivisionFromText } from "@ractysh/shared";
 import { getRactyshEmailBrand } from "@/emails/branding";
 import { renderInquiryNotificationEmail } from "@/emails/InquiryNotificationEmail";
 import { parseEmailList, sendResendEmail, type EmailDeliveryResult } from "@/lib/server/emailDelivery";
@@ -17,7 +18,8 @@ const serviceRequestSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name.").max(120, "Name is too long."),
   email: z.string().trim().min(1, "Please enter your email.").email("Please enter a valid email.").max(180),
   route: z.string().trim().max(500, "Route is too long.").optional(),
-  pageUrl: z.string().trim().max(1000, "Page URL is too long.").optional()
+  pageUrl: z.string().trim().max(1000, "Page URL is too long.").optional(),
+  division: z.string().trim().max(80).optional()
 });
 
 type ServiceRequestInput = z.infer<typeof serviceRequestSchema>;
@@ -108,6 +110,7 @@ async function ensureServiceRequestTable() {
   await prisma.$executeRawUnsafe(`
     CREATE TABLE IF NOT EXISTS "ServiceRequest" (
       "id" TEXT NOT NULL,
+      "division" TEXT NOT NULL DEFAULT 'ractysh-group',
       "name" TEXT NOT NULL,
       "email" TEXT NOT NULL,
       "service" TEXT NOT NULL,
@@ -117,6 +120,8 @@ async function ensureServiceRequestTable() {
     );
   `);
   await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "ServiceRequest_email_idx" ON "ServiceRequest"("email");`);
+  await prisma.$executeRawUnsafe(`ALTER TABLE "ServiceRequest" ADD COLUMN IF NOT EXISTS "division" TEXT NOT NULL DEFAULT 'ractysh-group';`);
+  await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "ServiceRequest_division_createdAt_idx" ON "ServiceRequest"("division", "createdAt");`);
   await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "ServiceRequest_service_idx" ON "ServiceRequest"("service");`);
   await prisma.$executeRawUnsafe(`CREATE INDEX IF NOT EXISTS "ServiceRequest_createdAt_idx" ON "ServiceRequest"("createdAt");`);
 }
@@ -124,6 +129,7 @@ async function ensureServiceRequestTable() {
 async function persistServiceRequest(payload: {
   name: string;
   email: string;
+  division: string;
   service: string;
   route: string;
 }): Promise<ServiceRequestStorageResult> {
@@ -310,6 +316,7 @@ export async function POST(request: Request) {
     const stored = await persistServiceRequest({
       name: parsed.data.name,
       email: parsed.data.email,
+      division: parsed.data.division || inferDivisionFromText(service, route, pageUrl, request.headers.get("host")),
       service,
       route
     });

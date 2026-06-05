@@ -104,7 +104,7 @@ export function FooterNewsletterSubscribe() {
               </motion.span>
               <p className="mt-3 text-[0.94rem] font-semibold text-[#fff8ec]">Welcome aboard.</p>
               <p className="mt-1 text-[0.84rem] font-medium leading-5 text-[#f4e6cc]/72">
-                You're now connected to the Ractysh Enterprise Network.
+                You&apos;re now connected to the Ractysh Enterprise Network.
               </p>
             </motion.div>
           ) : (
@@ -208,7 +208,7 @@ export function FooterNewsletterSubscribe() {
             <span className="min-w-0">
               <span className="block text-[0.88rem] font-semibold leading-5">Welcome aboard.</span>
               <span className="mt-0.5 block text-[0.78rem] font-medium leading-5 text-[#f4e6cc]/72">
-                You're now connected to the Ractysh Enterprise Network.
+                You&apos;re now connected to the Ractysh Enterprise Network.
               </span>
             </span>
           </motion.div>

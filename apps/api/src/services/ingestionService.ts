@@ -121,6 +121,7 @@ function baseEventData(input: {
   entityType: EntityType;
   source: string;
   service?: string;
+  division?: string;
   location?: string;
   priority?: Priority;
   payload: unknown;
@@ -134,6 +135,7 @@ function baseEventData(input: {
     status: "completed" as const,
     priority: input.priority || "high",
     source: input.source,
+    division: input.division || "ractysh-group",
     service: input.service,
     location: input.location,
     payload: toJson(input.payload),
@@ -153,6 +155,7 @@ export async function ingestLead(input: LeadIngestionInput): Promise<EntityInges
         sourceType: input.sourceType,
         entityType: "lead",
         source: input.source,
+        division: input.division,
         service: input.service,
         location: input.location,
         payload: input,
@@ -163,6 +166,7 @@ export async function ingestLead(input: LeadIngestionInput): Promise<EntityInges
     const lead = await tx.lead.create({
       data: {
         fullName: input.fullName,
+        division: input.division,
         email: input.email,
         phone: input.phone,
         companyName: input.companyName,
@@ -229,6 +233,7 @@ export async function ingestProject(input: ProjectIngestionInput): Promise<Entit
         sourceType: "admin_project",
         entityType: "project",
         source: "admin",
+        division: input.division,
         service: input.division,
         location: input.location,
         priority: input.priority,
@@ -328,6 +333,7 @@ export async function ingestDocument(input: DocumentIngestionInput): Promise<Ent
         sourceType: input.sourceType,
         entityType: "document",
         source: input.uploadedBy || "admin",
+        division: input.division,
         service: input.category,
         priority: "high",
         payload: input,
@@ -338,6 +344,7 @@ export async function ingestDocument(input: DocumentIngestionInput): Promise<Ent
     const document = await tx.ingestedDocument.create({
       data: {
         filename: input.filename,
+        division: input.division,
         mimeType: input.mimeType,
         size: input.size,
         url: input.url,
@@ -378,6 +385,7 @@ export async function ingestMedia(input: MediaIngestionInput): Promise<EntityIng
         sourceType: "admin_media",
         entityType: "media",
         source: "admin",
+        division: input.division,
         service: input.category,
         priority: "medium",
         payload: input,
@@ -388,6 +396,7 @@ export async function ingestMedia(input: MediaIngestionInput): Promise<EntityIng
     const media = await tx.ingestedMedia.create({
       data: {
         kind: input.kind,
+        division: input.division,
         title: input.title,
         altText: input.altText,
         url: input.url,
@@ -419,6 +428,7 @@ export async function recordFailedIngestion(input: {
   entityType: EntityType;
   source: string;
   service?: string;
+  division?: string;
   location?: string;
   priority?: Priority;
   payload: unknown;
@@ -435,6 +445,7 @@ export async function recordFailedIngestion(input: {
       status: "failed",
       priority: input.priority || "high",
       source: input.source,
+      division: input.division || "ractysh-group",
       service: input.service,
       location: input.location,
       payload: toJson(input.payload),
@@ -455,6 +466,7 @@ export async function safelyIngestLead(input: LeadIngestionInput): Promise<Entit
       sourceType: input.sourceType,
       entityType: "lead",
       source: input.source,
+      division: input.division,
       service: input.service,
       location: input.location,
       payload: input,
@@ -493,6 +505,7 @@ export async function safelyIngestDocument(input: DocumentIngestionInput): Promi
       sourceType: input.sourceType,
       entityType: "document",
       source: input.uploadedBy || "admin",
+      division: input.division,
       service: input.category,
       payload: input,
       error

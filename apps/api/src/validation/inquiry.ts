@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { inferDivisionFromText, normalizeDivisionKey } from "@ractysh/shared";
 
 function trimInput(value: unknown) {
   return typeof value === "string" ? value.trim() : value;
@@ -43,6 +44,7 @@ export const contactInquirySchema = z.object({
   service: optionalText(140),
   interest: optionalText(140),
   subject: optionalText(180),
+  division: optionalText(80),
   message: requiredText("Please enter your message.", 4000),
   sourcePage: optionalText(1000),
   website: optionalText(200),
@@ -67,8 +69,10 @@ export const contactInquirySchema = z.object({
   const name = value.name || value.fullName;
   const company = value.company || value.companyName;
   const service = value.service || value.interest;
+  const division = value.division ? normalizeDivisionKey(value.division) : inferDivisionFromText(service, value.subject, value.sourcePage);
 
   return {
+    division,
     name,
     fullName: name,
     email: value.email,

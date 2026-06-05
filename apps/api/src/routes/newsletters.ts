@@ -29,7 +29,7 @@ function limitFromQuery(value: unknown): number {
 
 function handleNewsletterError(error: unknown, res: { status: (code: number) => { json: (body: unknown) => void } }): boolean {
   if (error instanceof NewsletterDatabaseUnavailableError) {
-    res.status(503).json({ message: "Newsletter database is unavailable." });
+    res.status(503).json({ message: error.message });
     return true;
   }
 
@@ -41,6 +41,11 @@ function handleNewsletterError(error: unknown, res: { status: (code: number) => 
 
     if (error.code === "P2002") {
       res.status(409).json({ message: "Newsletter slug already exists." });
+      return true;
+    }
+
+    if (error.code === "P2021" || error.code === "P2022") {
+      res.status(503).json({ message: "Newsletter database schema is out of date. Run the latest Prisma migration." });
       return true;
     }
   }

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   type ColumnDef,
@@ -17,6 +18,7 @@ import {
   Bell,
   BookOpenText,
   BriefcaseBusiness,
+  Building2,
   Check,
   ChevronDown,
   CircleDot,
@@ -25,9 +27,9 @@ import {
   Eye,
   FileText,
   FolderKanban,
+  Globe2,
   ImageIcon,
   Inbox,
-  Landmark,
   LayoutDashboard,
   LogOut,
   Pencil,
@@ -53,8 +55,10 @@ import type {
   ApplicationRow,
   AuditLogRow,
   BlogRow,
+  BusinessRow,
   ContactRow,
   DocumentRow,
+  DomainMappingRow,
   JobRow,
   LeadFilter,
   LeadRow,
@@ -68,6 +72,7 @@ import type {
   SettingsRow,
   SubscriberRow
 } from "@ractysh/types/admin";
+import { adminProjectRoutes, groupProjectKey } from "@/lib/admin/projects";
 import { cn } from "@/lib/utils";
 
 type CommandResponse = {
@@ -118,8 +123,9 @@ type Column<T> = ColumnDef<T, unknown> & {
 };
 
 const views: Array<{ key: AdminView; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { key: "home", label: "Home", icon: Landmark },
   { key: "overview", label: "Dashboard", icon: LayoutDashboard },
+  { key: "businesses", label: "Businesses", icon: Building2 },
+  { key: "domains", label: "Domains", icon: Globe2 },
   { key: "command", label: "Command Center", icon: Activity },
   { key: "leads", label: "Leads", icon: Inbox },
   { key: "projects", label: "Projects", icon: FolderKanban },
@@ -135,7 +141,7 @@ const views: Array<{ key: AdminView; label: string; icon: React.ComponentType<{ 
 ];
 
 const leadFilters: LeadFilter[] = ["New", "Read", "Responded", "Archived"];
-const mediaFolders = ["Architecture", "Construction", "Real Estate", "Import & Export", "OTC", "Founder", "Blogs", "Careers"];
+const mediaFolders = ["Infrastructure", "Architecture", "Construction", "Real Estate", "Import Export", "OTC", "Founder", "Blogs", "Careers"];
 const founderHomeProjects: Array<{ key: ProjectKey; label: string; description: string }> = [
   { key: "architecture", label: "Architecture", description: "Manage projects, services, leads and content." },
   { key: "construction", label: "Construction", description: "Manage infrastructure and execution operations." },
@@ -151,6 +157,7 @@ const textareaClass =
 
 const blogFormSchema = z.object({
   id: z.string().optional(),
+  division: z.string().min(1),
   title: z.string().min(1),
   slug: z.string().optional(),
   excerpt: z.string().min(1),
@@ -171,6 +178,7 @@ const blogFormSchema = z.object({
 
 const newsletterFormSchema = z.object({
   id: z.string().optional(),
+  division: z.string().min(1),
   title: z.string().min(1),
   slug: z.string().optional(),
   excerpt: z.string().min(1),
@@ -187,6 +195,7 @@ const newsletterFormSchema = z.object({
 
 const serviceFormSchema = z.object({
   id: z.string().optional(),
+  division: z.string().min(1),
   companyId: z.string().optional(),
   title: z.string().min(1),
   slug: z.string().optional(),
@@ -208,6 +217,7 @@ const serviceFormSchema = z.object({
 
 const jobFormSchema = z.object({
   id: z.string().optional(),
+  division: z.string().min(1),
   title: z.string().min(1),
   slug: z.string().optional(),
   location: z.string().min(1),
@@ -217,10 +227,34 @@ const jobFormSchema = z.object({
   status: z.enum(["draft", "published", "archived"])
 });
 
+const businessFormSchema = z.object({
+  id: z.string().optional(),
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  legalName: z.string().optional(),
+  summary: z.string().min(1),
+  description: z.string().optional(),
+  website: z.string().optional(),
+  status: z.enum(["active", "inactive", "archived"]),
+  position: z.coerce.number().int()
+});
+
+const domainFormSchema = z.object({
+  id: z.string().optional(),
+  domain: z.string().min(1),
+  division: z.string().min(1),
+  companyId: z.string().optional(),
+  status: z.enum(["active", "inactive", "archived"]),
+  primary: z.boolean().optional(),
+  notes: z.string().optional()
+});
+
 type BlogFormValues = z.infer<typeof blogFormSchema>;
 type NewsletterFormValues = z.infer<typeof newsletterFormSchema>;
 type ServiceFormValues = z.infer<typeof serviceFormSchema>;
 type JobFormValues = z.infer<typeof jobFormSchema>;
+type BusinessFormValues = z.infer<typeof businessFormSchema>;
+type DomainFormValues = z.infer<typeof domainFormSchema>;
 
 function isJson(value: string): boolean {
   try {
@@ -356,20 +390,26 @@ function careerLabel(status: string): string {
 }
 
 function projectLabel(data: AdminCommandCenterData, project: ProjectKey): string {
-  return data.projectOptions.find((option) => option.key === project)?.label || "Group Overview";
+  return data.projectOptions.find((option) => option.key === project)?.label || "Ractysh Group";
 }
 
 function textMatchesProject(project: ProjectKey, data: AdminCommandCenterData, ...values: Array<string | null | undefined>): boolean {
-  if (project === "group") return true;
+  if (project === groupProjectKey) return true;
   const option = data.projectOptions.find((item) => item.key === project);
   if (!option) return true;
   const text = values.filter(Boolean).join(" ").toLowerCase();
   return option.keywords.some((keyword) => text.includes(keyword)) || text.includes(option.label.toLowerCase());
 }
 
-function scopedRows<T>(rows: T[], project: ProjectKey, data: AdminCommandCenterData, text: (row: T) => Array<string | null | undefined>): T[] {
-  if (project === "group") return rows;
-  return rows.filter((row) => textMatchesProject(project, data, ...text(row)));
+function scopedRows<T>(
+  rows: T[],
+  project: ProjectKey,
+  data: AdminCommandCenterData,
+  division: (row: T) => ProjectKey | null | undefined,
+  text: (row: T) => Array<string | null | undefined>
+): T[] {
+  if (project === groupProjectKey) return rows;
+  return rows.filter((row) => division(row) === project || textMatchesProject(project, data, ...text(row)));
 }
 
 function buildAnalyticsFromScopedRows(
@@ -409,24 +449,26 @@ function buildAnalyticsFromScopedRows(
 }
 
 function scopedData(data: AdminCommandCenterData, project: ProjectKey): AdminCommandCenterData {
-  if (project === "group") return data;
+  if (project === groupProjectKey) return data;
 
-  const leads = scopedRows(data.leads, project, data, (lead) => [lead.kind, lead.company, lead.service, lead.message]);
-  const blogs = scopedRows(data.blogs, project, data, (blog) => [blog.title, blog.category, blog.tags.join(" ")]);
-  const newsletters = scopedRows(data.newsletters, project, data, (newsletter) => [newsletter.title, newsletter.category, newsletter.tags.join(" ")]);
-  const services = scopedRows(data.services, project, data, (service) => [service.companyName, service.category, service.title, service.summary]);
-  const media = scopedRows(data.media, project, data, (asset) => [asset.folder, asset.title, asset.url]);
-  const jobs = scopedRows(data.jobs, project, data, (job) => [job.title, job.location, job.summary]);
-  const applications = scopedRows(data.applications, project, data, (application) => [application.position, application.message]);
-  const contacts = scopedRows(data.contacts, project, data, (contact) => [contact.service, contact.company, contact.subject, contact.message]);
-  const projects = data.projects.filter((item) => item.project === project);
-  const documents = scopedRows(data.documents, project, data, (document) => [document.category, document.projectName, document.filename]);
-  const notifications = data.notifications.filter((notification) => notification.project === project);
-  const activities = data.activities.filter((activity) => activity.project === project);
-  const criticalAlerts = data.criticalAlerts.filter((alert) => alert.project === project);
-  const pendingReviews = data.pendingReviews.filter((review) => review.project === project);
-  const approvalQueue = data.approvalQueue.filter((review) => review.project === project);
-  const subscribers = data.subscribers;
+  const leads = scopedRows(data.leads, project, data, (lead) => lead.division, (lead) => [lead.kind, lead.company, lead.service, lead.message]);
+  const blogs = scopedRows(data.blogs, project, data, (blog) => blog.division, (blog) => [blog.title, blog.category, blog.tags.join(" ")]);
+  const newsletters = scopedRows(data.newsletters, project, data, (newsletter) => newsletter.division, (newsletter) => [newsletter.title, newsletter.category, newsletter.tags.join(" ")]);
+  const services = scopedRows(data.services, project, data, (service) => service.division, (service) => [service.companyName, service.category, service.title, service.summary]);
+  const media = scopedRows(data.media, project, data, (asset) => asset.division, (asset) => [asset.folder, asset.title, asset.url]);
+  const jobs = scopedRows(data.jobs, project, data, (job) => job.division, (job) => [job.title, job.location, job.summary]);
+  const applications = scopedRows(data.applications, project, data, (application) => application.division, (application) => [application.position, application.message]);
+  const contacts = scopedRows(data.contacts, project, data, (contact) => contact.division, (contact) => [contact.service, contact.company, contact.subject, contact.message]);
+  const projects = data.projects.filter((item) => item.divisionKey === project || item.project === project);
+  const documents = scopedRows(data.documents, project, data, (document) => document.division, (document) => [document.category, document.projectName, document.filename]);
+  const notifications = data.notifications.filter((notification) => notification.division === project);
+  const activities = data.activities.filter((activity) => activity.division === project);
+  const criticalAlerts = data.criticalAlerts.filter((alert) => alert.division === project);
+  const pendingReviews = data.pendingReviews.filter((review) => review.division === project);
+  const approvalQueue = data.approvalQueue.filter((review) => review.division === project);
+  const subscribers = data.subscribers.filter((subscriber) => subscriber.division === project);
+  const business = data.businesses.filter((item) => item.key === project);
+  const domainMappings = data.domainMappings.filter((item) => item.division === project);
   const newLeads = leads.filter((lead) => lead.status === "New").length;
   const readLeads = leads.filter((lead) => lead.status === "Read").length;
   const respondedLeads = leads.filter((lead) => lead.status === "Responded").length;
@@ -440,7 +482,7 @@ function scopedData(data: AdminCommandCenterData, project: ProjectKey): AdminCom
       { key: "contactRequests", label: "Contact Requests", value: contacts.length, detail: `${projectLabel(data, project)} contact records` },
       { key: "consultationRequests", label: "Consultation Requests", value: leads.filter((lead) => lead.kind === "Consultation").length, detail: "Scoped consultation records" },
       { key: "careerApplications", label: "Career Applications", value: applications.length, detail: "Scoped application records" },
-      { key: "newsletterSubscribers", label: "Newsletter Subscribers", value: subscribers.length, detail: "Global subscriber records" },
+      { key: "newsletterSubscribers", label: "Newsletter Subscribers", value: subscribers.length, detail: "Scoped subscriber records" },
       { key: "blogPosts", label: "Blog Posts", value: blogs.length, detail: "Scoped blog records" },
       { key: "publishedServices", label: "Published Services", value: services.filter((service) => service.status === "published").length, detail: "Scoped published services" }
     ],
@@ -451,7 +493,7 @@ function scopedData(data: AdminCommandCenterData, project: ProjectKey): AdminCom
       { key: "projectsActive", label: "Projects Active", value: projects.filter((item) => item.status === "active").length, detail: "Scoped active projects" },
       { key: "consultations", label: "Consultations", value: leads.filter((lead) => lead.kind === "Consultation").length, detail: "Scoped consultation requests" },
       { key: "applications", label: "Applications", value: applications.length, detail: "Scoped applications" },
-      { key: "subscribers", label: "Subscribers", value: subscribers.length, detail: "Global subscribers" }
+      { key: "subscribers", label: "Subscribers", value: subscribers.length, detail: "Scoped subscribers" }
     ],
     pipeline: [
       { label: "New", value: newLeads },
@@ -478,7 +520,9 @@ function scopedData(data: AdminCommandCenterData, project: ProjectKey): AdminCom
     criticalAlerts,
     pendingReviews,
     approvalQueue,
-    analytics: buildAnalyticsFromScopedRows(data.analytics, { leads, blogs, subscribers, applications })
+    analytics: buildAnalyticsFromScopedRows(data.analytics, { leads, blogs, subscribers, applications }),
+    businesses: business.length ? business : data.businesses,
+    domainMappings
   };
 }
 
@@ -493,6 +537,8 @@ function searchResults(data: AdminCommandCenterData, query: string) {
   for (const application of data.applications) if (matches(`${application.fullName} ${application.email} ${application.position}`)) results.push({ id: application.id, type: "careers", label: application.fullName, detail: "Applicant" });
   for (const service of data.services) if (matches(`${service.title} ${service.category} ${service.summary}`)) results.push({ id: service.id, type: "services", label: service.title, detail: "Service" });
   for (const project of data.projects) if (matches(`${project.title} ${project.division} ${project.summary}`)) results.push({ id: project.id, type: "projects", label: project.title, detail: "Project" });
+  for (const business of data.businesses) if (matches(`${business.label} ${business.summary} ${business.primaryDomain || ""}`)) results.push({ id: business.id, type: "businesses", label: business.label, detail: "Business" });
+  for (const domain of data.domainMappings) if (matches(`${domain.domain} ${domain.divisionLabel}`)) results.push({ id: domain.id, type: "domains", label: domain.domain, detail: domain.divisionLabel });
   for (const setting of data.settings) if (matches(`${setting.key} ${setting.label} ${setting.scope}`)) results.push({ id: setting.id, type: "settings", label: setting.label, detail: "Settings" });
   for (const asset of data.media) if (matches(`${asset.title} ${asset.folder} ${asset.url}`)) results.push({ id: asset.id, type: "media", label: asset.title, detail: "Media" });
 
@@ -662,37 +708,39 @@ function IconButton({
 }
 
 function ProjectSwitcher({
-  data,
   activeProject,
-  setActiveProject
+  options,
+  onProjectChange
 }: {
-  data: AdminCommandCenterData;
   activeProject: ProjectKey;
-  setActiveProject: (project: ProjectKey) => void;
+  options: AdminCommandCenterData["projectOptions"];
+  onProjectChange: (project: ProjectKey) => void;
 }) {
-  const visibleProjects = data.projectOptions.filter((project) => project.key !== "infrastructure");
-  const switcherValue = visibleProjects.some((project) => project.key === activeProject) ? activeProject : "group";
+  const switcherValue = options.some((project) => project.key === activeProject) ? activeProject : options[0]?.key || groupProjectKey;
 
   return (
     <div className="flex min-w-0 items-center gap-3">
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[8px] border border-[#232323] bg-[#111111]">
         <ShieldCheck className="h-5 w-5 text-[#B71C24]" />
       </div>
-      <label className="relative min-w-0">
-        <span className="sr-only">Project switcher</span>
-        <select
-          value={switcherValue}
-          onChange={(event) => setActiveProject(event.target.value as ProjectKey)}
-          className="h-10 max-w-[17rem] appearance-none rounded-[8px] border border-[#232323] bg-[#111111] pl-3 pr-9 text-sm font-semibold text-[#F5F5F5] outline-none transition hover:border-[#8F1118] focus:border-[#8F1118]"
-        >
-          {visibleProjects.map((project) => (
-            <option key={project.key} value={project.key}>
-              {project.key === "group" ? "Ractysh Group" : project.label}
-            </option>
-          ))}
-        </select>
-        <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B9B9B]" />
-      </label>
+      <div className="min-w-0">
+        <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#9B9B9B]">Division</p>
+        <label className="relative block min-w-0">
+          <span className="sr-only">Switch Division</span>
+          <select
+            value={switcherValue}
+            onChange={(event) => onProjectChange(event.target.value as ProjectKey)}
+            className="h-10 max-w-[17rem] appearance-none rounded-[8px] border border-[#232323] bg-[#111111] pl-3 pr-9 text-sm font-semibold text-[#F5F5F5] outline-none transition hover:border-[#8F1118] focus:border-[#8F1118]"
+          >
+            {options.map((project) => (
+              <option key={project.key} value={project.key}>
+                {project.label}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9B9B9B]" />
+        </label>
+      </div>
     </div>
   );
 }
@@ -839,7 +887,7 @@ function AnimatedCounter({ value, active, format }: { value: number; active: boo
 }
 
 function OpeningExperience({ data, active }: { data: AdminCommandCenterData; active: boolean }) {
-  const divisions = ["Architecture", "Construction", "Real Estate", "Import & Export", "OTC Exchange"];
+  const divisions = data.projectOptions.map((option) => option.label);
   const bootItems = [
     "Loading Enterprise Assets",
     "Loading Project Intelligence",
@@ -996,10 +1044,19 @@ function OpeningExperience({ data, active }: { data: AdminCommandCenterData; act
   );
 }
 
-export function AdminCommandCenter({ initialData }: { initialData: AdminCommandCenterData }) {
+export function AdminCommandCenter({
+  initialData,
+  initialProject,
+  dashboardTitle
+}: {
+  initialData: AdminCommandCenterData;
+  initialProject: ProjectKey;
+  dashboardTitle: string;
+}) {
+  const router = useRouter();
   const [data, setData] = React.useState(initialData);
-  const [activeView, setActiveView] = React.useState<AdminView>("home");
-  const [activeProject, setActiveProject] = React.useState<ProjectKey>("group");
+  const [activeView, setActiveView] = React.useState<AdminView>("overview");
+  const [activeProject, setActiveProject] = React.useState<ProjectKey>(initialProject);
   const [search, setSearch] = React.useState("");
   const [pending, setPending] = React.useState(false);
   const [showOpening, setShowOpening] = React.useState(true);
@@ -1007,6 +1064,9 @@ export function AdminCommandCenter({ initialData }: { initialData: AdminCommandC
   const introCompletedRef = React.useRef(false);
   const scoped = React.useMemo(() => scopedData(data, activeProject), [activeProject, data]);
   const globalResults = React.useMemo(() => searchResults(scoped, search), [scoped, search]);
+  const activeProjectOption = data.projectOptions.find((option) => option.key === activeProject);
+  const activeProjectRoute = adminProjectRoutes.find((route) => route.key === activeProject);
+  const activeDashboardTitle = activeProjectRoute?.title || (activeProjectOption ? `${activeProjectOption.label} Dashboard` : dashboardTitle);
 
   const completeIntro = React.useCallback((reason: "animation" | "session" | "failsafe") => {
     if (introCompletedRef.current) return;
@@ -1017,6 +1077,25 @@ export function AdminCommandCenter({ initialData }: { initialData: AdminCommandC
     setShowDashboard(true);
     setShowOpening(false);
   }, []);
+
+  React.useEffect(() => {
+    setActiveProject(initialProject);
+    setActiveView("overview");
+    setSearch("");
+  }, [initialProject]);
+
+  const switchProject = React.useCallback(
+    (project: ProjectKey) => {
+      const option = data.projectOptions.find((item) => item.key === project);
+      if (!option) return;
+
+      setActiveProject(project);
+      setActiveView("overview");
+      setSearch("");
+      router.push(option.href);
+    },
+    [data.projectOptions, router]
+  );
 
   const runIntent = React.useCallback(
     async (body: Record<string, unknown>, successMessage: string) => {
@@ -1148,7 +1227,7 @@ export function AdminCommandCenter({ initialData }: { initialData: AdminCommandC
           >
             <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
               <div className="flex min-w-0 items-center gap-3">
-                <ProjectSwitcher data={data} activeProject={activeProject} setActiveProject={setActiveProject} />
+                <ProjectSwitcher activeProject={activeProject} options={data.projectOptions} onProjectChange={switchProject} />
               </div>
               <div className="flex min-w-0 flex-1 items-center gap-2 xl:max-w-3xl">
                 <div className="relative min-w-0 flex-1">
@@ -1220,24 +1299,29 @@ export function AdminCommandCenter({ initialData }: { initialData: AdminCommandC
             className="mx-auto grid w-full max-w-[1440px] gap-5 px-4 py-5 sm:px-6"
             style={{ pointerEvents: showDashboard ? "auto" : "none" }}
           >
-            {activeView === "home" ? (
-              <FounderHome data={data} setActiveProject={setActiveProject} setActiveView={setActiveView} />
-            ) : null}
+            <div className="rounded-[8px] border border-[#232323] bg-[#111111] p-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B71C24]">Enterprise Workspace</p>
+              <h1 className="mt-2 font-display text-4xl font-semibold leading-[0.95] tracking-tight text-[#F5F5F5] sm:text-5xl">
+                {activeDashboardTitle}
+              </h1>
+            </div>
             {activeView === "overview" ? <Overview data={scoped} search={search} setActiveView={setActiveView} /> : null}
+            {activeView === "businesses" ? <BusinessManagement data={scoped} search={search} runIntent={runIntent} pending={pending} /> : null}
+            {activeView === "domains" ? <DomainManagement data={scoped} search={search} runIntent={runIntent} pending={pending} /> : null}
             {activeView === "command" ? <CommandCenterView data={scoped} setActiveView={setActiveView} /> : null}
             {activeView === "leads" ? <LeadCenter data={scoped} search={search} runIntent={runIntent} pending={pending} /> : null}
             {activeView === "projects" ? <ProjectsView data={scoped} search={search} /> : null}
-            {activeView === "blogs" ? <BlogManager data={scoped} search={search} runIntent={runIntent} pending={pending} /> : null}
-            {activeView === "newsletter" ? <NewsletterManager data={scoped} search={search} runIntent={runIntent} setData={setData} pending={pending} /> : null}
-            {activeView === "services" ? <ServiceManager data={scoped} search={search} runIntent={runIntent} pending={pending} /> : null}
-            {activeView === "media" ? <MediaLibrary data={scoped} search={search} runIntent={runIntent} setData={setData} pending={pending} /> : null}
-            {activeView === "careers" ? <CareersManager data={scoped} search={search} runIntent={runIntent} pending={pending} /> : null}
+            {activeView === "blogs" ? <BlogManager data={scoped} activeProject={activeProject} search={search} runIntent={runIntent} pending={pending} /> : null}
+            {activeView === "newsletter" ? <NewsletterManager data={scoped} activeProject={activeProject} search={search} runIntent={runIntent} setData={setData} pending={pending} /> : null}
+            {activeView === "services" ? <ServiceManager data={scoped} activeProject={activeProject} search={search} runIntent={runIntent} pending={pending} /> : null}
+            {activeView === "media" ? <MediaLibrary data={scoped} activeProject={activeProject} search={search} runIntent={runIntent} setData={setData} pending={pending} /> : null}
+            {activeView === "careers" ? <CareersManager data={scoped} activeProject={activeProject} search={search} runIntent={runIntent} pending={pending} /> : null}
             {activeView === "analytics" ? <AnalyticsView data={scoped} /> : null}
             {activeView === "notifications" ? <NotificationsView data={scoped} runIntent={runIntent} pending={pending} /> : null}
             {activeView === "settings" ? <SettingsManager data={scoped} search={search} runIntent={runIntent} pending={pending} /> : null}
             {activeView === "audit" ? <AuditLogs data={scoped} search={search} /> : null}
           </motion.div>
-          {activeView === "home" ? null : <QuickActions setActiveView={setActiveView} />}
+          <QuickActions setActiveView={setActiveView} />
         </div>
       </div>
     </main>
@@ -1519,13 +1603,14 @@ function Overview({
   const leadColumns = React.useMemo<Column<LeadRow>[]>(
     () => [
       { accessorKey: "kind", header: "Source", meta: { width: "8rem" }, cell: ({ row }) => <StatusPill value={row.original.kind} /> },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "name", header: "Name", meta: { width: "14rem" } },
       { accessorKey: "email", header: "Email", meta: { width: "16rem" } },
       { accessorKey: "service", header: "Service", meta: { width: "16rem" }, cell: ({ row }) => row.original.service || "Not set" },
       { accessorKey: "status", header: "Status", meta: { width: "9rem" }, cell: ({ row }) => <StatusPill value={row.original.status} /> },
       { accessorKey: "createdAt", header: "Created", meta: { width: "10rem" }, cell: ({ row }) => formatDate(row.original.createdAt) }
     ],
-    []
+    [data]
   );
 
   return (
@@ -1697,6 +1782,7 @@ function ProjectsView({ data, search }: { data: AdminCommandCenterData; search: 
   const projectColumns = React.useMemo<Column<ProjectRow>[]>(
     () => [
       { accessorKey: "title", header: "Project", meta: { width: "18rem" } },
+      { accessorKey: "divisionKey", header: "Business", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.divisionKey) },
       { accessorKey: "division", header: "Division", meta: { width: "12rem" } },
       { accessorKey: "status", header: "Status", meta: { width: "10rem" }, cell: ({ row }) => <StatusPill value={row.original.status} /> },
       { accessorKey: "location", header: "Location", meta: { width: "12rem" }, cell: ({ row }) => row.original.location || "Not set" },
@@ -1704,11 +1790,12 @@ function ProjectsView({ data, search }: { data: AdminCommandCenterData; search: 
       { accessorKey: "budget", header: "Budget", meta: { width: "9rem" }, cell: ({ row }) => (row.original.budget ? formatCurrency(row.original.budget) : "Not set") },
       { accessorKey: "updatedAt", header: "Updated", meta: { width: "10rem" }, cell: ({ row }) => formatDate(row.original.updatedAt) }
     ],
-    []
+    [data]
   );
   const documentColumns = React.useMemo<Column<DocumentRow>[]>(
     () => [
       { accessorKey: "filename", header: "Document", meta: { width: "18rem" } },
+      { accessorKey: "division", header: "Business", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "category", header: "Category", meta: { width: "12rem" } },
       { accessorKey: "projectName", header: "Project", meta: { width: "14rem" }, cell: ({ row }) => row.original.projectName || "Unassigned" },
       { accessorKey: "provider", header: "Provider", meta: { width: "9rem" } },
@@ -1727,18 +1814,18 @@ function ProjectsView({ data, search }: { data: AdminCommandCenterData; search: 
       },
       { accessorKey: "uploadDate", header: "Uploaded", meta: { width: "10rem" }, cell: ({ row }) => formatDate(row.original.uploadDate) }
     ],
-    []
+    [data]
   );
   const divisionCards = data.projectOptions
-    .filter((project) => project.key !== "group")
+    .filter((project) => project.key !== groupProjectKey)
     .map((project) => {
       const projects = data.projects.filter((row) => row.project === project.key);
       return {
         project,
         projects,
-        leads: data.leads.filter((lead) => textMatchesProject(project.key, data, lead.service, lead.company, lead.message)).length,
-        documents: data.documents.filter((document) => textMatchesProject(project.key, data, document.category, document.projectName, document.filename)).length,
-        media: data.media.filter((asset) => textMatchesProject(project.key, data, asset.folder, asset.title, asset.url)).length
+        leads: data.leads.filter((lead) => lead.division === project.key || textMatchesProject(project.key, data, lead.service, lead.company, lead.message)).length,
+        documents: data.documents.filter((document) => document.division === project.key || textMatchesProject(project.key, data, document.category, document.projectName, document.filename)).length,
+        media: data.media.filter((asset) => asset.division === project.key || textMatchesProject(project.key, data, asset.folder, asset.title, asset.url)).length
       };
     });
 
@@ -1866,6 +1953,228 @@ function NotificationsView({
   );
 }
 
+function BusinessManagement({
+  data,
+  search,
+  runIntent,
+  pending
+}: {
+  data: AdminCommandCenterData;
+  search: string;
+  runIntent: (body: Record<string, unknown>, successMessage: string) => Promise<void>;
+  pending: boolean;
+}) {
+  const [editing, setEditing] = React.useState<BusinessRow | null>(null);
+  const form = useForm<BusinessFormValues>({
+    resolver: zodResolver(businessFormSchema),
+    defaultValues: {
+      slug: "",
+      name: "",
+      legalName: "",
+      summary: "",
+      description: "",
+      website: "",
+      status: "active",
+      position: 0
+    }
+  });
+
+  React.useEffect(() => {
+    form.reset(
+      editing
+        ? {
+            id: editing.id,
+            slug: editing.slug,
+            name: editing.label,
+            legalName: editing.legalName,
+            summary: editing.summary,
+            description: editing.description || "",
+            website: editing.website || "",
+            status: editing.status as BusinessFormValues["status"],
+            position: editing.position
+          }
+        : {
+            slug: "",
+            name: "",
+            legalName: "",
+            summary: "",
+            description: "",
+            website: "",
+            status: "active",
+            position: data.businesses.length
+          }
+    );
+  }, [data.businesses.length, editing, form]);
+
+  const columns = React.useMemo<Column<BusinessRow>[]>(
+    () => [
+      { accessorKey: "label", header: "Business", meta: { width: "15rem" } },
+      { accessorKey: "slug", header: "Division", meta: { width: "12rem" } },
+      { accessorKey: "primaryDomain", header: "Domain", meta: { width: "15rem" }, cell: ({ row }) => row.original.primaryDomain || "Not mapped" },
+      { accessorKey: "status", header: "Status", meta: { width: "9rem" }, cell: ({ row }) => <StatusPill value={row.original.status} /> },
+      { accessorKey: "updatedAt", header: "Updated", meta: { width: "10rem" }, cell: ({ row }) => row.original.updatedAt.startsWith("1970") ? "Default" : formatDate(row.original.updatedAt) },
+      {
+        id: "actions",
+        header: "Actions",
+        meta: { width: "7rem" },
+        cell: ({ row }) => (
+          <IconButton label="Edit" onClick={() => setEditing(row.original)}>
+            <Pencil className="h-4 w-4" />
+          </IconButton>
+        )
+      }
+    ],
+    []
+  );
+
+  return (
+    <div className="grid gap-5 xl:grid-cols-[24rem_minmax(0,1fr)]">
+      <Panel title={editing ? "Edit Business" : "Create Business"}>
+        <form
+          className="grid gap-3"
+          onSubmit={form.handleSubmit((values) =>
+            runIntent({ intent: "business.upsert", ...values }, editing ? "Business updated." : "Business created.").then(() => setEditing(null))
+          )}
+        >
+          <input type="hidden" {...form.register("id")} />
+          <input className={fieldClass} placeholder="division-slug" {...form.register("slug")} />
+          <input className={fieldClass} placeholder="Business name" {...form.register("name")} />
+          <input className={fieldClass} placeholder="Legal name" {...form.register("legalName")} />
+          <textarea className={textareaClass} placeholder="Summary" {...form.register("summary")} />
+          <textarea className={textareaClass} placeholder="Description" {...form.register("description")} />
+          <input className={fieldClass} placeholder="Website URL" {...form.register("website")} />
+          <select className={fieldClass} {...form.register("status")}>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="archived">Archived</option>
+          </select>
+          <input className={fieldClass} type="number" {...form.register("position")} />
+          <div className="flex gap-2">
+            <button className="h-10 flex-1 rounded-[8px] bg-[#8F1118] px-4 text-sm font-semibold text-[#F5F5F5]" disabled={pending}>
+              Save
+            </button>
+            {editing ? (
+              <button type="button" className="h-10 rounded-[8px] border border-[#232323] px-4 text-sm" onClick={() => setEditing(null)}>
+                Clear
+              </button>
+            ) : null}
+          </div>
+        </form>
+      </Panel>
+      <Panel title="Business Management">
+        <Table rows={data.businesses} columns={columns} search={search} empty="No business records found in Prisma." />
+      </Panel>
+    </div>
+  );
+}
+
+function DomainManagement({
+  data,
+  search,
+  runIntent,
+  pending
+}: {
+  data: AdminCommandCenterData;
+  search: string;
+  runIntent: (body: Record<string, unknown>, successMessage: string) => Promise<void>;
+  pending: boolean;
+}) {
+  const [editing, setEditing] = React.useState<DomainMappingRow | null>(null);
+  const defaultDivision = data.projectOptions.find((option) => option.key !== groupProjectKey)?.key || groupProjectKey;
+  const form = useForm<DomainFormValues>({
+    resolver: zodResolver(domainFormSchema),
+    defaultValues: { domain: "", division: defaultDivision, companyId: "", status: "active", primary: false, notes: "" }
+  });
+
+  React.useEffect(() => {
+    form.reset(
+      editing
+        ? {
+            id: editing.id,
+            domain: editing.domain,
+            division: editing.division,
+            companyId: editing.companyId || "",
+            status: editing.status as DomainFormValues["status"],
+            primary: editing.primary,
+            notes: editing.notes || ""
+          }
+        : { domain: "", division: defaultDivision, companyId: "", status: "active", primary: false, notes: "" }
+    );
+  }, [defaultDivision, editing, form]);
+
+  const columns = React.useMemo<Column<DomainMappingRow>[]>(
+    () => [
+      { accessorKey: "domain", header: "Domain", meta: { width: "16rem" } },
+      { accessorKey: "divisionLabel", header: "Business", meta: { width: "14rem" } },
+      { accessorKey: "status", header: "Status", meta: { width: "9rem" }, cell: ({ row }) => <StatusPill value={row.original.status} /> },
+      { accessorKey: "primary", header: "Primary", meta: { width: "8rem" }, cell: ({ row }) => (row.original.primary ? "Yes" : "No") },
+      { accessorKey: "updatedAt", header: "Updated", meta: { width: "10rem" }, cell: ({ row }) => formatDate(row.original.updatedAt) },
+      {
+        id: "actions",
+        header: "Actions",
+        meta: { width: "9rem" },
+        cell: ({ row }) => (
+          <div className="flex gap-2">
+            <IconButton label="Edit" onClick={() => setEditing(row.original)}>
+              <Pencil className="h-4 w-4" />
+            </IconButton>
+            <IconButton label="Delete" danger disabled={pending} onClick={() => runIntent({ intent: "domain.delete", id: row.original.id }, "Domain deleted.")}>
+              <Trash2 className="h-4 w-4" />
+            </IconButton>
+          </div>
+        )
+      }
+    ],
+    [pending, runIntent]
+  );
+
+  return (
+    <div className="grid gap-5 xl:grid-cols-[24rem_minmax(0,1fr)]">
+      <Panel title={editing ? "Edit Domain" : "Map Domain"}>
+        <form
+          className="grid gap-3"
+          onSubmit={form.handleSubmit((values) =>
+            runIntent({ intent: "domain.upsert", ...values, primary: Boolean(values.primary) }, editing ? "Domain updated." : "Domain mapped.").then(() => setEditing(null))
+          )}
+        >
+          <input type="hidden" {...form.register("id")} />
+          <input className={fieldClass} placeholder="domain.com" {...form.register("domain")} />
+          <select className={fieldClass} {...form.register("division")}>
+            {data.projectOptions.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <select className={fieldClass} {...form.register("status")}>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="archived">Archived</option>
+          </select>
+          <textarea className={textareaClass} placeholder="Notes" {...form.register("notes")} />
+          <label className="flex items-center gap-2 text-sm text-[#9B9B9B]">
+            <input type="checkbox" {...form.register("primary")} />
+            Primary domain
+          </label>
+          <div className="flex gap-2">
+            <button className="h-10 flex-1 rounded-[8px] bg-[#8F1118] px-4 text-sm font-semibold text-[#F5F5F5]" disabled={pending}>
+              Save
+            </button>
+            {editing ? (
+              <button type="button" className="h-10 rounded-[8px] border border-[#232323] px-4 text-sm" onClick={() => setEditing(null)}>
+                Clear
+              </button>
+            ) : null}
+          </div>
+        </form>
+      </Panel>
+      <Panel title="Domain Management">
+        <Table rows={data.domainMappings} columns={columns} search={search} empty="No domain mappings found in Prisma." />
+      </Panel>
+    </div>
+  );
+}
+
 function LeadCenter({
   data,
   search,
@@ -1882,6 +2191,7 @@ function LeadCenter({
   const columns = React.useMemo<Column<LeadRow>[]>(
     () => [
       { accessorKey: "kind", header: "Pipeline", meta: { width: "8rem" }, cell: ({ row }) => <StatusPill value={row.original.kind} /> },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "name", header: "Name", meta: { width: "13rem" } },
       { accessorKey: "email", header: "Email", meta: { width: "16rem" } },
       { accessorKey: "service", header: "Service", meta: { width: "15rem" }, cell: ({ row }) => row.original.service || "Not set" },
@@ -1912,7 +2222,7 @@ function LeadCenter({
         )
       }
     ],
-    [pending, runIntent]
+    [data, pending, runIntent]
   );
 
   return (
@@ -1943,11 +2253,13 @@ function LeadCenter({
 
 function BlogManager({
   data,
+  activeProject,
   search,
   runIntent,
   pending
 }: {
   data: AdminCommandCenterData;
+  activeProject: ProjectKey;
   search: string;
   runIntent: (body: Record<string, unknown>, successMessage: string) => Promise<void>;
   pending: boolean;
@@ -1956,6 +2268,7 @@ function BlogManager({
   const form = useForm<BlogFormValues>({
     resolver: zodResolver(blogFormSchema),
     defaultValues: {
+      division: activeProject,
       title: "",
       slug: "",
       excerpt: "",
@@ -1980,6 +2293,7 @@ function BlogManager({
       editing
         ? {
             id: editing.id,
+            division: editing.division,
             title: editing.title,
             slug: editing.slug,
             excerpt: editing.excerpt,
@@ -1998,6 +2312,7 @@ function BlogManager({
             canonicalUrl: editing.canonicalUrl || ""
           }
         : {
+            division: activeProject,
             title: "",
             slug: "",
             excerpt: "",
@@ -2016,13 +2331,14 @@ function BlogManager({
             canonicalUrl: ""
       }
     );
-  }, [editing, form]);
+  }, [activeProject, editing, form]);
 
   const blogPreview = form.watch();
 
   const columns = React.useMemo<Column<BlogRow>[]>(
     () => [
       { accessorKey: "title", header: "Title", meta: { width: "18rem" } },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "category", header: "Category", meta: { width: "10rem" } },
       { accessorKey: "status", header: "Status", meta: { width: "10rem" }, cell: ({ row }) => <StatusPill value={row.original.status} /> },
       { accessorKey: "featured", header: "Featured", meta: { width: "8rem" }, cell: ({ row }) => (row.original.featured ? "Yes" : "No") },
@@ -2063,7 +2379,7 @@ function BlogManager({
         )
       }
     ],
-    [pending, runIntent]
+    [data, pending, runIntent]
   );
 
   return (
@@ -2084,6 +2400,13 @@ function BlogManager({
           )}
         >
           <input type="hidden" {...form.register("id")} />
+          <select className={fieldClass} {...form.register("division")}>
+            {data.projectOptions.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
           <input className={fieldClass} placeholder="Title" {...form.register("title")} />
           <input className={fieldClass} placeholder="Slug" {...form.register("slug")} />
           <textarea className={textareaClass} placeholder="Excerpt" {...form.register("excerpt")} />
@@ -2146,12 +2469,14 @@ function BlogManager({
 
 function NewsletterManager({
   data,
+  activeProject,
   search,
   runIntent,
   setData,
   pending
 }: {
   data: AdminCommandCenterData;
+  activeProject: ProjectKey;
   search: string;
   runIntent: (body: Record<string, unknown>, successMessage: string) => Promise<void>;
   setData: React.Dispatch<React.SetStateAction<AdminCommandCenterData>>;
@@ -2160,6 +2485,7 @@ function NewsletterManager({
   const form = useForm<NewsletterFormValues>({
     resolver: zodResolver(newsletterFormSchema),
     defaultValues: {
+      division: activeProject,
       title: "",
       slug: "",
       excerpt: "",
@@ -2177,6 +2503,7 @@ function NewsletterManager({
   const subscriberColumns = React.useMemo<Column<SubscriberRow>[]>(
     () => [
       { accessorKey: "email", header: "Email", meta: { width: "20rem" } },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "status", header: "Status", meta: { width: "10rem" }, cell: ({ row }) => <StatusPill value={row.original.status} /> },
       { accessorKey: "source", header: "Source", meta: { width: "14rem" } },
       { accessorKey: "createdAt", header: "Created", meta: { width: "10rem" }, cell: ({ row }) => formatDate(row.original.createdAt) },
@@ -2196,17 +2523,18 @@ function NewsletterManager({
         )
       }
     ],
-    [pending, runIntent]
+    [data, pending, runIntent]
   );
   const newsletterColumns = React.useMemo<Column<NewsletterRow>[]>(
     () => [
       { accessorKey: "title", header: "Campaign", meta: { width: "18rem" } },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "status", header: "Status", meta: { width: "10rem" }, cell: ({ row }) => <StatusPill value={row.original.status} /> },
       { accessorKey: "publishDate", header: "Send Later", meta: { width: "12rem" }, cell: ({ row }) => formatDate(row.original.publishDate) },
       { accessorKey: "views", header: "Views", meta: { width: "7rem" }, cell: ({ row }) => formatNumber(row.original.views) },
       { accessorKey: "updatedAt", header: "Updated", meta: { width: "10rem" }, cell: ({ row }) => formatDate(row.original.updatedAt) }
     ],
-    []
+    [data]
   );
 
   async function exportSubscribers() {
@@ -2236,9 +2564,16 @@ function NewsletterManager({
                 featured: Boolean(values.featured)
               },
               "Newsletter campaign scheduled."
-            ).then(() => form.reset())
+            ).then(() => form.reset({ division: activeProject, title: "", slug: "", excerpt: "", content: "", coverImage: "", category: "Campaign", author: "Ractysh", featured: false, status: "scheduled", publishDate: "", tags: "", readTime: "" }))
           )}
         >
+          <select className={fieldClass} {...form.register("division")}>
+            {data.projectOptions.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
           <input className={fieldClass} placeholder="Campaign title" {...form.register("title")} />
           <input className={fieldClass} placeholder="Slug" {...form.register("slug")} />
           <textarea className={textareaClass} placeholder="Excerpt" {...form.register("excerpt")} />
@@ -2282,11 +2617,13 @@ function NewsletterManager({
 
 function ServiceManager({
   data,
+  activeProject,
   search,
   runIntent,
   pending
 }: {
   data: AdminCommandCenterData;
+  activeProject: ProjectKey;
   search: string;
   runIntent: (body: Record<string, unknown>, successMessage: string) => Promise<void>;
   pending: boolean;
@@ -2295,6 +2632,7 @@ function ServiceManager({
   const form = useForm<ServiceFormValues>({
     resolver: zodResolver(serviceFormSchema),
     defaultValues: {
+      division: activeProject,
       title: "",
       slug: "",
       summary: "",
@@ -2319,6 +2657,7 @@ function ServiceManager({
       editing
         ? {
             id: editing.id,
+            division: editing.division,
             companyId: editing.companyId,
             title: editing.title,
             slug: editing.slug,
@@ -2338,6 +2677,7 @@ function ServiceManager({
             position: editing.position
           }
         : {
+            division: activeProject,
             title: "",
             slug: "",
             summary: "",
@@ -2356,13 +2696,14 @@ function ServiceManager({
             position: 0
           }
     );
-  }, [editing, form]);
+  }, [activeProject, editing, form]);
 
   const columns = React.useMemo<Column<ServiceRow>[]>(
     () => [
       { accessorKey: "title", header: "Service", meta: { width: "17rem" } },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "category", header: "Category", meta: { width: "12rem" } },
-      { accessorKey: "companyName", header: "Division", meta: { width: "14rem" } },
+      { accessorKey: "companyName", header: "Company", meta: { width: "14rem" } },
       { accessorKey: "status", header: "Status", meta: { width: "10rem" }, cell: ({ row }) => <StatusPill value={row.original.status} /> },
       { accessorKey: "updatedAt", header: "Updated", meta: { width: "10rem" }, cell: ({ row }) => formatDate(row.original.updatedAt) },
       {
@@ -2393,7 +2734,7 @@ function ServiceManager({
         )
       }
     ],
-    [pending, runIntent]
+    [data, pending, runIntent]
   );
 
   return (
@@ -2419,6 +2760,13 @@ function ServiceManager({
           )}
         >
           <input type="hidden" {...form.register("id")} />
+          <select className={fieldClass} {...form.register("division")}>
+            {data.projectOptions.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
           <select className={fieldClass} {...form.register("companyId")}>
             <option value="">Default division</option>
             {data.companies.map((company) => (
@@ -2462,12 +2810,14 @@ function ServiceManager({
 
 function MediaLibrary({
   data,
+  activeProject,
   search,
   runIntent,
   setData,
   pending
 }: {
   data: AdminCommandCenterData;
+  activeProject: ProjectKey;
   search: string;
   runIntent: (body: Record<string, unknown>, successMessage: string) => Promise<void>;
   setData: React.Dispatch<React.SetStateAction<AdminCommandCenterData>>;
@@ -2478,6 +2828,7 @@ function MediaLibrary({
   const [urlTitle, setUrlTitle] = React.useState("");
   const [url, setUrl] = React.useState("");
   const [urlFolder, setUrlFolder] = React.useState(mediaFolders[0]);
+  const [urlDivision, setUrlDivision] = React.useState(activeProject);
   const [folderFilter, setFolderFilter] = React.useState("All");
   const rows = React.useMemo(
     () => (folderFilter === "All" ? data.media : data.media.filter((asset) => asset.folder === folderFilter)),
@@ -2486,6 +2837,7 @@ function MediaLibrary({
   const columns = React.useMemo<Column<MediaRow>[]>(
     () => [
       { accessorKey: "title", header: "Asset", meta: { width: "16rem" } },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "kind", header: "Kind", meta: { width: "8rem" }, cell: ({ row }) => <StatusPill value={row.original.kind} /> },
       { accessorKey: "folder", header: "Folder", meta: { width: "11rem" } },
       { accessorKey: "provider", header: "Provider", meta: { width: "10rem" } },
@@ -2512,8 +2864,12 @@ function MediaLibrary({
         )
       }
     ],
-    [pending, runIntent]
+    [data, pending, runIntent]
   );
+
+  React.useEffect(() => {
+    setUrlDivision(activeProject);
+  }, [activeProject]);
 
   async function upload(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -2542,6 +2898,13 @@ function MediaLibrary({
           <form ref={uploadRef} onSubmit={upload} className="grid gap-3">
             <input name="title" className={fieldClass} placeholder="Title" />
             <input name="altText" className={fieldClass} placeholder="Alt text" />
+            <select name="division" className={fieldClass} defaultValue={activeProject}>
+              {data.projectOptions.map((option) => (
+                <option key={option.key} value={option.key}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
             <select name="kind" className={fieldClass} defaultValue="image">
               <option value="image">Image</option>
               <option value="video">Video</option>
@@ -2568,13 +2931,20 @@ function MediaLibrary({
             className="grid gap-3"
             onSubmit={(event) => {
               event.preventDefault();
-              runIntent({ intent: "media.createUrl", title: urlTitle, url, folder: urlFolder, provider: "metadata", kind: "image" }, "Media URL added.");
+              runIntent({ intent: "media.createUrl", title: urlTitle, url, folder: urlFolder, division: urlDivision, provider: "metadata", kind: "image" }, "Media URL added.");
               setUrlTitle("");
               setUrl("");
             }}
           >
             <input value={urlTitle} onChange={(event) => setUrlTitle(event.target.value)} className={fieldClass} placeholder="Title" />
             <input value={url} onChange={(event) => setUrl(event.target.value)} className={fieldClass} placeholder="URL" />
+            <select value={urlDivision} onChange={(event) => setUrlDivision(event.target.value)} className={fieldClass}>
+              {data.projectOptions.map((option) => (
+                <option key={option.key} value={option.key}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
             <select value={urlFolder} onChange={(event) => setUrlFolder(event.target.value)} className={fieldClass}>
               {mediaFolders.map((folder) => (
                 <option key={folder} value={folder}>
@@ -2616,11 +2986,13 @@ function MediaLibrary({
 
 function CareersManager({
   data,
+  activeProject,
   search,
   runIntent,
   pending
 }: {
   data: AdminCommandCenterData;
+  activeProject: ProjectKey;
   search: string;
   runIntent: (body: Record<string, unknown>, successMessage: string) => Promise<void>;
   pending: boolean;
@@ -2630,7 +3002,7 @@ function CareersManager({
   const [applicationNotes, setApplicationNotes] = React.useState("");
   const form = useForm<JobFormValues>({
     resolver: zodResolver(jobFormSchema),
-    defaultValues: { title: "", slug: "", location: "", type: "", summary: "", description: "", status: "published" }
+    defaultValues: { division: activeProject, title: "", slug: "", location: "", type: "", summary: "", description: "", status: "published" }
   });
 
   React.useEffect(() => {
@@ -2638,6 +3010,7 @@ function CareersManager({
       editing
         ? {
             id: editing.id,
+            division: editing.division,
             title: editing.title,
             slug: editing.slug,
             location: editing.location,
@@ -2646,9 +3019,9 @@ function CareersManager({
             description: editing.description || "",
             status: editing.status as JobFormValues["status"]
           }
-        : { title: "", slug: "", location: "", type: "", summary: "", description: "", status: "published" }
+        : { division: activeProject, title: "", slug: "", location: "", type: "", summary: "", description: "", status: "published" }
     );
-  }, [editing, form]);
+  }, [activeProject, editing, form]);
 
   React.useEffect(() => {
     if (!selectedApplication) return;
@@ -2662,6 +3035,7 @@ function CareersManager({
   const jobColumns = React.useMemo<Column<JobRow>[]>(
     () => [
       { accessorKey: "title", header: "Job", meta: { width: "16rem" } },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "location", header: "Location", meta: { width: "12rem" } },
       { accessorKey: "type", header: "Type", meta: { width: "10rem" } },
       { accessorKey: "status", header: "Status", meta: { width: "10rem" }, cell: ({ row }) => <StatusPill value={row.original.status} /> },
@@ -2682,11 +3056,12 @@ function CareersManager({
         )
       }
     ],
-    [pending, runIntent]
+    [data, pending, runIntent]
   );
   const applicationColumns = React.useMemo<Column<ApplicationRow>[]>(
     () => [
       { accessorKey: "fullName", header: "Applicant", meta: { width: "14rem" } },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "email", header: "Email", meta: { width: "16rem" } },
       { accessorKey: "position", header: "Position", meta: { width: "14rem" } },
       { accessorKey: "experience", header: "Experience", meta: { width: "10rem" } },
@@ -2733,7 +3108,7 @@ function CareersManager({
         )
       }
     ],
-    [pending, runIntent]
+    [data, pending, runIntent]
   );
 
   return (
@@ -2746,6 +3121,13 @@ function CareersManager({
           )}
         >
           <input type="hidden" {...form.register("id")} />
+          <select className={fieldClass} {...form.register("division")}>
+            {data.projectOptions.map((option) => (
+              <option key={option.key} value={option.key}>
+                {option.label}
+              </option>
+            ))}
+          </select>
           <input className={fieldClass} placeholder="Title" {...form.register("title")} />
           <input className={fieldClass} placeholder="Slug" {...form.register("slug")} />
           <input className={fieldClass} placeholder="Location" {...form.register("location")} />
@@ -2856,6 +3238,7 @@ function ContactManager({
   const columns = React.useMemo<Column<ContactRow>[]>(
     () => [
       { accessorKey: "name", header: "Name", meta: { width: "14rem" } },
+      { accessorKey: "division", header: "Division", meta: { width: "12rem" }, cell: ({ row }) => projectLabel(data, row.original.division) },
       { accessorKey: "email", header: "Email", meta: { width: "16rem" } },
       { accessorKey: "service", header: "Service", meta: { width: "14rem" }, cell: ({ row }) => row.original.service || "Not set" },
       { accessorKey: "message", header: "Message", meta: { width: "22rem" }, cell: ({ row }) => <span className="truncate">{row.original.message}</span> },
@@ -2880,7 +3263,7 @@ function ContactManager({
         )
       }
     ],
-    [pending, runIntent]
+    [data, pending, runIntent]
   );
 
   return (
@@ -2972,7 +3355,7 @@ function SettingsEditor({
           onClick={() => {
             try {
               runIntent(
-                { intent: "settings.update", id: setting.id, key: setting.key, label: setting.label, scope: setting.scope, value: parseJson(value, {}) },
+                { intent: "settings.update", id: setting.id, division: setting.division, key: setting.key, label: setting.label, scope: setting.scope, value: parseJson(value, {}) },
                 "Settings updated."
               );
             } catch {

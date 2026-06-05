@@ -113,7 +113,7 @@ export function NewsletterWelcomeEmail({ brand = getRactyshNewsletterEmailBrand(
       </Section>
 
       <Text style={styles.paragraph}>
-        You'll receive strategic insights, project intelligence, ecosystem updates and future announcements from across the Ractysh
+        You&apos;ll receive strategic insights, project intelligence, ecosystem updates and future announcements from across the Ractysh
         network.
       </Text>
       <Text style={styles.paragraph}>This is not a promotional mailing list.</Text>

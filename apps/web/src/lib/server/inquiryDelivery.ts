@@ -19,6 +19,7 @@ export interface ContactInquiryPayload {
   subject?: string;
   message: string;
   sourcePage?: string;
+  division?: string;
   website?: string;
   companyWebsite?: string;
 }

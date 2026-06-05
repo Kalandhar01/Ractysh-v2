@@ -2,6 +2,7 @@ import { Buffer } from "node:buffer";
 import { NextResponse } from "next/server";
 import type { Attachment } from "resend";
 import { z } from "zod";
+import { inferDivisionFromText, normalizeDivisionKey } from "@ractysh/shared";
 import {
   createFallbackConsultationRecord,
   updateFallbackConsultationNotification
@@ -64,6 +65,7 @@ const consultationSchema = z.object({
     .trim()
     .min(1, "Please select a consultation topic.")
     .max(120, "Consultation topic is too long."),
+  division: z.string().trim().max(80).optional(),
   projectDescription: z
     .string()
     .trim()
@@ -171,6 +173,7 @@ function normalizeFormPayload(formData: FormData): ConsultationPayload {
     emailAddress: textFromFormData(formData, "emailAddress", "email"),
     companyName: textFromFormData(formData, "companyName", "company"),
     serviceType: textFromFormData(formData, "serviceType", "consultationTopic"),
+    division: textFromFormData(formData, "division"),
     projectDescription: textFromFormData(formData, "projectDescription", "message"),
     phoneNumber: textFromFormData(formData, "phoneNumber", "phone"),
     budgetRange: textFromFormData(formData, "budgetRange"),
@@ -185,6 +188,7 @@ function normalizeJsonPayload(payload: Record<string, unknown>): ConsultationPay
     emailAddress: textFromJson(payload, "emailAddress", "email"),
     companyName: textFromJson(payload, "companyName", "company"),
     serviceType: textFromJson(payload, "serviceType", "consultationTopic"),
+    division: textFromJson(payload, "division"),
     projectDescription: textFromJson(payload, "projectDescription", "message"),
     phoneNumber: textFromJson(payload, "phoneNumber", "phone"),
     budgetRange: textFromJson(payload, "budgetRange"),
@@ -287,6 +291,7 @@ async function createWorkflowRecord(
   workflowForm.append("emailAddress", payload.emailAddress);
   workflowForm.append("phoneNumber", payload.phoneNumber || "");
   workflowForm.append("serviceType", payload.serviceType);
+  workflowForm.append("division", payload.division || inferDivisionFromText(payload.serviceType));
   workflowForm.append("budgetRange", payload.budgetRange || "");
   workflowForm.append("projectTimeline", payload.projectTimeline || "");
   workflowForm.append("projectDescription", payload.projectDescription);
@@ -370,19 +375,25 @@ export async function POST(request: Request) {
     }
 
     const submittedAt = new Date().toISOString();
+    const consultationPayload: ConsultationPayload = {
+      ...parsed.data,
+      division: parsed.data.division
+        ? normalizeDivisionKey(parsed.data.division)
+        : inferDivisionFromText(parsed.data.serviceType, request.headers.get("host"), request.headers.get("referer"))
+    };
     const apiKey = process.env.RESEND_API_KEY;
     runBackgroundJob(
       "consultation-submission",
       async () => {
         const workflowStartedAt = performance.now();
-        let workflow = await createWorkflowRecord(parsed.data, files, Boolean(apiKey));
+        let workflow = await createWorkflowRecord(consultationPayload, files, Boolean(apiKey));
         const workflowMs = elapsedMs(workflowStartedAt);
 
         if (workflow.error) {
           console.warn("Consultation workflow API unavailable; using local fallback record:", workflow.error);
 
           workflow = {
-            consultation: createFallbackConsultationRecord(parsed.data, files, submittedAt, {
+            consultation: createFallbackConsultationRecord(consultationPayload, files, submittedAt, {
               sent: false,
               skipped: true,
               error: apiKey
@@ -402,12 +413,12 @@ export async function POST(request: Request) {
           try {
             const [attachments, emailContent] = await Promise.all([
               buildAttachments(files),
-              buildEmailContent(parsed.data, submittedAt, files, request)
+              buildEmailContent(consultationPayload, submittedAt, files, request)
             ]);
             const email = await sendResendEmail({
               from,
               to: mailRecipients(),
-              replyTo: parsed.data.emailAddress,
+              replyTo: consultationPayload.emailAddress,
               subject: "New Ractysh Consultation Request",
               text: emailContent.text,
               html: emailContent.html,
@@ -451,7 +462,7 @@ export async function POST(request: Request) {
           consultationId: workflow.consultation?._id || workflow.consultation?.id
         });
       },
-      { email: parsed.data.emailAddress, serviceType: parsed.data.serviceType }
+      { email: consultationPayload.emailAddress, serviceType: consultationPayload.serviceType }
     );
 
     logSubmissionTiming("book-consultation", {

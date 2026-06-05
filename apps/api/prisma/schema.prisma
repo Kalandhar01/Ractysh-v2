@@ -234,6 +234,7 @@ model Settings {
   key         String   @unique
   label       String
   scope       String   @default("global")
+  division    String   @default("ractysh-group")
   value       Json     @default("{}")
   updatedById String?
   createdAt   DateTime @default(now())
@@ -241,6 +242,7 @@ model Settings {
   updatedBy   Admin?   @relation("SettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@index([scope])
+  @@index([division])
   @@index([updatedById])
 }
 
@@ -251,6 +253,7 @@ model Notification {
   title      String
   message    String               @db.Text
   project    String               @default("group")
+  division   String               @default("ractysh-group")
   priority   NotificationPriority @default(medium)
   status     NotificationStatus   @default(unread)
   entity     String?
@@ -265,6 +268,7 @@ model Notification {
 
   @@index([adminId, status, createdAt])
   @@index([project, status, createdAt])
+  @@index([division, status, createdAt])
   @@index([priority, createdAt])
   @@index([entity, entityId])
 }
@@ -272,6 +276,7 @@ model Notification {
 model SiteConfig {
   id                String            @id @default(cuid())
   key               String            @unique @default("default")
+  division          String            @default("ractysh-group")
   logoText          String            @default("Ractysh")
   seoTitle          String
   seoDescription    String            @db.Text
@@ -290,6 +295,8 @@ model SiteConfig {
   navItems          NavItem[]
   heroSections      HeroSection[]
   pageSections      PageSection[]
+
+  @@index([division])
 }
 
 model NavItem {
@@ -316,6 +323,7 @@ model HeroSection {
   id            String        @id @default(cuid())
   siteConfigId  String
   pageSlug      String        @default("home")
+  division      String        @default("ractysh-group")
   eyebrow       String
   headline      String        @db.Text
   subheadline   String        @db.Text
@@ -331,6 +339,7 @@ model HeroSection {
   siteConfig    SiteConfig    @relation(fields: [siteConfigId], references: [id], onDelete: Cascade)
 
   @@unique([siteConfigId, pageSlug])
+  @@index([division, pageSlug])
   @@index([status])
 }
 
@@ -338,6 +347,7 @@ model PageSection {
   id           String        @id @default(cuid())
   siteConfigId String
   pageSlug     String
+  division     String        @default("ractysh-group")
   key          String
   label        String
   visible      Boolean       @default(true)
@@ -349,6 +359,7 @@ model PageSection {
   siteConfig   SiteConfig    @relation(fields: [siteConfigId], references: [id], onDelete: Cascade)
 
   @@unique([siteConfigId, pageSlug, key])
+  @@index([division, pageSlug, position])
   @@index([pageSlug, position])
   @@index([status])
 }
@@ -379,13 +390,31 @@ model CompanyDivision {
   certifications Certification[]
   timelineEvents TimelineEvent[]
   careerJobs     CareerJob[]
+  domainMappings DomainMapping[]
 
   @@index([status, position])
+}
+
+model DomainMapping {
+  id        String           @id @default(cuid())
+  domain    String           @unique
+  division  String
+  companyId String?
+  status    DivisionStatus   @default(active)
+  primary   Boolean          @default(false)
+  notes     String?          @db.Text
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+  company   CompanyDivision? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  @@index([division, status])
+  @@index([companyId])
 }
 
 model ServiceOffer {
   id           String           @id @default(cuid())
   companyId    String
+  division     String           @default("ractysh-group")
   slug         String           @unique
   title        String
   summary      String           @db.Text
@@ -409,6 +438,7 @@ model ServiceOffer {
   mediaAssets  MediaAsset[]
 
   @@index([companyId, position])
+  @@index([division, status])
   @@index([category])
   @@index([status])
 }
@@ -416,6 +446,7 @@ model ServiceOffer {
 model Project {
   id           String           @id @default(cuid())
   companyId    String
+  division     String           @default("ractysh-group")
   slug         String           @unique
   title        String
   category     String
@@ -435,6 +466,7 @@ model Project {
   mediaAssets  MediaAsset[]
 
   @@index([companyId, status])
+  @@index([division, status])
   @@index([category])
   @@index([year])
 }
@@ -463,6 +495,7 @@ model MediaAsset {
   width        Int?
   height       Int?
   metadata     Json?
+  division     String           @default("ractysh-group")
   companyId    String?
   serviceId    String?
   projectId    String?
@@ -477,6 +510,7 @@ model MediaAsset {
   blogPost     BlogPost?        @relation(fields: [blogPostId], references: [id], onDelete: SetNull)
 
   @@index([kind])
+  @@index([division])
   @@index([companyId])
   @@index([serviceId])
   @@index([projectId])
@@ -487,6 +521,7 @@ model MediaAsset {
 model TeamMember {
   id                  String           @id @default(cuid())
   companyId           String?
+  division            String           @default("ractysh-group")
   slug                String           @unique
   name                String
   role                String
@@ -512,12 +547,14 @@ model TeamMember {
   blogPosts           BlogPost[]
 
   @@index([companyId])
+  @@index([division])
   @@index([isFounder, isDirector])
 }
 
 model BlogPost {
   id          String        @id @default(cuid())
   authorId    String?
+  division    String        @default("ractysh-group")
   slug        String        @unique
   title       String
   category    String
@@ -534,11 +571,13 @@ model BlogPost {
   mediaAssets MediaAsset[]
 
   @@index([status, publishedAt])
+  @@index([division, status, publishedAt])
   @@index([category])
 }
 
 model Blog {
   id             String        @id @default(cuid())
+  division       String        @default("ractysh-group")
   title          String
   slug           String        @unique
   excerpt        String        @db.Text
@@ -567,6 +606,7 @@ model Blog {
   comments       BlogComment[]
 
   @@index([status, publishedAt])
+  @@index([division, status, publishedAt])
   @@index([featured, status])
   @@index([category])
   @@index([views])
@@ -590,6 +630,7 @@ model BlogComment {
 
 model Newsletter {
   id          String           @id @default(cuid())
+  division    String           @default("ractysh-group")
   title       String
   slug        String           @unique
   excerpt     String           @db.Text
@@ -607,6 +648,7 @@ model Newsletter {
   updatedAt   DateTime         @updatedAt
 
   @@index([status, publishDate])
+  @@index([division, status, publishDate])
   @@index([featured, status])
   @@index([category])
   @@index([views])
@@ -615,12 +657,14 @@ model Newsletter {
 model Subscriber {
   id        String             @id @default(cuid())
   email     String             @unique
+  division  String             @default("ractysh-group")
   status    SubscriptionStatus @default(active)
   source    String             @default("executive-intelligence-center")
   createdAt DateTime           @default(now())
   updatedAt DateTime           @updatedAt
 
   @@index([status])
+  @@index([division, status])
   @@index([source])
   @@index([createdAt])
 }
@@ -628,8 +672,10 @@ model Subscriber {
 model NewsletterSubscriber {
   id        String   @id @default(cuid())
   email     String   @unique
+  division  String   @default("ractysh-group")
   createdAt DateTime @default(now())
 
+  @@index([division])
   @@index([createdAt])
 }
 
@@ -640,6 +686,7 @@ model IngestionEvent {
   status       IngestionStatus     @default(received)
   priority     IngestionPriority   @default(high)
   source       String
+  division     String              @default("ractysh-group")
   service      String?
   location     String?
   entityId     String?
@@ -657,6 +704,7 @@ model IngestionEvent {
   media        IngestedMedia?
 
   @@index([sourceType, createdAt])
+  @@index([division, createdAt])
   @@index([entityType, createdAt])
   @@index([status, createdAt])
   @@index([priority, createdAt])
@@ -665,6 +713,7 @@ model IngestionEvent {
 
 model Lead {
   id               String               @id @default(cuid())
+  division         String               @default("ractysh-group")
   fullName         String
   email            String
   phone            String?
@@ -683,6 +732,7 @@ model Lead {
   ingestionEvent   IngestionEvent?      @relation(fields: [ingestionEventId], references: [id], onDelete: SetNull)
 
   @@index([email])
+  @@index([division, status, createdAt])
   @@index([sourceType, createdAt])
   @@index([status, createdAt])
   @@index([service])
@@ -692,7 +742,7 @@ model Lead {
 model IngestedProject {
   id               String                @id @default(cuid())
   title            String
-  division         String
+  division         String                @default("ractysh-group")
   status           IngestedProjectStatus @default(active)
   progress         Int                   @default(0)
   owner            String?
@@ -709,6 +759,7 @@ model IngestedProject {
   ingestionEvent   IngestionEvent?       @relation(fields: [ingestionEventId], references: [id], onDelete: SetNull)
 
   @@index([division, status])
+  @@index([division, priority])
   @@index([status, dueDate])
   @@index([priority, dueDate])
   @@index([owner])
@@ -716,6 +767,7 @@ model IngestedProject {
 
 model IngestedDocument {
   id               String          @id @default(cuid())
+  division         String          @default("ractysh-group")
   filename         String
   mimeType         String
   size             Int?
@@ -735,6 +787,7 @@ model IngestedDocument {
   ingestionEvent   IngestionEvent? @relation(fields: [ingestionEventId], references: [id], onDelete: SetNull)
 
   @@index([category, uploadDate])
+  @@index([division, uploadDate])
   @@index([projectId])
   @@index([projectName])
   @@index([uploadDate])
@@ -742,6 +795,7 @@ model IngestedDocument {
 
 model IngestedMedia {
   id               String            @id @default(cuid())
+  division         String            @default("ractysh-group")
   kind             IngestedMediaKind  @default(image)
   title            String
   altText          String?
@@ -757,6 +811,7 @@ model IngestedMedia {
   ingestionEvent   IngestionEvent?   @relation(fields: [ingestionEventId], references: [id], onDelete: SetNull)
 
   @@index([kind])
+  @@index([division, createdAt])
   @@index([category, createdAt])
   @@index([projectId])
   @@index([createdAt])
@@ -765,6 +820,7 @@ model IngestedMedia {
 model Statistic {
   id        String           @id @default(cuid())
   companyId String?
+  division  String           @default("ractysh-group")
   scope     String           @default("global")
   label     String
   value     Int
@@ -776,11 +832,13 @@ model Statistic {
 
   @@unique([scope, label])
   @@index([companyId])
+  @@index([division])
   @@index([scope, position])
 }
 
 model Testimonial {
   id          String   @id @default(cuid())
+  division    String   @default("ractysh-group")
   quote       String   @db.Text
   name        String
   role        String
@@ -793,11 +851,13 @@ model Testimonial {
   updatedAt   DateTime @updatedAt
 
   @@index([approved, position])
+  @@index([division, approved])
 }
 
 model Location {
   id              String           @id @default(cuid())
   companyId       String?
+  division        String           @default("ractysh-group")
   name            String
   address         String           @db.Text
   outlookLocation String?
@@ -816,6 +876,7 @@ model Location {
   company         CompanyDivision? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
   @@index([companyId])
+  @@index([division])
   @@index([active, position])
 }
 
@@ -835,6 +896,7 @@ model Certification {
   id           String           @id @default(cuid())
   companyId    String?
   teamMemberId String?
+  division     String           @default("ractysh-group")
   title        String
   issuer       String
   year         String
@@ -845,6 +907,7 @@ model Certification {
   teamMember   TeamMember?      @relation(fields: [teamMemberId], references: [id], onDelete: SetNull)
 
   @@index([companyId])
+  @@index([division])
   @@index([teamMemberId])
 }
 
@@ -852,6 +915,7 @@ model TimelineEvent {
   id           String           @id @default(cuid())
   companyId    String?
   teamMemberId String?
+  division     String           @default("ractysh-group")
   year         String
   title        String
   description  String           @db.Text
@@ -862,6 +926,7 @@ model TimelineEvent {
   teamMember   TeamMember?      @relation(fields: [teamMemberId], references: [id], onDelete: SetNull)
 
   @@index([companyId, position])
+  @@index([division, position])
   @@index([teamMemberId, position])
 }
 
@@ -879,6 +944,7 @@ model Partner {
 model CareerJob {
   id           String              @id @default(cuid())
   companyId    String?
+  division     String              @default("ractysh-group")
   slug         String              @unique
   title        String
   location     String
@@ -892,12 +958,14 @@ model CareerJob {
   applications CareerApplication[]
 
   @@index([companyId])
+  @@index([division, status])
   @@index([status])
 }
 
 model CareerApplication {
   id           String                  @id @default(cuid())
   jobId        String?
+  division     String                  @default("ractysh-group")
   fullName     String
   email        String
   phone        String?
@@ -914,6 +982,7 @@ model CareerApplication {
   job          CareerJob?              @relation(fields: [jobId], references: [id], onDelete: SetNull)
 
   @@index([jobId])
+  @@index([division, status, createdAt])
   @@index([email])
   @@index([position])
   @@index([status])
@@ -922,6 +991,7 @@ model CareerApplication {
 
 model ContactInquiry {
   id         String        @id @default(cuid())
+  division   String        @default("ractysh-group")
   name       String
   email      String
   phone      String?
@@ -936,6 +1006,7 @@ model ContactInquiry {
   updatedAt  DateTime      @updatedAt
 
   @@index([email])
+  @@index([division, status, createdAt])
   @@index([status, createdAt])
   @@index([service])
   @@index([sourcePage])
@@ -943,6 +1014,7 @@ model ContactInquiry {
 
 model ServiceRequest {
   id        String   @id @default(cuid())
+  division  String   @default("ractysh-group")
   name      String
   email     String
   service   String
@@ -950,6 +1022,7 @@ model ServiceRequest {
   createdAt DateTime @default(now())
 
   @@index([email])
+  @@index([division, createdAt])
   @@index([service])
   @@index([createdAt])
 }
@@ -968,6 +1041,7 @@ model Subscription {
 model Consultation {
   id                        String             @id @default(cuid())
   trackingToken             String             @unique @default(uuid())
+  division                  String             @default("ractysh-group")
   fullName                  String
   companyName               String
   emailAddress              String
@@ -992,6 +1066,7 @@ model Consultation {
   statusHistory             StatusHistory[]
 
   @@index([emailAddress])
+  @@index([division, status, createdAt])
   @@index([status])
   @@index([currentStageKey])
   @@index([createdAt])

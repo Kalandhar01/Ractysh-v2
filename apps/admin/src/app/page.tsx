@@ -3,9 +3,8 @@ import { ShieldCheck } from "lucide-react";
 import { Toaster } from "sonner";
 import { GoogleLoginButton } from "@/components/admin/google-login";
 import { AdminLoginForm } from "@/components/admin/login-form";
-import { AdminCommandCenter } from "@/components/admin/command-center";
+import { FounderWelcomeScreen } from "@/components/admin/founder-welcome";
 import { getCurrentAdmin } from "@/lib/admin/auth";
-import { getAdminCommandCenterData } from "@/lib/admin/data";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +73,5 @@ export default async function AdminPage({ searchParams }: AdminPageProps) {
     return <LoginPage error={params?.error} />;
   }
 
-  const data = await getAdminCommandCenterData(admin);
-
-  return <AdminCommandCenter initialData={data} />;
+  return <FounderWelcomeScreen />;
 }

@@ -7,7 +7,7 @@
     "prebuild": "prisma generate --schema ../../packages/db/prisma/schema.prisma",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "prisma:generate": "prisma generate --schema ../../packages/db/prisma/schema.prisma",
     "pretypecheck": "prisma generate --schema ../../packages/db/prisma/schema.prisma",
     "typecheck": "tsc --noEmit"
@@ -17,6 +17,7 @@
     "@emotion/styled": "^11.14.1",
     "@hookform/resolvers": "^5.2.2",
     "@prisma/client": "^6.19.3",
+    "@ractysh/shared": "*",
     "@radix-ui/react-slot": "^1.1.1",
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.0.8",

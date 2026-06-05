@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { inferDivisionFromText, normalizeDivisionKey } from "@ractysh/shared";
 
 const sourceTypes = [
   "website_contact_form",
@@ -91,6 +92,7 @@ export const leadIngestionSchema = z.object({
   phone: optionalText(40),
   companyName: optionalText(160),
   source: requiredText("Please enter a lead source.", 160),
+  division: optionalText(80),
   sourceType: z.enum(sourceTypes).default("api"),
   service: optionalText(160),
   location: optionalText(160),
@@ -99,7 +101,10 @@ export const leadIngestionSchema = z.object({
   metadata,
   externalEntityId: optionalText(160),
   externalEntityModel: optionalText(120)
-});
+}).transform((value) => ({
+  ...value,
+  division: value.division ? normalizeDivisionKey(value.division) : inferDivisionFromText(value.service, value.source, value.location)
+}));
 
 export const projectIngestionSchema = z.object({
   title: requiredText("Please enter the project title.", 220),
@@ -128,12 +133,16 @@ export const documentIngestionSchema = z.object({
   provider: optionalText(80).default("metadata"),
   providerId: optionalText(220),
   category: requiredText("Please enter a document category.", 140),
+  division: optionalText(80),
   projectId: optionalText(160),
   projectName: optionalText(220),
   uploadedBy: optionalText(120).default("admin"),
   uploadDate: optionalDate,
   metadata
-});
+}).transform((value) => ({
+  ...value,
+  division: value.division ? normalizeDivisionKey(value.division) : inferDivisionFromText(value.category, value.projectName)
+}));
 
 export const mediaIngestionSchema = z.object({
   kind: z.enum(mediaKinds).default("image"),
@@ -141,10 +150,14 @@ export const mediaIngestionSchema = z.object({
   altText: optionalText(400),
   url: optionalText(1200),
   category: requiredText("Please enter a media category.", 140),
+  division: optionalText(80),
   tags,
   projectId: optionalText(160),
   metadata
-});
+}).transform((value) => ({
+  ...value,
+  division: value.division ? normalizeDivisionKey(value.division) : inferDivisionFromText(value.category, value.title)
+}));
 
 export type LeadIngestionInput = z.infer<typeof leadIngestionSchema>;
 export type ProjectIngestionInput = z.infer<typeof projectIngestionSchema>;

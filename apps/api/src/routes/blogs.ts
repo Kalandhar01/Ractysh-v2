@@ -102,7 +102,7 @@ function listOptions(req: Request, includeStatus = false): BlogListOptions {
 
 function handleBlogError(error: unknown, res: Response): boolean {
   if (error instanceof BlogDatabaseUnavailableError) {
-    res.status(503).json({ message: "Blog database is unavailable." });
+    res.status(503).json({ message: error.message });
     return true;
   }
 
@@ -114,6 +114,11 @@ function handleBlogError(error: unknown, res: Response): boolean {
 
     if (error.code === "P2002") {
       res.status(409).json({ message: "Blog slug already exists." });
+      return true;
+    }
+
+    if (error.code === "P2021" || error.code === "P2022") {
+      res.status(503).json({ message: "Blog database schema is out of date. Run the latest Prisma migration." });
       return true;
     }
   }
