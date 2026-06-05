@@ -73,7 +73,7 @@ const operationSections: Array<{
     title: "Settlement Management",
     description:
       "Terms, close conditions, advisor handoffs and operational responsibilities are sequenced around settlement readiness, documentation control and accountable next steps.",
-    image: "/services/showcase-otc-exchange-4k.jpg",
+    image: "/services/showcase-otc-exchange.webp",
     imageAlt: "Institutional trading environment used for settlement management review",
     label: "Settlement Desk",
     signal: "Ready",

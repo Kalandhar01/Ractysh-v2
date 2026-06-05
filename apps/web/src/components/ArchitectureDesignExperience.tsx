@@ -761,7 +761,6 @@ function ArchitectureScene({
       progress = THREE.MathUtils.smoothstep(build * fade, 0, 1);
     }
 
-    const structure = THREE.MathUtils.smoothstep(progress, 0.14, 0.66);
     const finish = THREE.MathUtils.smoothstep(progress, 0.58, 1);
     const blueprint = THREE.MathUtils.clamp(1 - progress * 1.25, 0.16, 1);
 

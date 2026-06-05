@@ -45,7 +45,7 @@ export function DirectorsExecutivePage({ founder, directors }: DirectorsExecutiv
   const portraitX = useTransform(smoothX, [-0.5, 0.5], [-10, 10]);
   const portraitRotateX = useTransform(smoothY, [-0.5, 0.5], [1.6, -1.6]);
   const portraitRotateY = useTransform(smoothX, [-0.5, 0.5], [-2.4, 2.4]);
-  const heroImage = founder.heroImage || founder.image || directors[0]?.image || "/HeaderBG.png";
+  const heroImage = founder.heroImage || founder.image || directors[0]?.image || "/HeaderBG.webp";
 
   const profiles = useMemo<LeadershipProfile[]>(() => {
     const founderProfile: LeadershipProfile = {
@@ -248,7 +248,7 @@ export function DirectorsExecutivePage({ founder, directors }: DirectorsExecutiv
                 <div className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-[#d6b45f]/40 via-transparent to-transparent" />
                 <div className="flex items-center gap-3">
                   <img
-                    src={profile.image || "/HeaderBG.png"}
+                    src={profile.image || "/HeaderBG.webp"}
                     alt=""
                     className="h-11 w-11 rounded-full border border-[#d8c7a0] object-cover grayscale contrast-[1.05]"
                   />

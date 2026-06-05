@@ -15,7 +15,7 @@ export function ConsultationHero() {
       <div className="absolute inset-0 -z-20 bg-[#f8f6ef]" />
       <div
         className="absolute inset-0 -z-10 bg-cover bg-center opacity-80"
-        style={{ backgroundImage: "url('/HeaderBG.png')" }}
+        style={{ backgroundImage: "url('/HeaderBG.webp')" }}
         aria-hidden
       />
       <div className="absolute left-1/2 top-0 -z-10 h-[42rem] w-[42rem] -translate-x-1/2 rounded-full bg-[#fffdf8]/90 blur-3xl" />

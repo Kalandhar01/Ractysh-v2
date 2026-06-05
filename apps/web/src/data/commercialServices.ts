@@ -30,7 +30,7 @@ export const commercialServicePages: CommercialServicePageData[] = [
     title: "Architecture Service",
     summary:
       "Commercial architecture support for spatial planning, concept direction, design documentation and premium project decisions.",
-    image: "/services/showcase-architecture-4k.jpg",
+    image: "/services/showcase-architecture.webp",
     imageAlt: "Premium architecture service for modern building planning",
     relatedDivision: "Architecture Division",
     metrics: [
@@ -65,7 +65,7 @@ export const commercialServicePages: CommercialServicePageData[] = [
     title: "Construction Service",
     summary:
       "Construction service support for site execution, vendor coordination, milestone control and turnkey delivery planning.",
-    image: "/services/showcase-construction-4k.jpg",
+    image: "/services/showcase-construction.webp",
     imageAlt: "Premium construction service for site delivery coordination",
     relatedDivision: "Construction Division",
     metrics: [
@@ -100,7 +100,7 @@ export const commercialServicePages: CommercialServicePageData[] = [
     title: "Real Estate Service",
     summary:
       "Real estate service support for asset positioning, development readiness, investor material and property presentation.",
-    image: "/services/showcase-real-estate-4k.jpg",
+    image: "/services/showcase-real-estate.webp",
     imageAlt: "Premium real estate service for asset positioning",
     relatedDivision: "Real Estate Division",
     metrics: [
@@ -135,7 +135,7 @@ export const commercialServicePages: CommercialServicePageData[] = [
     title: "Import & Export Service",
     summary:
       "Import and export service support for trade requirements, supplier networks, document readiness and cross-border movement.",
-    image: "/services/showcase-import-export-4k.jpg",
+    image: "/services/showcase-import-export.webp",
     imageAlt: "Import and export service for international trade support",
     relatedDivision: "Import & Export Division",
     metrics: [
@@ -170,7 +170,7 @@ export const commercialServicePages: CommercialServicePageData[] = [
     title: "OTC Exchange Service",
     summary:
       "OTC exchange service support for private counterparty intake, documentation routing and transaction-readiness workflows.",
-    image: "/services/showcase-otc-exchange-4k.jpg",
+    image: "/services/showcase-otc-exchange.webp",
     imageAlt: "OTC exchange service for private transaction coordination",
     relatedDivision: "OTC Exchange Division",
     metrics: [

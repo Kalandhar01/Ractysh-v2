@@ -6,7 +6,7 @@ export function FooterBackground() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
       <Image
-        src="/footer-background.png"
+        src="/footer-background.webp"
         alt=""
         fill
         sizes="100vw"

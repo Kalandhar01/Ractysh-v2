@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowRight, Building2, CheckCircle2, Grid3X3, Ruler, ShieldCheck } from "lucide-react";
+import { ArrowRight, Building2, Grid3X3, Ruler } from "lucide-react";
 import Link from "next/link";
 import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
@@ -75,7 +75,7 @@ function StructuralVisual() {
           style={reduceMotion ? undefined : { rotateX, rotateY, x, y, transformStyle: "preserve-3d" }}
           className="relative min-h-[30rem] overflow-hidden rounded-[1.35rem] border border-[#28241c]/10 bg-[#fffdf8]/70 p-4 shadow-[0_34px_90px_rgba(45,38,25,0.12),inset_0_1px_0_rgba(255,255,255,0.72)]"
         >
-        <div className="absolute inset-0 opacity-75" style={{ backgroundImage: "url('/HeaderBG.png')", backgroundSize: "cover", backgroundPosition: "center" }} />
+        <div className="absolute inset-0 opacity-75" style={{ backgroundImage: "url('/HeaderBG.webp')", backgroundSize: "cover", backgroundPosition: "center" }} />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(214,180,95,0.2),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.76),rgba(236,231,221,0.72))]" />
         <div className="absolute inset-6 rounded-[1rem] border border-[#28241c]/10" />
 

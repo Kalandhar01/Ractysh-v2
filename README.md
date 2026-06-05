@@ -1,207 +1,24 @@
-# <div align="center">
+# Ractysh Group Platform
 
-<img src="./public/logo.png" width="120" />
-
-# RACTYSH GROUP
-
-### Enterprise Infrastructure • Architecture • Construction • Real Estate • Global Trade • OTC Exchange
-
-[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge\&logo=next.js)]()
-[![TypeScript](https://img.shields.io/badge/TypeScript-Blue?style=for-the-badge\&logo=typescript)]()
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-Cyan?style=for-the-badge\&logo=tailwind-css)]()
-[![Status](https://img.shields.io/badge/Status-Production-success?style=for-the-badge)]()
-
-<img src="https://readme-typing-svg.herokuapp.com?font=Inter&weight=600&size=28&pause=1000&center=true&vCenter=true&width=900&lines=One+Enterprise+Ecosystem;Architecture+%7C+Construction+%7C+Real+Estate;Global+Trade+and+OTC+Exchange;Premium+Digital+Infrastructure" />
-
-</div>
-
----
-
-## Enterprise Overview
-
-Ractysh Group operates as a unified enterprise ecosystem connecting architecture, construction, real estate, export-import operations and OTC exchange workflows through one premium digital operating layer.
-
-The platform is designed to deliver enterprise-grade execution, project visibility, operational control and premium client experiences.
-
----
-
-## Ecosystem Structure
-
-```text
-RACTYSH GROUP
-
-├── Architecture Division
-├── Construction Division
-├── Real Estate Division
-├── Export & Import Division
-├── OTC Exchange Division
-├── Founder Office
-├── Careers Platform
-├── Enterprise Blog
-└── Consultation System
-```
-
----
-
-## Technology Stack
-
-### Frontend
-
-* Next.js
-* React
-* TypeScript
-* Tailwind CSS
-* Framer Motion
-* Shadcn UI
-
-### Backend
-
-* Node.js
-* API Routes
-* Server Actions
-
-### Database
-
-* PostgreSQL
-* Prisma ORM
-
-### Monitoring
-
-* Sentry
-* PostHog
-* Better Stack
-* Vercel Analytics
-* Lighthouse
-* Inngest
-
----
-
-## Core Features
-
-### Enterprise Ecosystem
-
-* Multi-Division Architecture
-* Enterprise Service Platform
-* Real Estate Operations
-* Construction Management
-* OTC Exchange Workflows
-* Global Trade Operations
-
-### Digital Experience
-
-* Premium Enterprise UI
-* Fully Responsive Design
-* Advanced Animations
-* SEO Optimized
-* High Performance Architecture
-
-### Operational Layer
-
-* Consultation Management
-* Career Management
-* Content Publishing
-* Lead Management
-* Analytics Dashboard
-
----
-
-## Performance Goals
-
-| Metric                 | Target    |
-| ---------------------- | --------- |
-| Lighthouse Performance | 95+       |
-| Accessibility          | 100       |
-| SEO                    | 100       |
-| Best Practices         | 100       |
-| Mobile Performance     | Optimized |
-
----
-
-## Project Architecture
-
-```text
-apps/
- ├── web/
- ├── api/
-
-components/
- ├── ecosystem/
- ├── services/
- ├── careers/
- ├── founder/
- ├── blog/
- └── ui/
-
-lib/
- ├── analytics/
- ├── monitoring/
- ├── seo/
- └── utilities/
-```
-
----
-
-## Enterprise Services
-
-### Architecture
-
-Spatial intelligence, planning, visualization and premium design systems.
-
-### Construction
-
-Turnkey execution, project management and delivery operations.
-
-### Real Estate
-
-Asset positioning, development strategy and investment readiness.
-
-### Export & Import
-
-Global logistics, trade operations and enterprise coordination.
-
-### OTC Exchange
-
-Private counterparties, transaction workflows and enterprise exchange systems.
-
----
-
-## Monitoring Stack
-
-* Sentry Error Monitoring
-* PostHog Product Analytics
-* Better Stack Uptime Monitoring
-* Vercel Analytics
-* Lighthouse Auditing
-* Inngest Event Processing
-
----
-
-## Deployment
-
-```bash
-git clone repository-url
-
-npm install
-
-npm run dev
-```
-
-Production:
-
-```bash
-npm run build
-npm start
-```
-
----
+Production monorepo for the Ractysh public website, admin command center, API services, shared domain helpers, Prisma schema, and transactional email flows.
 
 ## Apps
 
-* `apps/web`: Next.js 15 App Router, TypeScript, Tailwind, Framer Motion, GSAP and Lenis.
-* `apps/api`: Express, Prisma and public inquiry workflows.
-* `apps/admin`: Next.js admin command center for enterprise operations.
+| Workspace | Purpose | Local command |
+| --- | --- | --- |
+| `apps/web` | Public website, App Router API routes, careers, consultations, contact, blog, services, email rendering | `npm run dev:web` |
+| `apps/admin` | Enterprise admin command center, authentication, content and operations workflows | `npm run dev:admin` |
+| `apps/api` | Express API for ingestion, blogs, consultations, inquiries, newsletters and operations | `npm run dev:api` |
 
----
+## Packages
+
+| Package | Purpose |
+| --- | --- |
+| `packages/db` | Canonical Prisma schema, migrations, and Prisma client helpers |
+| `packages/auth` | Shared admin auth constants and session types |
+| `packages/shared` | Shared division normalization and inference helpers |
+| `packages/types` | Shared admin/domain TypeScript contracts |
+| `packages/ui` | Shared UI package placeholder for cross-app primitives |
 
 ## Quick Start
 
@@ -209,27 +26,34 @@ npm start
 npm install
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env.local
-npm run dev
+npm run dev:web
 ```
 
-The website runs on `http://localhost:3000`.
-The API runs on `http://localhost:5000`.
-The admin app chooses a free local port when started with `npm run dev:admin`.
+The web app runs on `http://localhost:3000`. Start the API with `npm run dev:api` and the admin app with `npm run dev:admin`.
 
----
+## Quality Gates
 
-## Vision
+```bash
+npm run lint
+npm run typecheck
+npm run typecheck:admin
+npm run build --workspace apps/web
+npm run build --workspace apps/admin
+npm run build --workspace apps/api
+```
 
-Build, design and trade global commerce through one enterprise ecosystem.
+## Prisma
 
----
+The canonical schema is `packages/db/prisma/schema.prisma`. App scripts generate Prisma from that schema:
 
-<div align="center">
+```bash
+npm run prisma:generate --workspace apps/web
+npm run prisma:generate --workspace apps/api
+```
 
-### RACTYSH GROUP
+Keep migrations in `packages/db/prisma/migrations`. Seed and verify scripts live in `apps/api/prisma` because the API owns operational seed data.
 
-Enterprise Infrastructure Built Through Precision And Execution
+## Documentation
 
-© 2026 Ractysh Group. All Rights Reserved.
-
-</div>
+- [Architecture Overview](docs/architecture.md)
+- [Folder Structure Guide](docs/folder-structure.md)

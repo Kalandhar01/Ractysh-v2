@@ -24,7 +24,7 @@ interface ContactEnterprisePageProps {
   location?: LocationInfo;
 }
 
-export function ContactEnterprisePage({ location: _location }: ContactEnterprisePageProps) {
+export function ContactEnterprisePage({ location }: ContactEnterprisePageProps) {
   const submitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduceMotion = useReducedMotion();
   const [submitState, setSubmitState] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -70,10 +70,10 @@ export function ContactEnterprisePage({ location: _location }: ContactEnterprise
   };
 
   const contactDetails = [
-    { Icon: Mail, label: "Email", value: COMPANY_CONTACT.email, href: COMPANY_CONTACT.emailHref },
-    { Icon: Phone, label: "Mobile", value: COMPANY_CONTACT.mobile, href: COMPANY_CONTACT.mobileHref },
-    { Icon: Building2, label: "Office", value: COMPANY_CONTACT.office, href: COMPANY_CONTACT.officeHref },
-    { Icon: MapPin, label: "Locations", value: COMPANY_CONTACT.locationDisplay }
+    { Icon: Mail, label: "Email", value: location?.email || COMPANY_CONTACT.email, href: location?.email ? `mailto:${location.email}` : COMPANY_CONTACT.emailHref },
+    { Icon: Phone, label: "Mobile", value: location?.phone || COMPANY_CONTACT.mobile, href: location?.phone ? `tel:${location.phone}` : COMPANY_CONTACT.mobileHref },
+    { Icon: Building2, label: "Office", value: location?.name || COMPANY_CONTACT.office, href: COMPANY_CONTACT.officeHref },
+    { Icon: MapPin, label: "Locations", value: location?.address || COMPANY_CONTACT.locationDisplay }
   ];
 
   return (

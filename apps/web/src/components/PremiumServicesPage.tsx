@@ -11,10 +11,9 @@ import { cn } from "@/lib/utils";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const filters = ["Architecture", "Construction", "Real Estate", "Import & Export", "OTC Exchange"] as const;
 const heroTitleLines = ["Five Professional Services.", "One Commercial Service Desk."] as const;
 
-type ServiceFilter = (typeof filters)[number];
+type ServiceFilter = "Architecture" | "Construction" | "Real Estate" | "Import & Export" | "OTC Exchange";
 
 interface EnterpriseServicePillar {
   id: string;
@@ -63,7 +62,7 @@ const services: EnterpriseServicePillar[] = [
     description: "Luxury building concepts, master planning, facade language and execution-ready design documentation.",
     statement: "Luxury villas, architectural renders and spatial identity systems shaped for premium development decisions.",
     href: "/architecture-service",
-    image: "/services/showcase-architecture-4k.jpg",
+    image: "/services/showcase-architecture.webp",
     alt: "Ultra-high-resolution luxury modern architectural residence with refined exterior lighting",
     className: "md:col-span-2 md:row-span-2 xl:col-span-6 xl:row-span-2",
     layout: "feature"
@@ -76,7 +75,7 @@ const services: EnterpriseServicePillar[] = [
     description: "Modern construction delivery, structural coordination, site control and turnkey execution systems.",
     statement: "High-rise construction, infrastructure sequencing and site command systems for accountable delivery.",
     href: "/construction-service",
-    image: "/services/showcase-construction-4k.jpg",
+    image: "/services/showcase-construction.webp",
     alt: "Ultra-high-resolution active premium construction site with structural teams and site control",
     className: "md:col-span-1 xl:col-span-3",
     layout: "tall"
@@ -89,7 +88,7 @@ const services: EnterpriseServicePillar[] = [
     description: "Premium commercial assets, development positioning, investor readiness and market-facing presentation.",
     statement: "Premium property, commercial tower positioning and investor-ready asset storytelling.",
     href: "/real-estate-service",
-    image: "/services/showcase-real-estate-4k.jpg",
+    image: "/services/showcase-real-estate.webp",
     alt: "Ultra-high-resolution premium real estate interior with luxury living and executive finish",
     className: "md:col-span-1 xl:col-span-3",
     layout: "standard"
@@ -102,7 +101,7 @@ const services: EnterpriseServicePillar[] = [
     description: "Import operations, export operations, supplier lanes and cross-border commerce support.",
     statement: "Global trade, supplier networks and international documentation supported through one operating lane.",
     href: "/import-export-service",
-    image: "/services/showcase-import-export-4k.jpg",
+    image: "/services/showcase-import-export.webp",
     alt: "Ultra-high-resolution container ship and port operations for import and export trade support",
     className: "md:col-span-1 xl:col-span-4",
     layout: "wide"
@@ -115,7 +114,7 @@ const services: EnterpriseServicePillar[] = [
     description: "Private transaction coordination, counterparty intake, deal-room readiness and financial execution workflows.",
     statement: "Enterprise transactions, counterparty routing and private business networks prepared with discretion.",
     href: "/otc-exchange-service",
-    image: "/services/showcase-otc-exchange-4k.jpg",
+    image: "/services/showcase-otc-exchange.webp",
     alt: "Ultra-high-resolution enterprise trading chart visualization for OTC exchange workflows",
     className: "md:col-span-2 xl:col-span-4",
     layout: "wide"

@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   DraftingCompass,
   Gauge,
-  Globe2,
   HardHat,
   Layers3,
   ShieldCheck

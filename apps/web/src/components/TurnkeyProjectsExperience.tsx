@@ -77,7 +77,7 @@ function ExecutionDashboard() {
         style={reduceMotion ? undefined : { rotateX, rotateY, x, y, transformStyle: "preserve-3d" }}
         className="relative overflow-hidden rounded-[1.35rem] border border-[#2d2a22]/10 bg-[#fffdf7]/72 p-4 shadow-[0_34px_90px_rgba(45,38,25,0.13),inset_0_1px_0_rgba(255,255,255,0.72)]"
       >
-        <div className="absolute inset-0 opacity-70" style={{ backgroundImage: "url('/HeaderBG.png')", backgroundSize: "cover", backgroundPosition: "center" }} />
+        <div className="absolute inset-0 opacity-70" style={{ backgroundImage: "url('/HeaderBG.webp')", backgroundSize: "cover", backgroundPosition: "center" }} />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_74%_18%,rgba(214,180,95,0.24),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.72),rgba(245,242,235,0.64))]" />
         <div className="relative z-10 rounded-[1rem] border border-[#25231f]/10 bg-[#f8f6f1]/76 p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]">
           <div className="flex items-center justify-between gap-4">
@@ -214,7 +214,7 @@ function ShowcaseBlock() {
           transition={{ duration: 0.35, ease }}
           className="relative overflow-hidden rounded-[1.35rem] border border-[#28241a]/10 bg-[#171511] p-5 text-[#fff8ec] shadow-[0_34px_90px_rgba(46,39,25,0.16)] md:p-7"
         >
-          <div className="absolute inset-0 opacity-[0.34]" style={{ backgroundImage: "url('/HeaderBG.png')", backgroundSize: "cover", backgroundPosition: "center" }} />
+          <div className="absolute inset-0 opacity-[0.34]" style={{ backgroundImage: "url('/HeaderBG.webp')", backgroundSize: "cover", backgroundPosition: "center" }} />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_76%_20%,rgba(214,180,95,0.28),transparent_32%),linear-gradient(135deg,rgba(12,11,9,0.86),rgba(25,23,18,0.92))]" />
           <div className="absolute inset-0 opacity-[0.18] [background-image:linear-gradient(rgba(255,255,255,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.1)_1px,transparent_1px)] [background-size:46px_46px]" />
 

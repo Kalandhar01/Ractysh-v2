@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { gsap } from "gsap";
-import { ArrowUpRight, Check, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Mail } from "lucide-react";
 import { subscribeToRactyshNewsletter } from "@/lib/newsletterSubscribe";
 
 export type SubscribeInteractionStatus = "idle" | "loading" | "success";
@@ -158,26 +158,32 @@ export function EnterpriseBriefingSubscribe({
   ].join(" ");
   const inputClass = [
     "h-11 w-full min-w-0 border text-[0.86rem] font-medium outline-none transition duration-300",
-    isPopup ? "rounded-full pl-10 pr-4" : "rounded-[7px] px-3.5",
+    isPopup ? "rounded-[6px] pl-10 pr-4" : "rounded-[7px] px-3.5",
     isPopup
-      ? "bg-[#fffaf0]/78 text-[#21180f] placeholder:text-[#6d5734]/42"
+      ? "bg-white/[0.035] text-white placeholder:text-white/34"
       : "bg-white/[0.04] text-[#fff8ec] placeholder:text-white/28",
     error
       ? isPopup
-        ? "border-[#b68a2f]/65 shadow-[0_0_0_3px_rgba(214,180,95,0.15),0_0_30px_rgba(214,180,95,0.2)]"
+        ? "border-[#8b1118]/80 shadow-[0_0_0_3px_rgba(139,17,24,0.18),0_0_30px_rgba(139,17,24,0.16)]"
         : "border-[#e8c16f]/70 shadow-[0_0_0_3px_rgba(224,197,121,0.12),0_0_30px_rgba(224,197,121,0.16)]"
       : focused || email
         ? isPopup
-          ? "border-[#d6b45f]/72 bg-white shadow-[0_0_0_3px_rgba(214,180,95,0.14),0_0_32px_rgba(214,180,95,0.18)]"
+          ? "border-[#8b1118]/75 bg-white/[0.055] shadow-[0_0_0_3px_rgba(139,17,24,0.15),0_0_28px_rgba(139,17,24,0.16)]"
           : "border-[#E0C579]/55 bg-white/[0.055] shadow-[0_0_0_3px_rgba(224,197,121,0.10),0_0_28px_rgba(224,197,121,0.12)]"
         : isPopup
-          ? "border-[#d6b45f]/24 shadow-[inset_0_1px_0_rgba(255,255,255,0.72)]"
+          ? "border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.045)]"
           : "border-white/[0.08]"
   ].join(" ");
   const buttonClass = [
-    "relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden whitespace-nowrap border border-[#E0C579]/25 text-[#17130d] shadow-[0_18px_46px_rgba(0,0,0,0.24)] transition duration-300 hover:-translate-y-0.5 hover:border-[#E0C579]/55 hover:bg-[#E0C579] hover:shadow-[0_20px_54px_rgba(0,0,0,0.28),0_0_34px_rgba(224,197,121,0.2)] disabled:cursor-default disabled:hover:translate-y-0",
-    isPopup ? "flex-1 rounded-full bg-[#1b150f] px-5 text-[0.84rem] font-semibold normal-case tracking-normal text-[#fff8ec]" : "rounded-[7px] bg-[#f5ebd8] px-4 text-[0.78rem] font-bold uppercase tracking-[0.13em]",
-    status === "loading" ? "border-[#E0C579]/60 bg-[#E0C579] text-[#17130d] shadow-[0_18px_52px_rgba(224,197,121,0.2),0_0_42px_rgba(224,197,121,0.22)]" : ""
+    "relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden whitespace-nowrap border text-[#17130d] shadow-[0_18px_46px_rgba(0,0,0,0.24)] transition duration-300 hover:-translate-y-0.5 disabled:cursor-default disabled:hover:translate-y-0",
+    isPopup
+      ? "rounded-[6px] border-[#8b1118]/70 bg-[#8b1118] px-4 text-[0.84rem] font-semibold normal-case tracking-normal text-white hover:border-[#b32932] hover:bg-[#a01822] hover:shadow-[0_20px_54px_rgba(0,0,0,0.3),0_0_34px_rgba(139,17,24,0.3)]"
+      : "rounded-[7px] border-[#E0C579]/25 bg-[#f5ebd8] px-4 text-[0.78rem] font-bold uppercase tracking-[0.13em] hover:border-[#E0C579]/55 hover:bg-[#E0C579] hover:shadow-[0_20px_54px_rgba(0,0,0,0.28),0_0_34px_rgba(224,197,121,0.2)]",
+    status === "loading"
+      ? isPopup
+        ? "border-[#b32932] bg-[#a01822] text-white shadow-[0_18px_52px_rgba(139,17,24,0.24),0_0_42px_rgba(139,17,24,0.24)]"
+        : "border-[#E0C579]/60 bg-[#E0C579] text-[#17130d] shadow-[0_18px_52px_rgba(224,197,121,0.2),0_0_42px_rgba(224,197,121,0.22)]"
+      : ""
   ].join(" ");
 
   return (
@@ -199,7 +205,7 @@ export function EnterpriseBriefingSubscribe({
               data-success-glow
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_12%,rgba(224,197,121,0.20),transparent_12rem),linear-gradient(135deg,rgba(255,255,255,0.055),transparent_58%)]"
             />
-            {successParticles.map((particle, index) => (
+            {successParticles.map((particle) => (
               <span
                 key={`${particle.left}-${particle.top}`}
                 data-success-particle
@@ -236,13 +242,13 @@ export function EnterpriseBriefingSubscribe({
             animate={{ opacity: 1, y: 0, scale: status === "loading" ? 0.992 : 1 }}
             exit={shouldReduceMotion ? undefined : { opacity: 0, y: -10, scale: 0.97 }}
             transition={{ duration: 0.45, ease: subscribeEase }}
-            className={isPopup ? "mt-5 space-y-3" : "mt-5"}
+            className={isPopup ? "mt-4 space-y-2.5" : "mt-5"}
             noValidate
           >
-            <div className={isPopup ? "space-y-3" : "grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]"}>
+            <div className={isPopup ? "grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_132px]" : "grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]"}>
               <label className={inputShellClass}>
                 {isPopup ? (
-                  <Mail className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-[#d6b45f]/78" />
+                  <Mail className="pointer-events-none absolute left-4 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-white/34" />
                 ) : null}
                 <input
                   required
@@ -263,7 +269,7 @@ export function EnterpriseBriefingSubscribe({
                   aria-label="Email address for enterprise briefing"
                   aria-invalid={Boolean(error)}
                   aria-describedby={error ? errorId : undefined}
-                  placeholder={isPopup ? "email@company.com" : "Enter email"}
+                  placeholder={isPopup ? "Email Address" : "Enter email"}
                   className={inputClass}
                 />
               </label>
@@ -282,8 +288,10 @@ export function EnterpriseBriefingSubscribe({
                     aria-hidden="true"
                     animate={shouldReduceMotion ? undefined : { opacity: [0.08, 0.28, 0.08], scale: [1, 1.04, 1] }}
                     transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
-                    className={`pointer-events-none absolute inset-0 border border-[#E0C579]/28 bg-[radial-gradient(circle_at_50%_50%,rgba(224,197,121,0.22),transparent_62%)] ${
-                      isPopup ? "rounded-full" : "rounded-[7px]"
+                    className={`pointer-events-none absolute inset-0 border ${
+                      isPopup
+                        ? "rounded-[6px] border-white/[0.08] bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent)]"
+                        : "rounded-[7px] border-[#E0C579]/28 bg-[radial-gradient(circle_at_50%_50%,rgba(224,197,121,0.22),transparent_62%)]"
                     }`}
                   />
                 ) : null}
@@ -300,10 +308,14 @@ export function EnterpriseBriefingSubscribe({
                     transition={{ duration: 0.25, ease: subscribeEase }}
                     className="relative z-10"
                   >
-                    {status === "loading" ? "Synchronizing..." : "Subscribe"}
+                    {status === "loading" ? "Subscribing..." : "Subscribe"}
                   </motion.span>
                 </AnimatePresence>
-                <ArrowUpRight className="relative z-10 h-3.5 w-3.5" strokeWidth={2.4} />
+                {isPopup ? (
+                  <ArrowRight className="relative z-10 h-3.5 w-3.5" strokeWidth={2.4} />
+                ) : (
+                  <ArrowUpRight className="relative z-10 h-3.5 w-3.5" strokeWidth={2.4} />
+                )}
               </motion.button>
             </div>
 
@@ -315,7 +327,7 @@ export function EnterpriseBriefingSubscribe({
                   animate={{ opacity: 1, y: 0 }}
                   exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
                   transition={{ duration: 0.3, ease: subscribeEase }}
-                  className="mt-2 text-[0.76rem] font-medium text-[#f0d58a]"
+                  className={isPopup ? "mt-2 text-[0.76rem] font-medium text-[#ffb4b8]" : "mt-2 text-[0.76rem] font-medium text-[#f0d58a]"}
                 >
                   {error}
                 </motion.p>
