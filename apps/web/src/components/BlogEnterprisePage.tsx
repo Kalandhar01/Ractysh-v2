@@ -41,7 +41,7 @@ export function BlogEnterprisePage({ data }: { data: BlogListPayload | null }) {
   const shouldReduceMotion = useReducedMotion();
   const [activeCategory, setActiveCategory] = useState("All Articles");
   const [query, setQuery] = useState("");
-  const articles = data?.blogs || [];
+  const articles = useMemo(() => data?.blogs || [], [data?.blogs]);
   const categories = useMemo(() => ["All Articles", ...(data?.categories || [])], [data?.categories]);
   const categoryCounts = useMemo(() => {
     const counts = new Map<string, number>();

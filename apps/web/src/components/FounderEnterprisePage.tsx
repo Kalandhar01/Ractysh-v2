@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import founderPortrait from "../../../../Founder-2.png";
+import founderPortrait from "@/assets/founder-portrait.png";
 import { BrandLogo } from "@/components/BrandLogo";
 import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import type { FounderProfile } from "@/lib/types";

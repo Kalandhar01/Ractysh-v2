@@ -42,7 +42,7 @@ const investmentStories = [
     number: "04",
     title: "Investment Assets",
     caption: "Curated holdings reviewed through timing, value creation and ownership logic.",
-    image: "/services/showcase-real-estate-4k.jpg"
+    image: "/services/showcase-real-estate.webp"
   }
 ] as const;
 
@@ -73,7 +73,7 @@ const featuredProperties = [
     type: "Premium Office",
     location: "Financial District",
     price: "From INR 7.6 Cr",
-    image: "/services/showcase-real-estate-4k.jpg"
+    image: "/services/showcase-real-estate.webp"
   }
 ] as const;
 
@@ -86,7 +86,7 @@ const portfolioShowcase = [
   {
     title: "Private Residence Interior",
     caption: "Luxury living presentation",
-    image: "/services/showcase-real-estate-4k.jpg"
+    image: "/services/showcase-real-estate.webp"
   },
   {
     title: "Premium Commercial Asset",

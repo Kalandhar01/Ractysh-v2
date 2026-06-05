@@ -4,7 +4,6 @@ import type { PointerEvent as ReactPointerEvent } from "react";
 import { useEffect, useRef } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import {
-  Activity,
   ArrowRight,
   Building2,
   DraftingCompass,

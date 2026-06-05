@@ -232,7 +232,8 @@ export function InquiryNotificationEmail({
     { label: "Company", value: company },
     { label: "Email", value: email },
     { label: "Phone", value: phone },
-    { label: "Requested Service", value: requestedService }
+    { label: "Requested Service", value: requestedService },
+    { label: "Received At", value: receivedAt }
   ];
   const details: InquiryDetail[] = [
     { label: "Client", value: company || clientName },

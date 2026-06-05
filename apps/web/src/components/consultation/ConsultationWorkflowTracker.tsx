@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -34,9 +33,6 @@ type PresentationStageState = "completed" | "active" | "future";
 
 const TRACKER_STORAGE_KEY = "ractysh-consultation-tracker";
 const TRACKER_STORAGE_VERSION = 2;
-const FLOW_TRANSITION_SECONDS = 0.8;
-const power3Out: [number, number, number, number] = [0.215, 0.61, 0.355, 1];
-const flowTransition = { duration: FLOW_TRANSITION_SECONDS, ease: power3Out };
 
 const previewDescriptions = [
   "The client brief enters the secure demo desk with source details, scope signals and preferred timing.",

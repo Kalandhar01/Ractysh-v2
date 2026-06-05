@@ -50,7 +50,7 @@ const pillars = [
     title: "Investment Strategy",
     label: "Capital Logic",
     body: "Market reading, asset posture and strategic evaluation for long-range enterprise value.",
-    image: "/services/showcase-real-estate-4k.jpg",
+    image: "/services/showcase-real-estate.webp",
     Icon: LineChart
   },
   {
@@ -58,7 +58,7 @@ const pillars = [
     title: "Commercial Development",
     label: "Growth Programs",
     body: "Business environments, service systems and commercial programs prepared for scale.",
-    image: "/services/showcase-construction-4k.jpg",
+    image: "/services/showcase-construction.webp",
     Icon: Building2
   },
   {
@@ -66,7 +66,7 @@ const pillars = [
     title: "Market Expansion",
     label: "Network Reach",
     body: "Trade pathways, partner readiness and private-market coordination for expansion conversations.",
-    image: "/services/showcase-import-export-4k.jpg",
+    image: "/services/showcase-import-export.webp",
     Icon: Globe2
   }
 ] as const;
@@ -453,7 +453,7 @@ export function BusinessEcosystemPage({ insights }: { insights: BusinessInsight[
           <Reveal>
             <figure className="real-estate-service-property group relative min-h-[34rem] overflow-hidden rounded-[8px] border border-[#dfcfaa] bg-[#15110d] shadow-[0_34px_120px_rgba(58,41,18,0.16)] md:min-h-[42rem]">
               <Image
-                src="/services/showcase-architecture-4k.jpg"
+                src="/services/showcase-architecture.webp"
                 alt="Enterprise planning space for business capability development"
                 fill
                 sizes="(min-width: 1024px) 50vw, 100vw"

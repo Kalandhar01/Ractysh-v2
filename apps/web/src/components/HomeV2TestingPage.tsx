@@ -6,12 +6,10 @@ import {
   ArrowUpRight,
   Building2,
   CheckCircle2,
-  Compass,
   DraftingCompass,
   Globe2,
   HardHat,
   Layers3,
-  Network,
   ShieldCheck,
   Ship,
   Workflow

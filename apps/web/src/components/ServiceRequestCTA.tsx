@@ -1,7 +1,7 @@
 "use client";
 
 import type { FormEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, X } from "lucide-react";
@@ -44,6 +44,19 @@ export function ServiceRequestCTA({
   const [error, setError] = useState("");
   const [portalReady, setPortalReady] = useState(false);
 
+  const closeModal = useCallback(() => {
+    if (status === "submitting") return;
+
+    setOpen(false);
+
+    window.setTimeout(() => {
+      if (status !== "success") {
+        setStatus("idle");
+        setError("");
+      }
+    }, 240);
+  }, [status]);
+
   useEffect(() => {
     setPortalReady(true);
   }, []);
@@ -66,7 +79,7 @@ export function ServiceRequestCTA({
       document.body.style.overflow = originalOverflow;
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open, status]);
+  }, [closeModal, open, status]);
 
   useEffect(() => {
     if (status !== "success") return;
@@ -89,19 +102,6 @@ export function ServiceRequestCTA({
   }, [status]);
 
   if (!service) return null;
-
-  function closeModal() {
-    if (status === "submitting") return;
-
-    setOpen(false);
-
-    window.setTimeout(() => {
-      if (status !== "success") {
-        setStatus("idle");
-        setError("");
-      }
-    }, 240);
-  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

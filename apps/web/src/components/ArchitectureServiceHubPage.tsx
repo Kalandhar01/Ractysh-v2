@@ -16,7 +16,7 @@ const subServices = [
     name: "Architecture Design",
     href: "/architecture-design",
     description: "Concept architecture, spatial identity and signature massing for premium developments.",
-    image: "/services/showcase-architecture-4k.jpg",
+    image: "/services/showcase-architecture.webp",
     alt: "Luxury architecture design concept for a modern villa"
   },
   {
@@ -46,7 +46,7 @@ const subServices = [
 ] as const;
 
 const architectureHeroImage = {
-  image: "/architect.jpg",
+  image: "/architect.webp",
   alt: "Luxury modern architecture landing showcase"
 } as const;
 const heroImageSizes = "(min-width: 1280px) 56vw, (min-width: 1024px) 52vw, 100vw";
@@ -56,14 +56,14 @@ const showcaseItems = [
     title: "Luxury Villas",
     subtitle: "Private residential identity",
     detail: "Facade rhythm, arrival sequence and interior-outdoor transitions shaped as one architectural statement.",
-    image: "/services/showcase-architecture-4k.jpg",
+    image: "/services/showcase-architecture.webp",
     alt: "Ultra wide luxury villa architecture showcase"
   },
   {
     title: "Corporate Buildings",
     subtitle: "Executive commercial presence",
     detail: "Boardroom-grade massing, lobby impression and workplace clarity for premium business environments.",
-    image: "/services/showcase-real-estate-4k.jpg",
+    image: "/services/showcase-real-estate.webp",
     alt: "Corporate building architecture showcase"
   },
   {

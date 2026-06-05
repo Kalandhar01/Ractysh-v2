@@ -455,11 +455,11 @@ function buildNavItems(items: NavItem[]): EnterpriseNavItem[] {
 function getMegaPreviewImage(link: MegaLink, fallbackImage: string) {
   const signature = `${link.label} ${link.href}`.toLowerCase();
 
-  if (signature.includes("architecture") || signature.includes("design")) return "/services/showcase-architecture-4k.jpg";
-  if (signature.includes("construction") || signature.includes("structural") || signature.includes("turnkey")) return "/services/showcase-construction-4k.jpg";
-  if (signature.includes("real-estate") || signature.includes("real estate") || signature.includes("property")) return "/services/showcase-real-estate-4k.jpg";
-  if (signature.includes("import") || signature.includes("export") || signature.includes("trade") || signature.includes("supplier")) return "/services/showcase-import-export-4k.jpg";
-  if (signature.includes("otc") || signature.includes("exchange")) return "/services/showcase-otc-exchange-4k.jpg";
+  if (signature.includes("architecture") || signature.includes("design")) return "/services/showcase-architecture.webp";
+  if (signature.includes("construction") || signature.includes("structural") || signature.includes("turnkey")) return "/services/showcase-construction.webp";
+  if (signature.includes("real-estate") || signature.includes("real estate") || signature.includes("property")) return "/services/showcase-real-estate.webp";
+  if (signature.includes("import") || signature.includes("export") || signature.includes("trade") || signature.includes("supplier")) return "/services/showcase-import-export.webp";
+  if (signature.includes("otc") || signature.includes("exchange")) return "/services/showcase-otc-exchange.webp";
 
   return fallbackImage;
 }
@@ -723,7 +723,7 @@ function GlobalSearchOverlay({
                       <button
                         key={`${item.title}-${item.href}`}
                         type="button"
-                        aria-selected={selected}
+                        data-selected={selected ? "true" : undefined}
                         onMouseEnter={() => onActiveChange(index)}
                         onClick={() => onNavigate(item.href)}
                         className={cn(

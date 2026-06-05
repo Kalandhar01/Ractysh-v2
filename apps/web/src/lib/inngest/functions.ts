@@ -46,7 +46,7 @@ export const syncAnalyticsReports = inngest.createFunction(
   },
   async ({ step }) => {
     return step.run("collect configured provider statuses", () => ({
-      providers: ["posthog", "sentry", "vercel", "better-stack", "lighthouse"],
+      providers: ["sentry", "vercel", "better-stack", "lighthouse"],
       syncedAt: new Date().toISOString()
     }));
   }

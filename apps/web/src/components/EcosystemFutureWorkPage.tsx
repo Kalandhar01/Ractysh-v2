@@ -200,7 +200,7 @@ function PreviewAtmosphere({ variant }: { variant?: FutureWorkConfig["atmosphere
   );
 }
 
-function ImportExportTradeVisual(_props: { reduceMotion: boolean }) {
+function ImportExportTradeVisual() {
   return (
     <>
       <div className="future-pulse-ring absolute inset-4 rounded-full border border-[#d6b45f]/[0.24]" />

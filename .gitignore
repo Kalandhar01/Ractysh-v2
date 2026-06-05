@@ -8,6 +8,7 @@ build
 !.env.example
 coverage
 test-results/
+apps/web/public/uploads/
 *.log
 *.tsbuildinfo
 .DS_Store

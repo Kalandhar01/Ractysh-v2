@@ -4375,7 +4375,7 @@ button {
   opacity: var(--landing-background-opacity);
   background:
     linear-gradient(rgba(17, 17, 17, 0.1), rgba(17, 17, 17, 0.1)),
-    image-set(url("/landingpage-light-theme.avif") type("image/avif"), url("/landingpage-light-theme.webp") type("image/webp"), url("/landingpage-light-theme.png") type("image/png")) center center / cover no-repeat;
+    image-set(url("/landingpage-light-theme.avif") type("image/avif"), url("/landingpage-light-theme.webp") type("image/webp")) center center / cover no-repeat;
   transition: opacity 1.65s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
@@ -4384,7 +4384,7 @@ button {
   opacity: var(--landing-background-opacity);
   background:
     linear-gradient(rgba(17, 17, 17, 0.1), rgba(17, 17, 17, 0.1)),
-    image-set(url("/landingpage-light-theme.avif") type("image/avif"), url("/landingpage-light-theme.webp") type("image/webp"), url("/landingpage-light-theme.png") type("image/png")) center center / cover no-repeat;
+    image-set(url("/landingpage-light-theme.avif") type("image/avif"), url("/landingpage-light-theme.webp") type("image/webp")) center center / cover no-repeat;
   transition: opacity 1.65s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
@@ -4428,7 +4428,7 @@ button {
   opacity: var(--landing-background-opacity);
   background:
     linear-gradient(rgba(17, 17, 17, 0.1), rgba(17, 17, 17, 0.1)),
-    image-set(url("/landingpage-light-theme.avif") type("image/avif"), url("/landingpage-light-theme.webp") type("image/webp"), url("/landingpage-light-theme.png") type("image/png")) center center / cover no-repeat;
+    image-set(url("/landingpage-light-theme.avif") type("image/avif"), url("/landingpage-light-theme.webp") type("image/webp")) center center / cover no-repeat;
   transition: opacity 1.65s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
@@ -4458,7 +4458,7 @@ button {
   opacity: var(--landing-background-opacity);
   background:
     linear-gradient(rgba(17, 17, 17, 0.1), rgba(17, 17, 17, 0.1)),
-    image-set(url("/landingpage-light-theme.avif") type("image/avif"), url("/landingpage-light-theme.webp") type("image/webp"), url("/landingpage-light-theme.png") type("image/png")) center center / cover no-repeat;
+    image-set(url("/landingpage-light-theme.avif") type("image/avif"), url("/landingpage-light-theme.webp") type("image/webp")) center center / cover no-repeat;
   transition: opacity 1.65s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity;
 }
