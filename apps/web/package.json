@@ -17,7 +17,6 @@
     "@prisma/client": "^6.19.3",
     "@ractysh/shared": "*",
     "@radix-ui/react-slot": "^1.1.1",
-    "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.0.8",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",

@@ -12,7 +12,7 @@ import {
   Row,
   Section,
   Text
-} from "@react-email/components";
+} from "./emailPrimitives";
 import { render } from "@react-email/render";
 import * as React from "react";
 import type { CSSProperties } from "react";

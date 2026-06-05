@@ -1,4 +1,4 @@
-import { Button, Column, Heading, Link, Row, Section, Text } from "@react-email/components";
+import { Button, Column, Heading, Link, Row, Section, Text } from "./emailPrimitives";
 import { render } from "@react-email/render";
 import type { CSSProperties } from "react";
 import { EmailLayout } from "./EmailLayout";

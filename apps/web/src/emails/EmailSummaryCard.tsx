@@ -1,4 +1,4 @@
-import { Column, Row, Section, Text } from "@react-email/components";
+import { Column, Row, Section, Text } from "./emailPrimitives";
 import type { CSSProperties } from "react";
 import { ractyshEmailPalette } from "./branding";
 
