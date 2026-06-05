@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -219,7 +220,7 @@ export function FinalCTASection() {
             transition={{ duration: 0.95, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
             className="mt-7 max-w-[610px] text-[1rem] font-medium leading-7 text-[#665f55] md:text-[1.08rem]"
           >
-            Bring architecture, construction, real estate, export-import and OTC exchange workflows into a single
+            Bring Architecture, Construction, Real Estate, Export-Import and OTC Exchange workflows into a single
             premium operating ecosystem.
           </motion.p>
 
@@ -251,6 +252,7 @@ export function FinalCTASection() {
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.3} />
             </motion.a>
           </motion.div>
+          <CompanyContactPanel mode="consultation" tone="transparent" compact className="mt-6 max-w-4xl" />
         </div>
 
         <EnterpriseTransformationVisual />

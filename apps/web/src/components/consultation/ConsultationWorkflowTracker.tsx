@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import {
@@ -113,8 +113,8 @@ const presentationMeta: Record<
   }
 > = {
   completed: {
-    cardClassName: "bg-[#103b2c]/88 text-[#dff9e9]",
-    badgeClassName: "border-[#34d37c]/45 bg-[#123f2c]/92 text-[#dff9e9]",
+    cardClassName: "border-[#34d37c]/24",
+    badgeClassName: "border-[#34d37c]/40 bg-[#34d37c]/18 text-white",
     label: "Completed",
     icon: CheckCircle2,
     dot: "bg-[#34d37c]",
@@ -122,8 +122,8 @@ const presentationMeta: Record<
     scale: 0.96
   },
   active: {
-    cardClassName: "bg-[#4c3510]/92 text-[#fff4c7]",
-    badgeClassName: "border-[#f1c94a]/80 bg-[#f1c94a] text-[#111b2c]",
+    cardClassName: "border-[#f1c94a]/42",
+    badgeClassName: "border-[#f1c94a]/90 bg-[#f1c94a] text-[#111111]",
     label: "Active",
     icon: Clock3,
     dot: "bg-[#111b2c]",
@@ -131,12 +131,12 @@ const presentationMeta: Record<
     scale: 1
   },
   future: {
-    cardClassName: "pointer-events-none bg-white/[0.055] text-white/56",
-    badgeClassName: "border-white/10 bg-black/18 text-white/58",
+    cardClassName: "pointer-events-none border-white/10",
+    badgeClassName: "border-white/10 bg-white/10 text-white",
     label: "Queued",
     icon: LockKeyhole,
-    dot: "bg-white/24",
-    opacity: 0.54,
+    dot: "bg-white/70",
+    opacity: 0.84,
     scale: 0.92
   }
 };
@@ -180,12 +180,6 @@ function isServiceUnavailableError(error: unknown): boolean {
   return error instanceof ApiRequestError && error.status >= 500;
 }
 
-function latestNote(notes: string | undefined): string {
-  if (!notes) return "";
-  const [last] = notes.split("\n").slice(-1);
-  return last?.replace(/^\[[^\]]+\]\s*/, "") || "";
-}
-
 function visualStateForStage(index: number, activeIndex: number, isComplete: boolean): PresentationStageState {
   if (isComplete || index < activeIndex) return "completed";
   return index === activeIndex ? "active" : "future";
@@ -199,8 +193,8 @@ function transformForVisualState(visualState: PresentationStageState): string {
 
 function opacityForVisualState(visualState: PresentationStageState): number {
   if (visualState === "active") return 1;
-  if (visualState === "completed") return 0.9;
-  return 0.6;
+  if (visualState === "completed") return 0.94;
+  return 0.84;
 }
 
 function lineScaleForVisualState(visualState: PresentationStageState): number {
@@ -228,6 +222,7 @@ export function ConsultationWorkflowTracker() {
   const activePresentationIndex = Math.min(presentationIndex, safeStageCount - 1);
   const activeStage = presentationComplete ? stages[stages.length - 1] : stages[activePresentationIndex];
   const completedCount = presentationComplete ? stages.length : activePresentationIndex;
+  const workflowScrollMinHeight = `${Math.max(320, safeStageCount * 64 + 116)}svh`;
 
   const refreshWorkflow = useCallback(async (nextTracker: TrackerReference) => {
     const nextWorkflow = await getConsultationWorkflow(nextTracker.id, nextTracker.trackingToken);
@@ -394,11 +389,12 @@ export function ConsultationWorkflowTracker() {
   return (
     <section
       ref={sectionRef}
-      className="workflow-wrapper relative isolate min-h-[500vh] bg-[#16110d] text-white"
+      className="workflow-wrapper relative isolate bg-[#16110d] pb-16 text-white md:pb-20 lg:pb-24"
+      style={{ minHeight: workflowScrollMinHeight }}
     >
       <div
         ref={stickyRef}
-        className="workflow-sticky workflow-gpu sticky top-0 flex h-screen items-center overflow-hidden px-5 py-5 md:px-8 md:py-7"
+        className="workflow-sticky workflow-gpu sticky top-0 flex min-h-[100svh] items-center overflow-hidden px-5 py-5 md:px-8 md:py-7"
       >
         <div
           data-workflow-ambient
@@ -417,12 +413,12 @@ export function ConsultationWorkflowTracker() {
               <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#d4af37]">
                 Demo Workflow
               </p>
-              <h2 className="mt-3 max-w-[34rem] font-display text-[24px] font-semibold leading-[1.04] tracking-[-0.04em] text-white md:text-[30px] lg:text-[36px]">
+              <h2 className="mt-3 max-w-[32rem] font-display text-[28px] font-semibold leading-[1.02] tracking-[0] text-white drop-shadow-[0_14px_34px_rgba(0,0,0,0.58)] md:max-w-[34rem] md:text-[30px] md:leading-[1.04] lg:text-[36px]">
                 A private path from first brief to execution confidence.
               </h2>
-              <p className="mt-4 max-w-2xl text-[15px] leading-[1.7] text-white/70 md:text-[16px]">
-                Every submitted brief creates a live workflow record, stage history, admin actions and response
-                documents from the operational desk.
+              <p className="mt-4 max-w-2xl text-[14px] leading-[1.75] text-white/80 md:text-[16px]">
+                Every submitted brief creates a live workflow record, stage history and response documents from
+                the operational desk.
               </p>
             </div>
 
@@ -436,34 +432,34 @@ export function ConsultationWorkflowTracker() {
                   key={item.label}
                   data-workflow-indicator
                   className={cn(
-                    "workflow-indicator-gpu rounded-lg border border-white/10 bg-white/[0.065] p-4 backdrop-blur-xl transition-opacity duration-[800ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]",
+                    "workflow-indicator-gpu rounded-lg border border-white/10 bg-white/[0.04] p-4 backdrop-blur-xl transition-opacity duration-[800ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]",
                     item.label === "Current Stage"
                       ? "shadow-[0_18px_54px_rgba(212,175,55,0.12),inset_0_1px_0_rgba(255,255,255,0.08)]"
                       : "shadow-[0_14px_42px_rgba(0,0,0,0.16)]"
                   )}
                 >
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/42">{item.label}</p>
-                  <p className="mt-2 min-h-10 text-[14px] font-semibold leading-[1.45] text-white">{item.value}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/70">{item.label}</p>
+                  <p className="mt-2 min-h-10 text-[14px] font-semibold leading-[1.45] text-white/95">{item.value}</p>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="mt-7 overflow-hidden rounded-xl border border-white/12 bg-white/[0.07] shadow-[0_34px_110px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-2xl">
+          <div className="mt-7 overflow-hidden rounded-xl border border-white/10 bg-white/[0.04] shadow-[0_34px_110px_rgba(0,0,0,0.32),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl">
             <div className="flex flex-col gap-4 border-b border-white/10 px-5 py-4 md:flex-row md:items-center md:justify-between">
               <div>
                 <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.1em] text-[#d4af37]">
                   <Radio className="h-4 w-4" />
                   Operational tracker
                 </div>
-                <p className="mt-2 text-[14px] leading-[1.7] text-white/68">
+                <p className="mt-2 text-[14px] leading-[1.7] text-white/75">
                   {workflow
                     ? `${workflow.companyName} · submitted ${formatDate(workflow.createdAt)}`
                     : "Secure workflow instance activates after demo documents are submitted."}
                 </p>
               </div>
               {latestActivity ? (
-                <span className="rounded-md border border-white/10 bg-black/22 px-3 py-2 text-[12px] text-white/60">
+                <span className="rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-[12px] text-white/75 backdrop-blur-xl">
                   {latestActivity.label || latestActivity.toStatus}
                 </span>
               ) : null}
@@ -489,7 +485,6 @@ export function ConsultationWorkflowTracker() {
                       const visualState = visualStateForStage(index, activePresentationIndex, presentationComplete);
                       const meta = presentationMeta[visualState];
                       const StateIcon = meta.icon;
-                      const note = latestNote(stage.adminNotes);
                       const signals = stageSignals[stage.key];
                       const metrics = stageMetrics[stage.key];
 
@@ -502,10 +497,11 @@ export function ConsultationWorkflowTracker() {
                           <div
                             style={{
                               opacity: opacityForVisualState(visualState),
-                              transform: transformForVisualState(visualState)
+                              transform: transformForVisualState(visualState),
+                              borderColor: "rgba(255,255,255,0.1)"
                             }}
                             className={cn(
-                              "workflow-card-gpu relative flex min-h-[23rem] flex-col overflow-hidden rounded-lg border p-4 shadow-[0_18px_58px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.08)] transition-[transform,opacity] duration-[800ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]",
+                              "workflow-card-gpu relative flex min-h-[23rem] flex-col overflow-hidden rounded-lg border border-white/10 bg-white/[0.04] p-4 text-white shadow-[0_18px_58px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl transition-[transform,opacity] duration-[800ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]",
                               meta.cardClassName
                             )}
                           >
@@ -521,7 +517,7 @@ export function ConsultationWorkflowTracker() {
                               <span
                                 data-workflow-indicator
                                 className={cn(
-                                  "workflow-indicator-gpu flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-black/22",
+                                  "workflow-indicator-gpu flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-white backdrop-blur-xl",
                                   visualState === "active"
                                     ? "shadow-[0_16px_38px_rgba(212,175,55,0.24)]"
                                     : visualState === "completed"
@@ -534,7 +530,7 @@ export function ConsultationWorkflowTracker() {
                               <span
                                 data-workflow-indicator
                                 style={{
-                                  opacity: visualState === "future" ? 0.82 : 1,
+                                  opacity: 1,
                                   transform: visualState === "active" ? "translate3d(0,0,0) scale(1)" : "translate3d(0,0,0) scale(0.98)"
                                 }}
                                 className={cn(
@@ -553,22 +549,22 @@ export function ConsultationWorkflowTracker() {
                               </span>
                             </div>
 
-                            <div className="relative mt-5 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-current/72">
+                            <div className="relative mt-5 flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-white/70">
                               <span
                                 data-workflow-indicator
                                 className={cn(
                                   "workflow-indicator-gpu flex h-4 w-4 items-center justify-center transition-[transform,opacity] duration-[800ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]",
-                                  visualState === "future" ? "opacity-60" : "opacity-100"
+                                  visualState === "future" ? "opacity-80" : "opacity-100"
                                 )}
                               >
                                 <StateIcon className="h-4 w-4" />
                               </span>
                               Stage {stage.position}
                             </div>
-                            <h3 className="relative mt-3 min-h-12 text-[16px] font-semibold leading-snug md:text-[18px]">
+                            <h3 className="relative mt-3 min-h-12 font-display text-[16px] font-medium leading-snug tracking-tight text-white md:text-[18px]">
                               {stage.title}
                             </h3>
-                            <p className="relative mt-3 text-[13px] leading-[1.65] text-current/72">{stage.description}</p>
+                            <p className="relative mt-3 text-[13px] leading-relaxed text-white/65">{stage.description}</p>
 
                             <div className="relative mt-4 space-y-2">
                               {signals.map((signal) => (
@@ -576,8 +572,8 @@ export function ConsultationWorkflowTracker() {
                                   key={signal}
                                   data-workflow-indicator
                                   className={cn(
-                                    "workflow-card-gpu relative overflow-hidden rounded-md border border-white/10 bg-black/18 px-3 py-2 transition-opacity duration-[800ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]",
-                                    visualState === "future" ? "opacity-60" : "opacity-100"
+                                    "workflow-card-gpu relative overflow-hidden rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 backdrop-blur-xl transition-opacity duration-[800ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]",
+                                    visualState === "future" ? "opacity-90" : "opacity-100"
                                   )}
                                 >
                                   <div className="flex items-center gap-2">
@@ -591,10 +587,10 @@ export function ConsultationWorkflowTracker() {
                                             : "bg-white/28"
                                       )}
                                     />
-                                    <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-current/78">
+                                    <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-white/85">
                                       {signal}
                                     </span>
-                                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-current/48">
+                                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-white/70">
                                       {visualState === "completed" ? "verified" : visualState === "active" ? "live" : "queued"}
                                     </span>
                                   </div>
@@ -620,28 +616,14 @@ export function ConsultationWorkflowTracker() {
                                   key={metric}
                                   data-workflow-indicator
                                   className={cn(
-                                    "workflow-indicator-gpu rounded-md border border-white/10 bg-white/[0.055] px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.08em] text-current/72 transition-opacity duration-[800ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]",
-                                    visualState === "future" ? "opacity-50" : "opacity-100"
+                                    "workflow-indicator-gpu rounded-md border border-white/10 bg-white/[0.04] px-2 py-2 text-center text-[10px] font-semibold uppercase tracking-[0.08em] text-white/75 backdrop-blur-xl transition-opacity duration-[800ms] ease-[cubic-bezier(0.215,0.61,0.355,1)]",
+                                    visualState === "future" ? "opacity-90" : "opacity-100"
                                   )}
                                 >
                                   {metric}
                                 </span>
                               ))}
                             </div>
-
-                            <AnimatePresence>
-                              {note ? (
-                                <motion.p
-                                  initial={{ opacity: 0, y: 8 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  exit={{ opacity: 0, y: 8 }}
-                                  transition={{ duration: 0.8, ease: power3Out }}
-                                  className="relative mt-4 rounded-md border border-white/10 bg-black/18 p-3 text-xs leading-5 text-current/72"
-                                >
-                                  {note}
-                                </motion.p>
-                              ) : null}
-                            </AnimatePresence>
 
                             {stage.responseDocuments.length ? (
                               <div className="relative mt-4 space-y-2">
@@ -652,7 +634,7 @@ export function ConsultationWorkflowTracker() {
                                       href={document.url}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="flex items-center gap-2 rounded-md border border-white/10 bg-black/18 px-3 py-2 text-xs text-current/74 transition hover:text-white"
+                                      className="flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/80 backdrop-blur-xl transition hover:text-white"
                                     >
                                       <FileText className="h-3.5 w-3.5" />
                                       <span className="min-w-0 truncate">{document.filename}</span>
@@ -660,7 +642,7 @@ export function ConsultationWorkflowTracker() {
                                   ) : (
                                     <span
                                       key={document.id || document.filename}
-                                      className="flex items-center gap-2 rounded-md border border-white/10 bg-black/18 px-3 py-2 text-xs text-current/62"
+                                      className="flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-white/70 backdrop-blur-xl"
                                     >
                                       <FileText className="h-3.5 w-3.5" />
                                       <span className="min-w-0 truncate">{document.filename}</span>

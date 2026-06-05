@@ -16,8 +16,9 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import founderPortrait from "../../../../Founder.png";
+import founderPortrait from "../../../../Founder-2.png";
 import { BrandLogo } from "@/components/BrandLogo";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import type { FounderProfile } from "@/lib/types";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -34,7 +35,7 @@ const philosophyCards = [
   {
     title: "Long-Term Enterprise Thinking",
     description:
-      "Systems are planned as durable foundations, connecting architecture, construction, real estate, trade and private exchange into one enterprise frame.",
+      "Systems are planned as durable foundations, connecting Architecture, Construction, Real Estate, Trade and Private Exchange into one enterprise frame.",
     Icon: Landmark
   },
   {
@@ -71,7 +72,7 @@ const timelineSteps = [
     title: "Export & Import Division",
     eyebrow: "Export-import operations",
     description:
-      "Global trade coordination, logistics planning and enterprise supply systems shaped for modern commercial operations.",
+      "Global trade coordination, supplier network management and enterprise supply systems shaped for modern commercial operations.",
     Icon: Globe2
   },
   {
@@ -93,6 +94,8 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
   const founderName = "AR. P.M.S. NOORUL FAWAS";
   const founderRole = "FOUNDER & CHAIRMAN";
   const founderSubtitle = "Visionary Behind The Ractysh Ecosystem";
+  const founderDescription =
+    "Leading the Ractysh ecosystem across Architecture, Construction, Real Estate, Import-Export, OTC Exchange and enterprise operations through long-term vision and execution excellence.";
   const portraitAlt =
     founder.name && founder.name.toLowerCase() !== "ractysh founder" ? founder.name : founderName;
 
@@ -186,15 +189,107 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
       <section
         id="hero"
         data-founder-hero
-        className="relative z-10 min-h-[100svh] overflow-hidden bg-[#080604] text-[#fff7e8]"
+        className="relative z-10 overflow-hidden bg-[#080604] text-[#fff7e8]"
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 1.035 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.25, ease: motionEase }}
-          className="absolute inset-0"
-        >
-          <div ref={portraitRef} className="absolute inset-[-4%]">
+        <div className="relative min-h-[100svh] overflow-hidden md:hidden">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1.25, ease: motionEase }}
+            className="absolute inset-x-0 top-[5.75rem] z-10 flex h-[calc(100svh-18rem)] min-h-[21rem] items-center justify-center px-5 sm:top-[6.35rem] sm:h-[calc(100svh-19rem)]"
+          >
+            <div
+              ref={portraitRef}
+              className="relative flex w-full max-w-[23rem] items-center justify-center rounded-[8px] border border-[#d9bd7a]/48 bg-[#fff7e8] p-2 shadow-[0_28px_86px_rgba(0,0,0,0.42),0_0_0_1px_rgba(255,247,232,0.12)_inset] sm:max-w-[26rem]"
+            >
+              <Image
+                src={founderPortrait}
+                alt={portraitAlt}
+                priority
+                placeholder="blur"
+                quality={88}
+                sizes="100vw"
+                className="h-auto w-full rounded-[6px] object-contain object-center contrast-[1.04] brightness-[0.98] saturate-[1.03]"
+              />
+            </div>
+          </motion.div>
+
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_60%_34%,transparent_0%,rgba(8,6,4,0.18)_42%,rgba(8,6,4,0.9)_100%),linear-gradient(90deg,rgba(8,6,4,0.96)_0%,rgba(8,6,4,0.72)_31%,rgba(8,6,4,0.14)_62%,rgba(8,6,4,0.62)_100%),linear-gradient(180deg,rgba(8,6,4,0.72)_0%,transparent_28%,rgba(8,6,4,0.88)_100%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 opacity-[0.22] [background-image:radial-gradient(circle_at_1px_1px,rgba(240,219,177,0.26)_1px,transparent_0)] [background-size:18px_18px]"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#d9bd7a]/70 to-transparent"
+          />
+
+          <motion.div
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.86, delay: 1.12, ease: motionEase }}
+            className="absolute right-5 top-[6.25rem] z-30 grid h-14 w-14 place-items-center rounded-full border border-[#d9bd7a]/52 bg-[#100b08]/58 shadow-[0_18px_52px_rgba(0,0,0,0.34),0_0_24px_rgba(217,189,122,0.08)] backdrop-blur-md [@media(max-height:700px)]:hidden sm:right-8 sm:top-[6.75rem] sm:h-[5.1rem] sm:w-[5.1rem]"
+          >
+            <div className="absolute inset-1.5 rounded-full border border-[#d9bd7a]/24" />
+            <BrandLogo
+              size="lg"
+              decorative
+              className="relative z-10 h-10 w-10 sm:h-[3.65rem] sm:w-[3.65rem]"
+              imageClassName="drop-shadow-[0_10px_18px_rgba(0,0,0,0.38)]"
+            />
+          </motion.div>
+
+          <div className="relative z-20 mx-auto flex min-h-[100svh] w-full max-w-[92rem] items-end px-5 pb-12 pt-[7.25rem]">
+            <div data-founder-identity-overlay className="max-w-[42rem] pb-1">
+              <motion.p
+                initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.78, delay: 0.64, ease: motionEase }}
+                className="text-[0.72rem] font-bold uppercase leading-none tracking-[0] text-[#d7c08b] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:text-[0.78rem]"
+              >
+                {founderRole}
+              </motion.p>
+
+              <motion.h1
+                initial={{ opacity: 0, y: 28, filter: "blur(10px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.96, delay: 0.8, ease: motionEase }}
+                className="mt-4 max-w-[38rem] bg-[linear-gradient(112deg,#fff5df_0%,#e2c98d_29%,#b88d49_52%,#f8ead0_73%,#caa762_100%)] bg-clip-text font-display text-[2.1rem] font-semibold uppercase leading-[0.95] tracking-[0] text-transparent drop-shadow-[0_14px_34px_rgba(0,0,0,0.5)] sm:text-[2.7rem]"
+              >
+                {founderName}
+              </motion.h1>
+
+              <motion.div
+                aria-hidden="true"
+                initial={{ opacity: 0, scaleX: 0 }}
+                animate={{ opacity: 1, scaleX: 1 }}
+                transition={{ duration: 0.78, delay: 0.98, ease: motionEase }}
+                className="mt-5 h-px w-28 origin-left bg-gradient-to-r from-[#d9bd7a] via-[#fff0c8]/70 to-transparent sm:w-36"
+              />
+
+              <motion.p
+                initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.86, delay: 1.08, ease: motionEase }}
+                className="mt-5 max-w-[31rem] !font-display text-[1.22rem] font-medium leading-[1.18] tracking-[0] text-[#f4e4c2] drop-shadow-[0_10px_24px_rgba(0,0,0,0.48)] sm:text-[1.4rem]"
+              >
+                {founderSubtitle}
+              </motion.p>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative hidden min-h-[100svh] overflow-hidden md:flex md:flex-col md:px-8 md:pb-16 md:pt-[7.25rem] lg:hidden">
+          <FounderHeroAtmosphere />
+          <motion.div
+            initial={{ opacity: 0, y: 26, scale: 0.985, filter: "blur(10px)" }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            transition={{ duration: 1.08, ease: motionEase }}
+            className="relative z-10 mx-auto h-[min(64svh,42rem)] min-h-[38rem] w-full max-w-[34rem] overflow-hidden rounded-[8px] border border-[#d9bd7a]/38 bg-[#130c09] shadow-[0_38px_120px_rgba(0,0,0,0.42),0_0_0_1px_rgba(255,247,232,0.06)_inset] max-[768px]:aspect-[1212/1298] max-[768px]:h-auto max-[768px]:min-h-0 max-[768px]:overflow-visible"
+          >
             <Image
               src={founderPortrait}
               alt={portraitAlt}
@@ -202,76 +297,82 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
               priority
               placeholder="blur"
               quality={88}
-              sizes="100vw"
-              className="object-cover object-[58%_28%] grayscale contrast-[1.13] brightness-[0.86] saturate-[0.86]"
+              sizes="(min-width: 768px) 34rem, 100vw"
+              className="object-cover object-[52%_50%] contrast-[1.04] brightness-[0.96] saturate-[1.03] max-[768px]:object-contain max-[768px]:object-center"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-[#fff3c4]/10"
+            />
+          </motion.div>
+
+          <div className="relative z-10 mx-auto mt-10 w-full max-w-[39rem]">
+            <FounderHeroCopy
+              founderRole={founderRole}
+              founderName={founderName}
+              founderSubtitle={founderSubtitle}
+              founderDescription={founderDescription}
+              align="left"
+              startDelay={0.42}
             />
           </div>
-        </motion.div>
+        </div>
 
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_60%_34%,transparent_0%,rgba(8,6,4,0.18)_42%,rgba(8,6,4,0.9)_100%),linear-gradient(90deg,rgba(8,6,4,0.96)_0%,rgba(8,6,4,0.72)_31%,rgba(8,6,4,0.14)_62%,rgba(8,6,4,0.62)_100%),linear-gradient(180deg,rgba(8,6,4,0.72)_0%,transparent_28%,rgba(8,6,4,0.88)_100%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-[0.22] [background-image:radial-gradient(circle_at_1px_1px,rgba(240,219,177,0.26)_1px,transparent_0)] [background-size:18px_18px]"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#d9bd7a]/70 to-transparent"
-        />
+        <div className="relative hidden min-h-[100svh] overflow-hidden lg:grid lg:grid-cols-[55fr_45fr] lg:items-center lg:gap-10 lg:px-10 lg:pb-16 lg:pt-[7.25rem] xl:gap-14 xl:px-14 2xl:px-16">
+          <FounderHeroAtmosphere />
+          <motion.div
+            initial={{ opacity: 0, x: -34, scale: 0.982, filter: "blur(10px)" }}
+            animate={{ opacity: 1, x: 0, scale: 1, filter: "blur(0px)" }}
+            transition={{ duration: 1.08, ease: motionEase }}
+            className="relative z-10 flex h-full min-h-[calc(100svh-9rem)] items-center justify-start"
+          >
+            <div className="relative h-[min(84svh,52rem)] min-h-[38rem] w-full max-w-[42rem] overflow-hidden rounded-[8px] border border-[#d9bd7a]/40 bg-[#130c09] shadow-[0_48px_140px_rgba(0,0,0,0.48),0_0_0_1px_rgba(255,247,232,0.06)_inset] xl:max-w-[44rem]">
+              <Image
+                src={founderPortrait}
+                alt={portraitAlt}
+                fill
+                priority
+                placeholder="blur"
+                quality={88}
+                sizes="(min-width: 1280px) 44rem, 55vw"
+                className="object-cover object-[52%_50%] contrast-[1.04] brightness-[0.96] saturate-[1.03]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-[#fff3c4]/10"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-[#d9bd7a]/70 to-transparent"
+              />
+              <span
+                aria-hidden="true"
+                className="absolute inset-x-8 bottom-0 h-px bg-gradient-to-r from-transparent via-[#d9bd7a]/42 to-transparent"
+              />
+            </div>
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.86, delay: 1.12, ease: motionEase }}
-          className="absolute right-5 top-[6.25rem] z-30 grid h-14 w-14 place-items-center rounded-full border border-[#d9bd7a]/52 bg-[#100b08]/58 shadow-[0_18px_52px_rgba(0,0,0,0.34),0_0_24px_rgba(217,189,122,0.08)] backdrop-blur-md sm:right-8 sm:top-[6.75rem] sm:h-[5.1rem] sm:w-[5.1rem]"
-        >
-          <div className="absolute inset-1.5 rounded-full border border-[#d9bd7a]/24" />
-          <BrandLogo
-            size="lg"
-            decorative
-            className="relative z-10 h-10 w-10 sm:h-[3.65rem] sm:w-[3.65rem]"
-            imageClassName="drop-shadow-[0_10px_18px_rgba(0,0,0,0.38)]"
-          />
-        </motion.div>
-
-        <div className="relative z-20 mx-auto flex min-h-[100svh] w-full max-w-[92rem] items-end px-5 pb-12 pt-[7.25rem] md:px-8 md:pb-16 xl:px-12 xl:pb-20">
-          <div data-founder-identity-overlay className="max-w-[42rem] pb-1 md:pb-4 xl:pb-7">
-            <motion.p
-              initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.78, delay: 0.64, ease: motionEase }}
-              className="text-[0.72rem] font-bold uppercase leading-none tracking-[0] text-[#d7c08b] drop-shadow-[0_8px_20px_rgba(0,0,0,0.45)] sm:text-[0.78rem] md:text-[0.82rem]"
-            >
-              {founderRole}
-            </motion.p>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 28, filter: "blur(10px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.96, delay: 0.8, ease: motionEase }}
-              className="mt-4 max-w-[38rem] bg-[linear-gradient(112deg,#fff5df_0%,#e2c98d_29%,#b88d49_52%,#f8ead0_73%,#caa762_100%)] bg-clip-text font-display text-[2.1rem] font-semibold uppercase leading-[0.95] tracking-[0] text-transparent drop-shadow-[0_14px_34px_rgba(0,0,0,0.5)] sm:text-[2.7rem] md:text-[3.28rem] lg:text-[3.72rem] xl:text-[4.05rem]"
-            >
-              {founderName}
-            </motion.h1>
-
-            <motion.div
-              aria-hidden="true"
-              initial={{ opacity: 0, scaleX: 0 }}
-              animate={{ opacity: 1, scaleX: 1 }}
-              transition={{ duration: 0.78, delay: 0.98, ease: motionEase }}
-              className="mt-5 h-px w-28 origin-left bg-gradient-to-r from-[#d9bd7a] via-[#fff0c8]/70 to-transparent sm:w-36"
-            />
-
-            <motion.p
-              initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.86, delay: 1.08, ease: motionEase }}
-              className="mt-5 max-w-[31rem] !font-display text-[1.22rem] font-medium leading-[1.18] tracking-[0] text-[#f4e4c2] drop-shadow-[0_10px_24px_rgba(0,0,0,0.48)] sm:text-[1.4rem] md:text-[1.62rem]"
-            >
-              {founderSubtitle}
-            </motion.p>
+          <div className="relative z-10 flex min-h-[calc(100svh-9rem)] items-center">
+            <div className="w-full max-w-[37rem]">
+              <motion.div
+                initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.82, delay: 0.32, ease: motionEase }}
+                className="mb-8 flex items-center gap-3 text-[#d9bd7a]"
+                aria-hidden="true"
+              >
+                <BrandLogo size="sm" decorative imageClassName="drop-shadow-[0_10px_24px_rgba(0,0,0,0.34)]" />
+                <span className="h-px flex-1 bg-gradient-to-r from-[#d9bd7a]/58 to-transparent" />
+              </motion.div>
+              <FounderHeroCopy
+                founderRole={founderRole}
+                founderName={founderName}
+                founderSubtitle={founderSubtitle}
+                founderDescription={founderDescription}
+                align="left"
+                startDelay={0.5}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -377,7 +478,7 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
           <div className="mx-auto mb-7 flex justify-center">
             <BrandLogo size="identity" decorative />
           </div>
-          <p className="mx-auto max-w-[50rem] font-display text-[22px] font-semibold leading-[1.1] tracking-[-0.035em] text-[#fff7e8] md:text-[28px] lg:text-[34px]">
+          <p className="mx-auto max-w-[50rem] text-[22px] font-semibold italic leading-[1.12] tracking-[0] text-[#fff7e8] font-display md:text-[28px] lg:text-[34px]">
             We are building an interconnected enterprise ecosystem designed for future-ready operations.
           </p>
         </div>
@@ -403,16 +504,121 @@ export function FounderEnterprisePage({ founder }: FounderEnterprisePageProps) {
             <p className="mt-4 max-w-[38rem] text-[15px] leading-[1.7] text-[#675a4f] md:text-[16px]">
               Route strategic inquiries through a structured demo desk for private enterprise conversations.
             </p>
+            <CompanyContactPanel mode="consultation" tone="transparent" compact className="mt-5 max-w-3xl" />
           </div>
-          <Link
-            href="/book-consultation"
-            className="premium-cta group"
-          >
-            Book a Demo
-            <ArrowUpRight className="h-4 w-4 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-          </Link>
+          <div className="flex flex-col gap-3 sm:flex-row md:justify-end">
+            <Link
+              href="/book-consultation"
+              className="premium-cta group"
+            >
+              Book Consultation
+              <ArrowUpRight className="h-4 w-4 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+            <Link
+              href="/contact"
+              className="premium-cta-secondary group"
+            >
+              Contact Team
+              <ArrowUpRight className="h-4 w-4 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+          </div>
         </motion.div>
       </section>
+    </div>
+  );
+}
+
+function FounderHeroAtmosphere() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_76%_24%,rgba(139,17,24,0.24),transparent_32rem),radial-gradient(ellipse_at_18%_78%,rgba(214,180,95,0.12),transparent_34rem),linear-gradient(135deg,#080604_0%,#120908_48%,#070504_100%)]" />
+      <div className="absolute inset-0 opacity-[0.16] [background-image:linear-gradient(rgba(217,189,122,0.08)_1px,transparent_1px),linear-gradient(90deg,rgba(217,189,122,0.055)_1px,transparent_1px)] [background-size:86px_86px] [mask-image:radial-gradient(ellipse_at_44%_42%,black,transparent_82%)]" />
+      <div className="absolute inset-0 opacity-[0.2] [background-image:radial-gradient(circle_at_1px_1px,rgba(240,219,177,0.2)_1px,transparent_0)] [background-size:18px_18px]" />
+      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-[#d9bd7a]/70 to-transparent" />
+    </div>
+  );
+}
+
+function FounderHeroCopy({
+  align,
+  founderDescription,
+  founderName,
+  founderRole,
+  founderSubtitle,
+  startDelay
+}: {
+  align: "left";
+  founderDescription: string;
+  founderName: string;
+  founderRole: string;
+  founderSubtitle: string;
+  startDelay: number;
+}) {
+  const textAlignClass = align === "left" ? "text-left" : "";
+
+  return (
+    <div data-founder-identity-overlay className={textAlignClass}>
+      <motion.p
+        initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 0.78, delay: startDelay, ease: motionEase }}
+        className="text-[0.76rem] font-bold uppercase leading-none tracking-[0.18em] text-[#d7c08b] drop-shadow-[0_8px_20px_rgba(0,0,0,0.28)]"
+      >
+        {founderRole}
+      </motion.p>
+
+      <motion.h1
+        initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 0.94, delay: startDelay + 0.14, ease: motionEase }}
+        className="mt-5 max-w-[40rem] bg-[linear-gradient(112deg,#fff5df_0%,#e2c98d_28%,#b88d49_52%,#f8ead0_76%,#caa762_100%)] bg-clip-text font-display text-[3.15rem] font-semibold uppercase leading-[0.9] tracking-[0] text-transparent drop-shadow-[0_18px_44px_rgba(0,0,0,0.42)] md:text-[3.9rem] lg:text-[4.45rem] xl:text-[5rem]"
+      >
+        {founderName}
+      </motion.h1>
+
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0, scaleX: 0 }}
+        animate={{ opacity: 1, scaleX: 1 }}
+        transition={{ duration: 0.74, delay: startDelay + 0.28, ease: motionEase }}
+        className="mt-6 h-px w-36 origin-left bg-gradient-to-r from-[#d9bd7a] via-[#fff0c8]/70 to-transparent"
+      />
+
+      <motion.p
+        initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 0.84, delay: startDelay + 0.38, ease: motionEase }}
+        className="mt-6 max-w-[34rem] !font-display text-[1.55rem] font-medium leading-[1.15] tracking-[0] text-[#f4e4c2] drop-shadow-[0_10px_24px_rgba(0,0,0,0.34)] md:text-[1.82rem] lg:text-[1.95rem]"
+      >
+        {founderSubtitle}
+      </motion.p>
+
+      <motion.p
+        initial={{ opacity: 0, y: 22, filter: "blur(8px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 0.84, delay: startDelay + 0.52, ease: motionEase }}
+        className="mt-6 max-w-[35rem] text-[1rem] font-medium leading-8 text-[#d7cab6] opacity-[0.88] lg:text-[1.05rem]"
+      >
+        {founderDescription}
+      </motion.p>
+
+      <motion.div
+        initial={{ opacity: 0, y: 18, filter: "blur(8px)" }}
+        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+        transition={{ duration: 0.82, delay: startDelay + 0.66, ease: motionEase }}
+        className="mt-8 flex flex-wrap items-center gap-4"
+      >
+        <Link
+          href="#timeline"
+          className="group inline-flex min-h-[3rem] items-center justify-center gap-2 rounded-[8px] border border-[#d9bd7a]/48 bg-[#7b1016] px-5 text-[0.86rem] font-semibold leading-none tracking-[0] text-[#fff1be] shadow-[0_18px_48px_rgba(123,16,22,0.28),inset_0_1px_0_rgba(255,255,255,0.12)] transition duration-300 hover:-translate-y-0.5 hover:border-[#f3d68e]/70 hover:bg-[#8b1118]"
+        >
+          Chairman&apos;s Message
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+        </Link>
+        <span className="text-[0.72rem] font-semibold uppercase leading-none tracking-[0.18em] text-[#d9bd7a]/70">
+          Founder Signature
+        </span>
+      </motion.div>
     </div>
   );
 }

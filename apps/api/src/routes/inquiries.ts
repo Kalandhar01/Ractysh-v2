@@ -32,6 +32,19 @@ async function handleInquiry(
   const submittedAt = new Date().toISOString();
   const inquiryPayload = { ...parsed.data, kind } as InquiryPayload;
   const storage = await createInquiry(inquiryPayload);
+
+  if (!storage.stored) {
+    res.status(503).json({
+      message: "Unable to save inquiry. Please try again.",
+      submittedAt,
+      inquiry: {
+        stored: false,
+        storageError: storage.error
+      }
+    });
+    return;
+  }
+
   const notification = skipNotification
     ? { sent: false, skipped: true, error: "Notification handled by the Next.js App Router." }
     : await sendInquiryNotification({ ...inquiryPayload, inquiryId: storage.id }, submittedAt);
@@ -41,6 +54,7 @@ async function handleInquiry(
     submittedAt,
     inquiry: {
       id: storage.id,
+      ingestionId: storage.ingestionId,
       stored: storage.stored,
       storageError: storage.error
     },

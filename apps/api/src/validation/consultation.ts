@@ -1,14 +1,11 @@
 import { z } from "zod";
 
 export const consultationServiceTypes = [
-  "Trade Operations",
-  "Logistics Coordination",
-  "Architecture Demo",
-  "Architecture Consultation",
-  "Interior Design",
-  "Infrastructure Planning",
-  "Turnkey Projects",
-  "Enterprise Advisory"
+  "Architecture & Design",
+  "Construction & Infrastructure",
+  "Real Estate",
+  "Import & Export",
+  "OTC Exchange"
 ] as const;
 
 export const consultationTypes = ["Virtual Meeting", "Office Consultation", "Site Visit"] as const;
@@ -79,10 +76,6 @@ export const consultationSubmissionSchema = z.object({
   preferredConsultationType: preferredConsultationTypeSchema
 });
 
-export const consultationStatusSchema = z.object({
-  status: z.enum(["new", "reviewed", "contacted", "archived"])
-});
-
 export const workflowStageKeySchema = z.enum([
   "consultation_submitted",
   "internal_review",
@@ -94,22 +87,4 @@ export const workflowStageKeySchema = z.enum([
 
 export const workflowStageStatusSchema = z.enum(["locked", "active", "waiting", "completed", "rejected"]);
 
-export const workflowStageActionSchema = z
-  .object({
-    action: z.enum(["approve", "reject", "move_next", "add_note", "update_status"]),
-    status: workflowStageStatusSchema.optional(),
-    stateLabel: z.string().trim().min(2).max(120).optional(),
-    notes: z.string().trim().max(2000).optional()
-  })
-  .superRefine((value, context) => {
-    if (value.action === "update_status" && !value.status) {
-      context.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "A workflow status is required for update_status actions.",
-        path: ["status"]
-      });
-    }
-  });
-
 export type ConsultationSubmissionInput = z.infer<typeof consultationSubmissionSchema>;
-export type WorkflowStageActionInput = z.infer<typeof workflowStageActionSchema>;

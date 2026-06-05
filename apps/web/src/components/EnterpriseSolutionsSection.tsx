@@ -56,13 +56,13 @@ export function EnterpriseSolutionsSection() {
             </p>
           </div>
 
-          <h2 className="mle-heading mt-8 max-w-[46rem] font-cormorant text-[3.55rem] font-semibold leading-[0.95] tracking-[0] text-[#181411] sm:text-[4.55rem] lg:text-[4.85rem] xl:text-[5.2rem]">
+          <h2 className="mle-heading mt-8 max-w-[46rem] font-display text-[clamp(3rem,6.4vw,5.65rem)] font-bold leading-[0.92] tracking-[-0.04em] text-[#17120f] [text-wrap:balance]">
             <span className="block">One Ecosystem.</span>
             <span className="block">Endless Possibilities.</span>
           </h2>
 
-          <p className="mt-8 max-w-[29rem] font-manrope text-[1rem] font-medium leading-[1.85] text-[#5b5146] sm:text-[1.08rem]">
-            Architecture, construction, real estate, export-import and OTC exchange working through one premium
+          <p className="mt-8 max-w-[29rem] font-sans text-[clamp(1rem,1.12vw,1.1rem)] font-medium leading-[1.9] tracking-[0] text-[#51463c]">
+            Architecture, Construction, Real Estate, Export-Import and OTC Exchange working through one premium
             operational system.
           </p>
 

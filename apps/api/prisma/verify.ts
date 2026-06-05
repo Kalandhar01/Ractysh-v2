@@ -13,18 +13,22 @@ async function main() {
     divisions,
     services,
     projects,
-    adminUsers,
     consultations,
-    workflowStages
+    workflowStages,
+    blogs,
+    newsletters,
+    subscribers
   ] = await Promise.all([
     prisma.siteConfig.count(),
     prisma.navItem.count(),
     prisma.companyDivision.count(),
     prisma.serviceOffer.count(),
     prisma.project.count(),
-    prisma.adminUser.count(),
     prisma.consultation.count(),
-    prisma.workflowStage.count()
+    prisma.workflowStage.count(),
+    prisma.blog.count(),
+    prisma.newsletter.count(),
+    prisma.subscriber.count()
   ]);
 
   process.stdout.write(
@@ -39,9 +43,11 @@ async function main() {
           divisions,
           services,
           projects,
-          adminUsers,
           consultations,
-          workflowStages
+          workflowStages,
+          blogs,
+          newsletters,
+          subscribers
         }
       },
       null,

@@ -49,11 +49,11 @@ const applicationFormSchema = z.object({
     .max(180, "Email is too long.")
     .refine((value) => value.length === 0 || emailPattern.test(value), "Please enter a valid email."),
   phone: z.string().trim().min(1, "Please enter your phone number.").max(40, "Phone number is too long."),
-  portfolio: z
+  experience: z
     .string()
     .trim()
-    .min(1, "Please add a portfolio or LinkedIn profile.")
-    .max(240, "Portfolio link is too long."),
+    .min(1, "Please enter your total experience.")
+    .max(120, "Experience is too long."),
   message: z
     .string()
     .trim()
@@ -76,13 +76,16 @@ type ApiValidationIssue = {
 };
 
 type SubmissionResult = {
+  success?: boolean;
+  applicationId?: string;
+  emailSent?: boolean;
   message?: string;
   issues?: ApiValidationIssue[];
   submittedAt?: string;
 };
 
-type ApplicationFieldName = "fullName" | "email" | "phone" | "portfolio" | "message" | "resume";
-const formFieldNames = ["fullName", "email", "phone", "portfolio", "message", "resume"] as const;
+type ApplicationFieldName = "fullName" | "email" | "phone" | "experience" | "message" | "resume";
+const formFieldNames = ["fullName", "email", "phone", "experience", "message", "resume"] as const;
 
 function isApplicationFieldName(value: string): value is ApplicationFieldName {
   return (formFieldNames as readonly string[]).includes(value);
@@ -92,7 +95,7 @@ const defaultFormValues: ApplicationFormInput = {
   fullName: "",
   email: "",
   phone: "",
-  portfolio: "",
+  experience: "",
   message: "",
   resume: undefined
 };
@@ -218,7 +221,7 @@ function ApplicationSuccessState({ onClose }: { onClose: () => void }) {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.24, ease: modalEase }}
-          className="mt-3 font-cormorant text-[28px] font-semibold leading-[1.08] tracking-normal text-[#181512] md:text-[36px]"
+          className="mt-3 font-display text-[28px] font-semibold leading-[1.08] tracking-normal text-[#181512] md:text-[36px]"
         >
           Application successfully routed to the recruitment desk.
         </motion.h3>
@@ -249,6 +252,7 @@ export function CareerApplicationModal({
   const shouldReduceMotion = useReducedMotion();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [serverError, setServerError] = useState("");
+  const [successToast, setSuccessToast] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [syncStage, setSyncStage] = useState(syncStages[0]);
   const [deliveryReceipt, setDeliveryReceipt] = useState<SubmissionResult | null>(null);
@@ -285,6 +289,7 @@ export function CareerApplicationModal({
     if (!isOpen) return;
 
     setServerError("");
+    setSuccessToast("");
     setDeliveryReceipt(null);
     setIsDragging(false);
     reset(defaultFormValues);
@@ -333,6 +338,13 @@ export function CareerApplicationModal({
     return () => window.clearTimeout(timeoutId);
   }, [serverError]);
 
+  useEffect(() => {
+    if (!successToast) return undefined;
+
+    const timeoutId = window.setTimeout(() => setSuccessToast(""), 4200);
+    return () => window.clearTimeout(timeoutId);
+  }, [successToast]);
+
   function assignResume(file: File | undefined) {
     setServerError("");
     setValue("resume", file, {
@@ -356,13 +368,30 @@ export function CareerApplicationModal({
 
     try {
       const payload = new FormData();
+      payload.append("position", roleTitle);
       payload.append("jobRole", roleTitle);
       payload.append("fullName", values.fullName);
       payload.append("email", values.email);
       payload.append("phone", values.phone);
-      payload.append("portfolio", values.portfolio);
+      payload.append("experience", values.experience);
       payload.append("message", values.message);
       payload.append("resume", values.resume);
+
+      if (process.env.NODE_ENV !== "production") {
+        console.log("[career-application] submitting payload", {
+          position: roleTitle,
+          fullName: values.fullName,
+          email: values.email,
+          phone: values.phone,
+          experience: values.experience,
+          messageLength: values.message.length,
+          resume: {
+            name: values.resume.name,
+            type: values.resume.type,
+            size: values.resume.size
+          }
+        });
+      }
 
       const response = await fetch("/api/career-application", {
         method: "POST",
@@ -370,6 +399,14 @@ export function CareerApplicationModal({
       });
 
       const result = (await response.json().catch(() => null)) as SubmissionResult | null;
+
+      if (process.env.NODE_ENV !== "production") {
+        console.log("[career-application] API response received", {
+          ok: response.ok,
+          status: response.status,
+          result
+        });
+      }
 
       if (!response.ok) {
         if (result?.issues?.length) {
@@ -396,11 +433,19 @@ export function CareerApplicationModal({
 
       setDeliveryReceipt({
         message: result?.message || "Application successfully routed to the recruitment desk.",
+        applicationId: result?.applicationId,
+        emailSent: result?.emailSent,
         submittedAt: result?.submittedAt
       });
+      setSuccessToast(result?.message || "Application saved and email notification sent.");
       reset(defaultFormValues);
       if (fileInputRef.current) fileInputRef.current.value = "";
     } catch (error) {
+      if (error instanceof TypeError && /fetch/i.test(error.message)) {
+        setServerError("Unable to reach the application route. Please confirm the website server is running and try again.");
+        return;
+      }
+
       setServerError(error instanceof Error ? error.message : "Unable to route application. Please try again.");
     }
   }
@@ -446,7 +491,7 @@ export function CareerApplicationModal({
                     </p>
                     <h2
                       id="career-application-title"
-                      className="mt-3 font-cormorant text-[30px] font-semibold leading-[1.04] tracking-normal text-[#181512] md:text-[40px]"
+                      className="mt-3 font-display text-[30px] font-semibold leading-[1.04] tracking-normal text-[#181512] md:text-[40px]"
                     >
                       {title}
                     </h2>
@@ -526,22 +571,16 @@ export function CareerApplicationModal({
                           />
                         </ApplicationField>
 
-                        <ApplicationField
-                          id="careerPortfolio"
-                          label="Portfolio / LinkedIn"
-                          required
-                          error={errors.portfolio?.message}
-                        >
+                        <ApplicationField id="careerExperience" label="Experience" required error={errors.experience?.message}>
                           <input
-                            id="careerPortfolio"
-                            placeholder="Portfolio / LinkedIn"
-                            autoComplete="url"
+                            id="careerExperience"
+                            placeholder="Experience"
                             required
                             disabled={isSubmitting}
-                            aria-invalid={Boolean(errors.portfolio)}
-                            aria-describedby={errors.portfolio ? "careerPortfolio-error" : undefined}
-                            className={fieldClass(errors.portfolio?.message)}
-                            {...register("portfolio")}
+                            aria-invalid={Boolean(errors.experience)}
+                            aria-describedby={errors.experience ? "careerExperience-error" : undefined}
+                            className={fieldClass(errors.experience?.message)}
+                            {...register("experience")}
                           />
                         </ApplicationField>
 
@@ -734,6 +773,23 @@ export function CareerApplicationModal({
                           {serverError}
                         </span>
                       </span>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+
+                <AnimatePresence>
+                  {successToast ? (
+                    <motion.div
+                      role="status"
+                      aria-live="polite"
+                      key="career-application-success-toast"
+                      initial={{ opacity: 0, y: -10, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                      transition={{ duration: 0.28, ease: modalEase }}
+                      className="fixed right-3 top-3 z-[10000] max-w-[calc(100vw-1.5rem)] rounded-[16px] border border-[#c9d8bc] bg-[#f7fff3] px-4 py-3 text-left text-[13px] font-semibold leading-5 text-[#234824] shadow-[0_18px_48px_rgba(32,74,30,0.16)] sm:right-5 sm:top-5 sm:max-w-sm"
+                    >
+                      {successToast}
                     </motion.div>
                   ) : null}
                 </AnimatePresence>

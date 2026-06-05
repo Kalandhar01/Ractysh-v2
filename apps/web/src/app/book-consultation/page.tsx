@@ -11,7 +11,7 @@ import { getSiteContent } from "@/lib/api";
 export const metadata: Metadata = {
   title: "Book a Consultation | Ractysh",
   description:
-    "Book a premium Ractysh enterprise consultation across architecture, construction, real estate, export-import and OTC exchange."
+    "Book a premium Ractysh enterprise consultation across Architecture, Construction, Real Estate, Export-Import and OTC Exchange."
 };
 
 export default async function BookConsultationPage() {

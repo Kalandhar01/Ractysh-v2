@@ -1,20 +1,25 @@
 export const routeServiceLabels = {
   "/architecture": "Architecture",
+  "/architecture-service": "Architecture Service",
   "/architecture-design": "Architecture Design",
   "/ractysh-design": "Ractysh Design",
   "/construction": "Construction Division",
+  "/construction-service": "Construction Service",
   "/infrastructure": "Construction Division",
   "/ractysh-infra": "Construction Division",
   "/real-estate": "Real Estate Division",
+  "/real-estate-service": "Real Estate Service",
   "/3d-visualization": "3D Visualization",
   "/interior-design": "Interior Design",
   "/landscape-planning": "Landscape Planning",
   "/structural-work": "Structural Work",
   "/project-management": "Project Management",
   "/turnkey-projects": "Turnkey Projects",
-  "/import-export": "Export & Import",
+  "/import-export": "Import & Export Division",
+  "/import-export-service": "Import & Export Service",
   "/ractysh-import-export": "Ractysh Import & Export",
-  "/otc-exchange": "OTC Exchange Division"
+  "/otc-exchange": "OTC Exchange Division",
+  "/otc-exchange-service": "OTC Exchange Service"
 } as const;
 
 export const serviceRequestRoutes = Object.keys(routeServiceLabels);

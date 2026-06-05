@@ -471,12 +471,12 @@ export function OurProjectsPage() {
           transition={reduceMotion ? undefined : { duration: 0.86, ease }}
           className="mx-auto mt-14 max-w-[68rem] text-center"
         >
-          <h1 className="mx-auto max-w-[60rem] text-5xl font-semibold leading-[0.92] tracking-[-0.04em] text-[#181614] [font-family:var(--font-cormorant)] md:text-6xl lg:text-7xl">
+          <h1 className="mx-auto max-w-[60rem] text-5xl font-semibold italic leading-[0.92] tracking-[0] text-[#181614] font-display md:text-6xl lg:text-7xl">
             <span>Our Recent </span>
-            <span className="text-[#c7a763]">Works</span>
+            <span className="not-italic text-[#b68a35]">Works</span>
           </h1>
-          <p className="mx-auto mt-7 max-w-[42rem] text-[0.78rem] font-normal leading-[1.95] tracking-[0.08em] text-[rgba(67,61,54,0.64)] [font-family:var(--font-manrope)] sm:text-[0.86rem]">
-            Selected architecture, construction, real estate, export-import and OTC exchange workflows.
+          <p className="mx-auto mt-7 max-w-[42rem] text-[0.82rem] font-medium leading-[1.9] tracking-[0] text-[rgba(67,61,54,0.66)] [font-family:var(--font-manrope)] sm:text-[0.9rem]">
+            Selected Architecture, Construction, Real Estate, Export-Import and OTC Exchange workflows.
           </p>
           <div className="mx-auto mt-8 h-px w-28 bg-[linear-gradient(90deg,transparent,rgba(199,167,99,0.74),transparent)]" />
         </motion.div>
@@ -532,13 +532,13 @@ export function OurProjectsPage() {
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(20,14,10,0.02)_0%,rgba(20,14,10,0.12)_45%,rgba(20,14,10,0.72)_100%)] transition duration-700 group-hover:bg-[linear-gradient(180deg,rgba(20,14,10,0.08)_0%,rgba(20,14,10,0.18)_38%,rgba(20,14,10,0.80)_100%)]" />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-[#fffaf1] sm:p-7">
                   <div className="translate-y-2 transition duration-700 ease-out group-hover:translate-y-0">
-                    <h2 className="text-[1.46rem] font-medium leading-[1.12] tracking-normal drop-shadow-[0_12px_30px_rgba(0,0,0,0.34)] [font-family:var(--font-cormorant)] sm:text-[1.72rem]">
+                    <h2 className="font-display text-[1.18rem] font-medium leading-[1.15] tracking-tight drop-shadow-[0_12px_30px_rgba(0,0,0,0.34)] sm:text-[1.34rem]">
                       {project.title}
                     </h2>
-                    <p className="mt-2.5 text-[0.68rem] font-normal leading-[1.7] tracking-normal text-[rgba(255,248,237,0.56)]">{project.location}</p>
+                    <p className="mt-2.5 text-[0.72rem] font-medium leading-[1.7] tracking-[0] text-[rgba(255,248,237,0.62)]">{project.location}</p>
                   </div>
                 </div>
-                <div className="absolute left-6 top-6 rounded-full border border-white/30 bg-[rgba(255,255,255,0.12)] px-3 py-1 text-[0.54rem] font-medium uppercase leading-none tracking-normal text-[rgba(255,255,255,0.62)] shadow-[0_12px_30px_rgba(0,0,0,0.18)] backdrop-blur-[8px]">
+                <div className="absolute left-6 top-6 rounded-full border border-white/30 bg-[rgba(255,255,255,0.12)] px-3 py-1 text-[0.56rem] font-semibold uppercase leading-none tracking-[0] text-[rgba(255,255,255,0.68)] shadow-[0_12px_30px_rgba(0,0,0,0.18)] backdrop-blur-[8px]">
                   {project.category}
                 </div>
               </motion.article>

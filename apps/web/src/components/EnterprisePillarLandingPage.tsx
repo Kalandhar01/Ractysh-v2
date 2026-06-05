@@ -118,7 +118,7 @@ export function EnterprisePillarLandingPage({ pillar }: EnterprisePillarLandingP
               className={[
                 "mt-7 max-w-[52rem] font-display text-[clamp(3.2rem,6vw,6.4rem)] font-semibold leading-[0.9] tracking-normal text-[#fffaf0] [text-shadow:0_20px_60px_rgba(0,0,0,0.58)]",
                 isRealEstate
-                  ? "mt-8 max-w-[58rem] font-cormorant text-[clamp(3.65rem,6.9vw,7.55rem)] leading-[0.86] [font-family:var(--font-cormorant)!important] [text-shadow:0_28px_82px_rgba(0,0,0,0.7)]"
+                  ? "mt-8 max-w-[58rem] font-display text-[clamp(3.65rem,6.9vw,7.55rem)] leading-[0.86] [font-family:var(--font-cormorant)!important] [text-shadow:0_28px_82px_rgba(0,0,0,0.7)]"
                   : ""
               ].join(" ")}
             >
@@ -518,7 +518,7 @@ export function EnterprisePillarLandingPage({ pillar }: EnterprisePillarLandingP
                   <div className="flex gap-3">
                     <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-[#d6b45f]" />
                     <div>
-                      <h3 className={["font-semibold text-[#fffaf0]", isRealEstate ? "text-[#fff8ea]" : ""].join(" ")}>{connection.title}</h3>
+                      <h3 className={["font-display font-medium tracking-tight text-[#fffaf0]", isRealEstate ? "text-[#fff8ea]" : ""].join(" ")}>{connection.title}</h3>
                       <p className={["mt-2 text-[0.92rem] leading-6 text-[rgba(255,255,255,0.84)]", isRealEstate ? "leading-7 text-[#fff8ea]/76" : ""].join(" ")}>{connection.body}</p>
                     </div>
                   </div>

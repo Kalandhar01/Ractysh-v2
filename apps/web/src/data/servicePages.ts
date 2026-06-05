@@ -376,7 +376,7 @@ export const servicePages: PremiumServicePageData[] = [
     title: "Enterprise onboarding designed like a premium intake system.",
     titleLines: ["Enterprise", "onboarding designed", "for clarity."],
     summary:
-      "A structured demo and consultation intake experience for clients exploring architecture, construction, real estate, export-import, OTC exchange or enterprise planning.",
+      "A structured demo and consultation intake experience for clients exploring Architecture, Construction, Real Estate, Export-Import, OTC Exchange or enterprise planning.",
     heroStatement: "Turn early interest into a guided enterprise workflow with clear priorities, routing and next steps.",
     visualKey: "demo",
     visualTitle: "Intake System",
@@ -394,7 +394,7 @@ export const servicePages: PremiumServicePageData[] = [
       },
       {
         title: "Enterprise routing",
-        body: "Requests are mapped to the right Ractysh operating layer across architecture, construction, real estate, trade, OTC exchange and enterprise services."
+        body: "Requests are mapped to the right Ractysh operating layer across Architecture, Construction, Real Estate, Trade, OTC Exchange and enterprise services."
       },
       {
         title: "Consultation preparation",
@@ -407,7 +407,7 @@ export const servicePages: PremiumServicePageData[] = [
     ],
     workflow: [
       { label: "01", title: "Request submitted", body: "The client shares service interest, timeline, location and primary objective." },
-      { label: "02", title: "Internal review", body: "The requirement is classified across architecture, construction, real estate, export-import, OTC exchange or enterprise coordination." },
+      { label: "02", title: "Internal review", body: "The requirement is classified across Architecture, Construction, Real Estate, Export-Import, OTC Exchange or enterprise coordination." },
       { label: "03", title: "Demo prepared", body: "Relevant context and meeting direction are prepared for a useful premium conversation." },
       { label: "04", title: "Next action issued", body: "The workflow moves into proposal, discovery, advisory or project planning." }
     ],
@@ -415,32 +415,32 @@ export const servicePages: PremiumServicePageData[] = [
     ctaBody: "Book a premium intake and let Ractysh route your requirement intelligently."
   },
   {
-    slug: "import-export",
-    href: "/import-export",
+    slug: "import-export-service",
+    href: "/import-export-service",
     category: "Enterprise",
-    eyebrow: "Export & Import",
-    title: "Enterprise-grade export, import and international logistics coordination.",
-    titleLines: ["Import, export", "and logistics for", "modern business."],
+    eyebrow: "Import & Export Service",
+    title: "Enterprise-grade import, export and international business support.",
+    titleLines: ["Import, export", "and trade support", "for modern business."],
     summary:
-      "Enterprise-grade export, import and international logistics coordination for modern business ecosystems.",
-    heroStatement: "Global export, import and enterprise trade coordination systems designed for modern commercial operations.",
+      "Enterprise-grade import, export and international business support for modern commercial ecosystems.",
+    heroStatement: "Import, export and enterprise trade support systems designed for modern commercial operations.",
     visualKey: "trade",
     visualTitle: "Global Route Map",
-    visualSubtitle: "Cargo lanes, documentation and logistics paths connected",
-    visualNodes: ["Cargo routes", "Ports", "Freight lanes", "Documents"],
+    visualSubtitle: "Supplier lanes, documentation and cross-border commerce paths connected",
+    visualNodes: ["Supplier lanes", "Ports", "Freight lanes", "Documents"],
     metrics: [
       { label: "Trade Network", value: "Global" },
-      { label: "Logistics", value: "Coordinated" },
+      { label: "Trade Support", value: "Coordinated" },
       { label: "Commerce Layer", value: "Cross-border" }
     ],
     capabilities: [
       {
-        title: "Global Trade Coordination",
-        body: "Commercial teams, vendors and logistics partners aligned around cross-border commerce requirements."
+        title: "International Business Support",
+        body: "Commercial teams, vendors and supplier networks aligned around cross-border commerce requirements."
       },
       {
-        title: "International Logistics Systems",
-        body: "Cargo route planning, dispatch windows and transport updates structured for enterprise visibility."
+        title: "International Trade Support",
+        body: "Supplier lanes, dispatch windows and movement updates structured for enterprise visibility."
       },
       {
         title: "Enterprise Supply Network",
@@ -452,13 +452,13 @@ export const servicePages: PremiumServicePageData[] = [
       }
     ],
     workflow: [
-      { label: "01", title: "Trade requirement mapping", body: "Commodity, cargo, destination, timing and commercial priorities are defined clearly." },
-      { label: "02", title: "Partner and route alignment", body: "Suppliers, transport lanes and logistics expectations are reviewed with disciplined coordination." },
+      { label: "01", title: "Trade requirement mapping", body: "Commodity, shipment profile, destination, timing and commercial priorities are defined clearly." },
+      { label: "02", title: "Partner and supplier alignment", body: "Suppliers, transport lanes and trade expectations are reviewed with disciplined coordination." },
       { label: "03", title: "Documentation control", body: "Trade documents, certificates and operational checkpoints are prepared before critical movement windows." },
-      { label: "04", title: "Logistics synchronization", body: "Cargo movement, status reporting and handover dependencies are coordinated through one enterprise layer." }
+      { label: "04", title: "Trade support", body: "Shipment movement, status reporting and handover dependencies are managed through one enterprise trade layer." }
     ],
     ctaTitle: "Start Your Trade Workflow",
-    ctaBody: "Coordinate import, export and international logistics requirements through one premium enterprise layer."
+    ctaBody: "Coordinate import, export and international trade requirements through one premium enterprise layer."
   }
 ];
 

@@ -57,7 +57,7 @@ const serviceDivisions: ServiceDivision[] = [
     image: "https://images.unsplash.com/photo-1605745341112-85968b19335b?auto=format&fit=crop&w=2600&q=95",
     imageClassName: "object-[50%_50%]",
     code: "TRD",
-    capabilities: ["Global Sourcing", "Supplier Network", "Trade Logistics", "International Movement"]
+    capabilities: ["Global Sourcing", "Supplier Network", "Trade Documentation", "International Movement"]
   },
   {
     title: "OTC Exchange",
@@ -731,10 +731,10 @@ export function HomeServicesSection() {
 
       <div
         data-services-final
-        className="absolute inset-0 z-30 flex flex-col justify-end overflow-hidden bg-[#070606]/92 px-3 pb-16 pt-32 opacity-0 motion-reduce:relative motion-reduce:inset-auto motion-reduce:mt-10 motion-reduce:opacity-100 sm:px-5 md:px-8 md:pb-24"
+        className="absolute inset-0 z-30 flex flex-col justify-end overflow-hidden bg-[#070606]/92 px-3 pb-[calc(4rem+2.5svh)] pt-[calc(8rem+2svh)] opacity-0 motion-reduce:relative motion-reduce:inset-auto motion-reduce:mt-10 motion-reduce:opacity-100 sm:px-5 md:px-8 md:pb-24 md:pt-32"
       >
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_22%,rgba(139,17,24,0.28),transparent_32%),radial-gradient(circle_at_78%_18%,rgba(214,180,95,0.2),transparent_36%),linear-gradient(180deg,rgba(7,6,6,0.34),rgba(7,6,6,0.92))]" />
-        <div className="relative z-10 mx-auto mb-6 flex w-full max-w-[94rem] flex-col gap-3 md:mb-7 md:flex-row md:items-end md:justify-between">
+        <div className="relative z-10 mx-auto mb-8 flex w-full max-w-[94rem] flex-col gap-3 md:mb-7 md:flex-row md:items-end md:justify-between">
           <div>
             <p data-services-final-copy className="text-[0.68rem] font-semibold uppercase leading-none tracking-[0] text-[#d6b45f]">
               Complete Operating Ecosystem

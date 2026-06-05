@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { ArrowUpRight, CalendarClock } from "lucide-react";
 import Link from "next/link";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import { Button } from "@/components/ui/button";
 
 export function ConsultationFinalCTA() {
@@ -25,6 +26,7 @@ export function ConsultationFinalCTA() {
         <p className="mx-auto mt-4 max-w-3xl text-[15px] leading-[1.7] text-white/72 md:text-[16px]">
           Start with a premium demo built to clarify strategic fit, delivery model, commercial path and execution confidence.
         </p>
+        <CompanyContactPanel mode="consultation" tone="dark" compact className="mx-auto mt-7 max-w-4xl" />
         <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
           <Button asChild>
             <Link href="#consultation-form">

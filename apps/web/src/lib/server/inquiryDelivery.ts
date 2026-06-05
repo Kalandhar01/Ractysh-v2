@@ -1,18 +1,26 @@
 import { parseEmailList, sendResendEmail, type EmailDeliveryResult } from "./emailDelivery";
+import { getRactyshEmailBrand } from "@/emails/branding";
+import { renderInquiryNotificationEmail, type InquiryDetail } from "@/emails/InquiryNotificationEmail";
+import { senderFromEnv } from "./ractyshEmail";
 
 const DEFAULT_API_URL = "http://localhost:5000";
-const DEFAULT_RECIPIENT = "kalandars2004@gmail.com";
-const DEFAULT_FROM = "Ractysh Enterprise Desk <onboarding@resend.dev>";
 
 export type InquiryKind = "contact" | "book-demo";
 
 export interface ContactInquiryPayload {
+  name?: string;
   fullName: string;
   email: string;
   phone?: string;
+  company?: string;
   companyName?: string;
-  interest: string;
+  service?: string;
+  interest?: string;
+  subject?: string;
   message: string;
+  sourcePage?: string;
+  website?: string;
+  companyWebsite?: string;
 }
 
 export interface DemoInquiryPayload {
@@ -30,24 +38,11 @@ export interface BackendInquiryResult {
   ok: boolean;
   status: number;
   id?: string;
+  ingestionId?: string;
   stored?: boolean;
   message?: string;
   notification?: EmailDeliveryResult;
   error?: string;
-}
-
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-function display(value: string | undefined): string {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : "Not provided";
 }
 
 function getBackendApiUrl(): string {
@@ -61,91 +56,57 @@ function endpoint(kind: InquiryKind): string {
 function recipients(kind: InquiryKind): string[] {
   const configured =
     kind === "book-demo"
-      ? process.env.DEMO_MAIL_TO || process.env.MAIL_TO
-      : process.env.CONTACT_MAIL_TO || process.env.MAIL_TO;
+      ? process.env.DEMO_MAIL_TO || process.env.MAIL_TO || process.env.CONSULTATION_NOTIFY_TO
+      : process.env.CONTACT_NOTIFICATION_EMAIL ||
+        process.env.CONTACT_MAIL_TO ||
+        process.env.MAIL_TO ||
+        process.env.CONSULTATION_NOTIFY_TO;
 
-  return parseEmailList(configured, DEFAULT_RECIPIENT);
+  return parseEmailList(configured);
 }
 
-function sender(kind: InquiryKind): string {
+function sender(kind: InquiryKind): string | undefined {
   if (kind === "book-demo") {
-    return process.env.DEMO_MAIL_FROM || process.env.MAIL_FROM || DEFAULT_FROM;
+    return senderFromEnv("DEMO_MAIL_FROM", "MAIL_FROM", "CONSULTATION_NOTIFY_FROM", "RESEND_FROM");
   }
 
-  return process.env.CONTACT_MAIL_FROM || process.env.MAIL_FROM || DEFAULT_FROM;
-}
-
-function rows(kind: InquiryKind, payload: InquiryPayload, submittedAt: string, inquiryId?: string): Array<[string, string | undefined]> {
-  if (kind === "book-demo") {
-    const demo = payload as DemoInquiryPayload;
-    return [
-      ["Name", demo.fullName],
-      ["Email", demo.email],
-      ["Company", demo.companyName],
-      ["Phone", demo.phone],
-      ["Discussion topic", demo.discussionTopic],
-      ["Submitted at", submittedAt],
-      ["Inquiry id", inquiryId]
-    ];
-  }
-
-  const contact = payload as ContactInquiryPayload;
-  return [
-    ["Name", contact.fullName],
-    ["Email", contact.email],
-    ["Company", contact.companyName],
-    ["Phone", contact.phone],
-    ["Coordination focus", contact.interest],
-    ["Submitted at", submittedAt],
-    ["Inquiry id", inquiryId]
-  ];
+  return senderFromEnv("CONTACT_NOTIFICATION_FROM", "CONTACT_MAIL_FROM", "MAIL_FROM", "CONSULTATION_NOTIFY_FROM", "RESEND_FROM");
 }
 
 function message(kind: InquiryKind, payload: InquiryPayload): string | undefined {
   return kind === "book-demo" ? (payload as DemoInquiryPayload).message : (payload as ContactInquiryPayload).message;
 }
 
-function plainText(kind: InquiryKind, payload: InquiryPayload, submittedAt: string, inquiryId?: string): string {
-  return [
-    ...rows(kind, payload, submittedAt, inquiryId).map(([label, value]) => `${label}: ${display(value)}`),
-    "",
-    "Message:",
-    display(message(kind, payload))
-  ].join("\n");
-}
+async function emailContent(kind: InquiryKind, payload: InquiryPayload, submittedAt: string, inquiryId?: string, request?: Request) {
+  const contact = payload as ContactInquiryPayload;
+  const demo = payload as DemoInquiryPayload;
+  const extraDetails: InquiryDetail[] =
+    kind === "book-demo"
+      ? [
+          { label: "Discussion Topic", value: demo.discussionTopic },
+          { label: "Received At", value: submittedAt }
+        ]
+      : [
+          { label: "Subject", value: contact.subject },
+          { label: "Source Page", value: contact.sourcePage, href: contact.sourcePage },
+          { label: "Received At", value: submittedAt }
+        ];
 
-function html(kind: InquiryKind, payload: InquiryPayload, submittedAt: string, inquiryId?: string): string {
-  const title = kind === "book-demo" ? "New private demo request" : "New executive contact inquiry";
-  const eyebrow = kind === "book-demo" ? "Ractysh booking desk" : "Ractysh enterprise contact desk";
-  const tableRows = rows(kind, payload, submittedAt, inquiryId)
-    .filter(([, value]) => value)
-    .map(
-      ([label, value]) => `
-        <tr>
-          <td style="width:34%;padding:13px 16px;color:#776a58;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid #ece3d3">${escapeHtml(label)}</td>
-          <td style="padding:13px 16px;color:#181512;font-size:15px;font-weight:700;border-bottom:1px solid #ece3d3">${escapeHtml(display(value))}</td>
-        </tr>
-      `
-    )
-    .join("");
-
-  return `
-    <div style="margin:0;padding:0;background:#f8f3e8;color:#181512;font-family:Inter,Arial,sans-serif">
-      <div style="padding:32px 16px">
-        <div style="max-width:720px;margin:0 auto;overflow:hidden;border-radius:24px;border:1px solid #e3d4b7;background:#fffaf0;box-shadow:0 24px 72px rgba(23,18,15,.14)">
-          <div style="background:#17120f;padding:28px 30px;color:#fff8ec">
-            <p style="margin:0 0 8px;color:#d6b45f;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.14em">${escapeHtml(eyebrow)}</p>
-            <h1 style="margin:0;font-size:25px;line-height:1.2;font-weight:700">${escapeHtml(title)}</h1>
-          </div>
-          <table role="presentation" style="width:100%;border-collapse:collapse">${tableRows}</table>
-          <div style="padding:26px 30px">
-            <p style="margin:0 0 10px;color:#776a58;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em">Message</p>
-            <div style="white-space:pre-wrap;margin:0;color:#181512;font-size:15px;line-height:1.75">${escapeHtml(display(message(kind, payload)))}</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
+  return renderInquiryNotificationEmail({
+    adminPath: "/admin/contact-inquiries",
+    brand: getRactyshEmailBrand(request),
+    clientName: kind === "book-demo" ? demo.fullName : contact.fullName,
+    company: kind === "book-demo" ? demo.companyName : contact.companyName || contact.company,
+    email: payload.email,
+    inquiryId,
+    message: message(kind, payload),
+    phone: kind === "book-demo" ? demo.phone : contact.phone,
+    receivedAt: submittedAt,
+    requestedService: kind === "book-demo" ? demo.discussionTopic : contact.interest || contact.service || contact.subject,
+    sourceLabel: kind === "book-demo" ? "Private Demo Request" : "Website Contact Request",
+    sourceUrl: kind === "book-demo" ? undefined : contact.sourcePage,
+    extraDetails
+  });
 }
 
 export async function persistInquiry(
@@ -169,6 +130,7 @@ export async function persistInquiry(
       ok: response.ok,
       status: response.status,
       id: typeof result?.inquiry?.id === "string" ? result.inquiry.id : undefined,
+      ingestionId: typeof result?.inquiry?.ingestionId === "string" ? result.inquiry.ingestionId : undefined,
       stored: typeof result?.inquiry?.stored === "boolean" ? result.inquiry.stored : undefined,
       message: typeof result?.message === "string" ? result.message : undefined,
       notification: result?.notification,
@@ -187,20 +149,22 @@ export async function sendInquiryEmail(
   kind: InquiryKind,
   payload: InquiryPayload,
   submittedAt: string,
-  inquiryId?: string
+  inquiryId?: string,
+  request?: Request
 ): Promise<EmailDeliveryResult> {
   const subject =
     kind === "book-demo"
       ? `New Ractysh demo request - ${payload.fullName}`
       : `New Ractysh contact inquiry - ${payload.fullName}`;
+  const content = await emailContent(kind, payload, submittedAt, inquiryId, request);
 
   return sendResendEmail({
     from: sender(kind),
     to: recipients(kind),
     replyTo: payload.email,
     subject,
-    text: plainText(kind, payload, submittedAt, inquiryId),
-    html: html(kind, payload, submittedAt, inquiryId),
+    text: content.text,
+    html: content.html,
     tags: [{ name: "source", value: kind }],
     idempotencyKey: inquiryId
   });

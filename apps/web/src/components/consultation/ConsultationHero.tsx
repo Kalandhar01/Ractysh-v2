@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, CalendarClock, ChevronDown, Gem, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import { FloatingConsultationCard } from "@/components/consultation/FloatingConsultationCard";
 
 const trustItems = ["Five-pillar intake", "Export-import advisory", "OTC exchange routing"];
@@ -62,7 +63,7 @@ export function ConsultationHero() {
             transition={{ duration: 0.78, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
             className="mt-5 max-w-3xl text-[15px] leading-[1.7] text-[#5e5b54]/80 md:text-[16px]"
           >
-            From architecture and construction to real estate, export-import and OTC exchange coordination - Ractysh
+            From Architecture and Construction to Real Estate, Export-Import and OTC Exchange coordination - Ractysh
             delivers premium business ecosystems tailored for modern enterprises.
           </motion.p>
 
@@ -99,6 +100,14 @@ export function ConsultationHero() {
                 <span>{item}</span>
               </div>
             ))}
+          </motion.div>
+
+          <motion.div
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.72, delay: 0.42, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6 max-w-3xl"
+          >
+            <CompanyContactPanel mode="consultation" tone="transparent" />
           </motion.div>
         </div>
 

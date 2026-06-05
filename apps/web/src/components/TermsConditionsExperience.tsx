@@ -25,7 +25,7 @@ const termsSections = [
     id: "enterprise-services",
     title: "Enterprise Services",
     body:
-      "Ractysh presents information about architecture, construction, real estate, export-import, OTC exchange and enterprise coordination services for business communication purposes. Published content does not create a binding engagement, project scope, transaction mandate or commercial commitment unless confirmed through a written agreement executed by authorized representatives."
+      "Ractysh presents information about Architecture, Construction, Real Estate, Export-Import, OTC Exchange and enterprise coordination services for business communication purposes. Published content does not create a binding engagement, project scope, transaction mandate or commercial commitment unless confirmed through a written agreement executed by authorized representatives."
   },
   {
     id: "responsibilities",
@@ -144,7 +144,7 @@ export function TermsConditionsExperience({ content, document: legalDocument }: 
           <div className="mx-auto max-w-[920px]">
             <Reveal className="mx-auto">
               <p className="text-[0.7rem] font-bold uppercase tracking-[0.34em] text-[#9c7a35]">LEGAL</p>
-              <h1 className="mx-auto mt-7 max-w-[52rem] [font-family:var(--font-cormorant)] text-[clamp(4.5rem,10vw,9.4rem)] font-semibold leading-[0.82] tracking-normal text-[#17110d]">
+              <h1 className="mx-auto mt-7 max-w-[52rem] font-display text-[clamp(4.5rem,10vw,9.4rem)] font-semibold leading-[0.82] tracking-normal text-[#17110d]">
                 Terms &amp;
                 <span className="block">Conditions</span>
               </h1>
@@ -212,7 +212,7 @@ export function TermsConditionsExperience({ content, document: legalDocument }: 
                       <p className="text-[0.66rem] font-bold uppercase tracking-[0.22em] text-[#9c7a35]">
                         {String(index + 1).padStart(2, "0")}
                       </p>
-                      <h2 className="mt-4 [font-family:var(--font-cormorant)] text-[2.2rem] font-semibold leading-[1.02] tracking-normal text-[#18120e] md:text-[2.9rem]">
+                      <h2 className="mt-4 font-display text-[2.2rem] font-semibold leading-[1.02] tracking-normal text-[#18120e] md:text-[2.9rem]">
                         {section.title}
                       </h2>
                       <p className="mt-5 max-w-[48rem] text-[1rem] leading-[1.9] text-[#5d5349] md:text-[1.055rem]">

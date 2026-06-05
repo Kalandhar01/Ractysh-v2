@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ArrowUpRight, Building2, Compass, FileText, Layers3 } from "lucide-react";
 import Link from "next/link";
 import { MarketingChrome } from "@/components/MarketingChrome";
+import { commercialServicePages } from "@/data/commercialServices";
 import { servicePages } from "@/data/servicePages";
 import type { SiteContent } from "@/lib/types";
 
@@ -40,11 +41,11 @@ const companyLinks: DirectoryLink[] = [
 
 const ecosystemLinks: DirectoryLink[] = [
   { label: "Services", href: "/services", description: "A consolidated view of Ractysh service capabilities." },
-  { label: "Our Work", href: "/our-projects", description: "Selected environments across architecture, construction, real estate, trade and OTC exchange." },
+  { label: "Our Work", href: "/our-projects", description: "Selected environments across Architecture, Construction, Real Estate, Trade and OTC Exchange." },
   { label: "Architecture", href: "/architecture", description: "Design ecosystem overview and spatial intelligence." },
   { label: "Construction", href: "/construction", description: "Construction execution, site control and turnkey delivery systems." },
   { label: "Real Estate", href: "/real-estate", description: "Asset positioning, development advisory and investor-ready property workflows." },
-  { label: "Export & Import", href: "/import-export", description: "Enterprise trade coordination and logistics systems." },
+  { label: "Export & Import", href: "/import-export", description: "Enterprise trade coordination and supplier network systems." },
   { label: "OTC Exchange", href: "/otc-exchange", description: "Private counterparty and OTC transaction coordination workflows." },
   { label: "Ractysh Design", href: "/ractysh-design", description: "The expanding design studio ecosystem." },
   { label: "Ractysh Construction", href: "/construction", description: "The construction and delivery operating layer." },
@@ -95,7 +96,7 @@ function DirectoryCard({ item, index }: { item: DirectoryLink; index: number }) 
         <ArrowUpRight className="h-4 w-4 text-[#7b5b22] opacity-55 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
       </div>
       <div className="mt-8">
-        <h3 className="text-[1.55rem] font-semibold leading-tight text-[#1c1510] [font-family:var(--font-cormorant)] md:text-[1.85rem]">
+        <h3 className="text-[1.55rem] font-semibold leading-tight text-[#1c1510] font-display md:text-[1.85rem]">
           {item.label}
         </h3>
         <p className="mt-3 text-[0.92rem] leading-6 text-[#665b50]">{item.description}</p>
@@ -117,6 +118,21 @@ export function SitemapDirectoryExperience({ content }: SitemapDirectoryExperien
         ]
       : legalFallback;
 
+  const specializedServiceLinks = [
+    ...commercialServicePages.map((service) => ({
+      label: service.title,
+      href: service.href,
+      description: service.summary
+    })),
+    ...servicePages
+      .filter((service) => service.href !== "/book-demo")
+      .map((service) => ({
+        label: service.eyebrow,
+        href: service.href,
+        description: service.summary
+      }))
+  ].filter((link, index, links) => links.findIndex((item) => item.href === link.href) === index);
+
   const groups: DirectoryGroup[] = [
     {
       eyebrow: "Company",
@@ -127,20 +143,14 @@ export function SitemapDirectoryExperience({ content }: SitemapDirectoryExperien
     {
       eyebrow: "Ecosystem",
       title: "Enterprise Directory",
-      description: "Division-level navigation across architecture, construction, real estate, trade and OTC operating layers.",
+      description: "Division-level navigation across Architecture, Construction, Real Estate, Trade and OTC operating layers.",
       links: ecosystemLinks
     },
     {
       eyebrow: "Services",
       title: "Specialized Workflows",
       description: "Premium service pages organized for architecture, interiors, visualization, build delivery and trade.",
-      links: servicePages
-        .filter((service) => service.href !== "/book-demo")
-        .map((service) => ({
-          label: service.eyebrow,
-          href: service.href,
-          description: service.summary
-        }))
+      links: specializedServiceLinks
     },
     {
       eyebrow: "Governance",
@@ -153,7 +163,7 @@ export function SitemapDirectoryExperience({ content }: SitemapDirectoryExperien
   const stats = [
     { label: "Directory Groups", value: String(groups.length), Icon: Layers3 },
     { label: "Enterprise Routes", value: String(groups.reduce((total, group) => total + group.links.length, 0)), Icon: Compass },
-    { label: "Service Workflows", value: String(servicePages.filter((service) => service.href !== "/book-demo").length), Icon: Building2 },
+    { label: "Service Workflows", value: String(specializedServiceLinks.length), Icon: Building2 },
     { label: "Policy Records", value: String(legalLinks.length), Icon: FileText }
   ];
 
@@ -168,7 +178,7 @@ export function SitemapDirectoryExperience({ content }: SitemapDirectoryExperien
           <div className="mx-auto max-w-[1080px]">
             <Reveal className="text-center">
               <p className="text-[0.78rem] font-semibold uppercase text-[#9a7428]">Enterprise Navigation Directory</p>
-              <h1 className="mx-auto mt-5 max-w-[820px] text-[3.45rem] font-semibold leading-[0.92] text-[#18130f] [font-family:var(--font-cormorant)] sm:text-[4.5rem] md:text-[5.7rem] lg:text-[6.6rem]">
+              <h1 className="mx-auto mt-5 max-w-[820px] text-[3.45rem] font-semibold leading-[0.92] text-[#18130f] font-display sm:text-[4.5rem] md:text-[5.7rem] lg:text-[6.6rem]">
                 Sitemap
               </h1>
               <p className="mx-auto mt-7 max-w-[47rem] text-[1rem] leading-8 text-[#62584e] md:text-[1.12rem] md:leading-9">
@@ -183,7 +193,7 @@ export function SitemapDirectoryExperience({ content }: SitemapDirectoryExperien
                     <span className="text-[0.72rem] font-semibold uppercase">{label}</span>
                     <Icon className="h-4 w-4" />
                   </div>
-                  <p className="mt-5 text-[2.2rem] font-semibold leading-none text-[#1b1511] [font-family:var(--font-cormorant)]">{value}</p>
+                  <p className="mt-5 text-[2.2rem] font-semibold leading-none text-[#1b1511] font-display">{value}</p>
                 </div>
               ))}
             </Reveal>
@@ -198,7 +208,7 @@ export function SitemapDirectoryExperience({ content }: SitemapDirectoryExperien
                   <div className="mb-7 grid gap-4 border-y border-[#c8a65d]/24 py-6 lg:grid-cols-[0.42fr_1fr] lg:items-end">
                     <div>
                       <p className="text-[0.76rem] font-semibold uppercase text-[#9a7428]">{group.eyebrow}</p>
-                      <h2 className="mt-3 text-[2.4rem] font-semibold leading-none text-[#1b1511] [font-family:var(--font-cormorant)] md:text-[3.2rem]">
+                      <h2 className="mt-3 text-[2.4rem] font-semibold leading-none text-[#1b1511] font-display md:text-[3.2rem]">
                         {group.title}
                       </h2>
                     </div>
@@ -220,7 +230,7 @@ export function SitemapDirectoryExperience({ content }: SitemapDirectoryExperien
           <Reveal className="mx-auto flex max-w-[1000px] flex-col gap-6 rounded-[8px] border border-[#d8c18a]/70 bg-[#f3e8d7]/78 p-6 shadow-[0_24px_70px_rgba(80,52,24,0.08)] md:flex-row md:items-center md:justify-between md:p-8">
             <div>
               <p className="text-[0.76rem] font-semibold uppercase text-[#9a7428]">Next Step</p>
-              <h2 className="mt-3 text-[2rem] font-semibold leading-tight text-[#1b1511] [font-family:var(--font-cormorant)] md:text-[2.6rem]">
+              <h2 className="mt-3 text-[2rem] font-semibold leading-tight text-[#1b1511] font-display md:text-[2.6rem]">
                 Start with a structured consultation.
               </h2>
             </div>

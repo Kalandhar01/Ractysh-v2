@@ -5,7 +5,7 @@ import { getSiteContent } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Our Recent Works | Ractysh Group",
-  description: "Selected architecture, construction, real estate, export-import and OTC exchange work from Ractysh Group."
+  description: "Selected Architecture, Construction, Real Estate, Export-Import and OTC Exchange work from Ractysh Group."
 };
 
 export default async function OurWorkRoute() {

@@ -194,7 +194,6 @@ export function createFallbackConsultationRecord(
         createdAt: submittedAt
       }
     ],
-    adminActions: [],
     source: "book-consultation-page:fallback",
     notification,
     createdAt: submittedAt,

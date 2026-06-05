@@ -1,25 +1,15 @@
 import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
 import { Router, type NextFunction, type Request, type Response } from "express";
 import multer from "multer";
-import { requireAuth, requireRole } from "../lib/auth.js";
 import type { ConsultationAttachment, ConsultationRecord } from "../types/consultation.js";
 import {
-  addWorkflowResponseDocuments,
   createConsultation,
   getConsultationWorkflow,
-  listConsultations,
   updateConsultationNotification,
-  updateConsultationStatus,
-  updateWorkflowStage
 } from "../services/consultationService.js";
 import { subscribeConsultationUpdate } from "../services/consultationWorkflowEvents.js";
 import { sendConsultationNotification } from "../services/consultationNotificationService.js";
-import {
-  consultationStatusSchema,
-  consultationSubmissionSchema,
-  workflowStageActionSchema,
-  workflowStageKeySchema
-} from "../validation/consultation.js";
+import { consultationSubmissionSchema } from "../validation/consultation.js";
 
 const router = Router();
 
@@ -71,34 +61,6 @@ cloudinary.config({
 
 function runUpload(req: Request, res: Response, next: NextFunction) {
   upload.array("requirementFiles", 5)(req, res, (error) => {
-    if (!error) {
-      const files = Array.isArray(req.files) ? req.files : [];
-      const totalSize = files.reduce((total, file) => total + file.size, 0);
-
-      if (totalSize > maxTotalUploadSize) {
-        res.status(400).json({ message: "Combined uploads must be 35MB or less." });
-        return;
-      }
-
-      next();
-      return;
-    }
-
-    const message =
-      error instanceof multer.MulterError
-        ? error.code === "LIMIT_FILE_SIZE"
-          ? "Each file must be 15MB or less."
-          : "Upload limit exceeded."
-        : error instanceof Error
-          ? error.message
-          : "Unable to process uploaded files.";
-
-    res.status(400).json({ message });
-  });
-}
-
-function runResponseUpload(req: Request, res: Response, next: NextFunction) {
-  upload.array("responseDocuments", 5)(req, res, (error) => {
     if (!error) {
       const files = Array.isArray(req.files) ? req.files : [];
       const totalSize = files.reduce((total, file) => total + file.size, 0);
@@ -199,14 +161,6 @@ router.post("/", runUpload, async (req, res, next) => {
   }
 });
 
-router.get("/", requireAuth, requireRole("admin"), async (_req, res, next) => {
-  try {
-    res.json(await listConsultations());
-  } catch (error) {
-    next(error);
-  }
-});
-
 router.get("/:id/workflow", async (req, res, next) => {
   try {
     const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
@@ -278,118 +232,5 @@ router.get("/:id/events", async (req, res, next) => {
     next(error);
   }
 });
-
-router.patch("/:id/status", requireAuth, requireRole("admin"), async (req, res, next) => {
-  try {
-    const parsed = consultationStatusSchema.safeParse(req.body);
-
-    if (!parsed.success) {
-      res.status(400).json({
-        message: "Invalid consultation status",
-        issues: parsed.error.issues
-      });
-      return;
-    }
-
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-
-    if (!id) {
-      res.status(400).json({ message: "Missing consultation request id" });
-      return;
-    }
-
-    const updated = await updateConsultationStatus(id, parsed.data.status, req.user);
-
-    if (!updated) {
-      res.status(404).json({ message: "Consultation request not found" });
-      return;
-    }
-
-    res.json(updated);
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.patch("/:id/workflow/:stageKey", requireAuth, requireRole("admin"), async (req, res, next) => {
-  try {
-    const parsedStageKey = workflowStageKeySchema.safeParse(req.params.stageKey);
-    const parsedAction = workflowStageActionSchema.safeParse(req.body);
-
-    if (!parsedStageKey.success) {
-      res.status(400).json({
-        message: "Invalid workflow update",
-        issues: parsedStageKey.error.issues
-      });
-      return;
-    }
-
-    if (!parsedAction.success) {
-      res.status(400).json({
-        message: "Invalid workflow update",
-        issues: parsedAction.error.issues
-      });
-      return;
-    }
-
-    const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-
-    if (!id || !req.user) {
-      res.status(400).json({ message: "Missing consultation request id" });
-      return;
-    }
-
-    const updated = await updateWorkflowStage(id, parsedStageKey.data, parsedAction.data, req.user);
-
-    if (!updated) {
-      res.status(404).json({ message: "Consultation workflow stage not found" });
-      return;
-    }
-
-    res.json(updated);
-  } catch (error) {
-    next(error);
-  }
-});
-
-router.post(
-  "/:id/workflow/:stageKey/documents",
-  requireAuth,
-  requireRole("admin"),
-  runResponseUpload,
-  async (req, res, next) => {
-    try {
-      const parsedStageKey = workflowStageKeySchema.safeParse(req.params.stageKey);
-
-      if (!parsedStageKey.success) {
-        res.status(400).json({
-          message: "Invalid workflow stage",
-          issues: parsedStageKey.error.issues
-        });
-        return;
-      }
-
-      const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-
-      if (!id || !req.user) {
-        res.status(400).json({ message: "Missing consultation request id" });
-        return;
-      }
-
-      const files = Array.isArray(req.files) ? req.files : [];
-      const documents = await Promise.all(files.map(uploadToCloudinary));
-      const updated = await addWorkflowResponseDocuments(id, parsedStageKey.data, documents, req.user);
-
-      if (!updated) {
-        res.status(404).json({ message: "Consultation workflow stage not found" });
-        return;
-      }
-
-      res.json(updated);
-    } catch (error) {
-      next(error);
-    }
-  }
-);
 
 export default router;

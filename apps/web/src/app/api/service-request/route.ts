@@ -1,15 +1,17 @@
 import { NextResponse } from "next/server";
 import { Prisma, type ServiceRequest } from "@prisma/client";
 import { z } from "zod";
+import { getRactyshEmailBrand } from "@/emails/branding";
+import { renderInquiryNotificationEmail } from "@/emails/InquiryNotificationEmail";
 import { parseEmailList, sendResendEmail, type EmailDeliveryResult } from "@/lib/server/emailDelivery";
+import { senderFromEnv } from "@/lib/server/ractyshEmail";
 import { prisma } from "@/lib/server/prisma";
 import { getServiceRequestService, normalizeServiceRequestRoute } from "@/lib/serviceRequestRoutes";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const DEFAULT_RECIPIENT = "kalandars2004@gmail.com";
-const DEFAULT_FROM = "Ractysh Enterprise Desk <onboarding@resend.dev>";
+const DEFAULT_API_URL = "http://localhost:5000";
 
 const serviceRequestSchema = z.object({
   name: z.string().trim().min(1, "Please enter your name.").max(120, "Name is too long."),
@@ -54,15 +56,6 @@ function logServiceRequestError(message: string, details: Record<string, unknown
   console.error(`[service-request] ${message}`, details);
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
 function pageRouteFromUrl(value: string | null | undefined): string {
   if (!value) return "";
 
@@ -79,6 +72,10 @@ function routeForRequest(payload: ServiceRequestInput, request: Request): string
     pageRouteFromUrl(payload.pageUrl) ||
     pageRouteFromUrl(request.headers.get("referer"))
   );
+}
+
+function getBackendApiUrl(): string {
+  return (process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL).replace(/\/+$/, "");
 }
 
 function pageUrlForRequest(payload: ServiceRequestInput, request: Request, route: string): string {
@@ -188,71 +185,6 @@ async function persistServiceRequest(payload: {
   }
 }
 
-function rows(payload: {
-  name: string;
-  email: string;
-  service: string;
-  pageUrl: string;
-  timestamp: string;
-  requestId: string;
-}): Array<[string, string]> {
-  return [
-    ["User Name", payload.name],
-    ["User Email", payload.email],
-    ["Requested Service", payload.service],
-    ["Page URL", payload.pageUrl],
-    ["Timestamp", payload.timestamp],
-    ["Request id", payload.requestId]
-  ];
-}
-
-function plainText(payload: {
-  name: string;
-  email: string;
-  service: string;
-  pageUrl: string;
-  timestamp: string;
-  requestId: string;
-}): string {
-  return rows(payload)
-    .map(([label, value]) => `${label}: ${value}`)
-    .join("\n");
-}
-
-function html(payload: {
-  name: string;
-  email: string;
-  service: string;
-  pageUrl: string;
-  timestamp: string;
-  requestId: string;
-}): string {
-  const tableRows = rows(payload)
-    .map(
-      ([label, value]) => `
-        <tr>
-          <td style="width:34%;padding:14px 16px;color:#7b6b51;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid #eadfc9">${escapeHtml(label)}</td>
-          <td style="padding:14px 16px;color:#181512;font-size:15px;font-weight:700;border-bottom:1px solid #eadfc9">${escapeHtml(value)}</td>
-        </tr>
-      `
-    )
-    .join("");
-
-  return `
-    <div style="margin:0;padding:0;background:#f7f1e5;color:#181512;font-family:Inter,Arial,sans-serif">
-      <div style="padding:32px 16px">
-        <div style="max-width:720px;margin:0 auto;overflow:hidden;border-radius:22px;border:1px solid #dcc99f;background:#fffaf0;box-shadow:0 28px 82px rgba(24,18,12,.16)">
-          <div style="background:#11100e;padding:30px;color:#fff8ec">
-            <p style="margin:0 0 9px;color:#d6b45f;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.15em">Ractysh enterprise desk</p>
-            <h1 style="margin:0;font-size:26px;line-height:1.2;font-weight:700">New Ractysh Service Request</h1>
-          </div>
-          <table role="presentation" style="width:100%;border-collapse:collapse">${tableRows}</table>
-        </div>
-      </div>
-    </div>
-  `;
-}
-
 async function sendServiceRequestEmail(payload: {
   name: string;
   email: string;
@@ -260,17 +192,86 @@ async function sendServiceRequestEmail(payload: {
   pageUrl: string;
   timestamp: string;
   requestId: string;
+  request: Request;
 }): Promise<EmailDeliveryResult> {
+  const content = await renderInquiryNotificationEmail({
+    adminPath: "/admin/operations",
+    brand: getRactyshEmailBrand(payload.request),
+    clientName: payload.name,
+    company: "Not provided",
+    email: payload.email,
+    inquiryId: payload.requestId,
+    message: `Service request submitted from ${payload.pageUrl}.`,
+    receivedAt: payload.timestamp,
+    requestedService: payload.service,
+    sourceLabel: "Service Request",
+    sourceUrl: payload.pageUrl,
+    extraDetails: [
+      { label: "Page URL", value: payload.pageUrl, href: payload.pageUrl },
+      { label: "Received At", value: payload.timestamp }
+    ]
+  });
+
   return sendResendEmail({
-    from: process.env.SERVICE_REQUEST_MAIL_FROM || process.env.MAIL_FROM || DEFAULT_FROM,
-    to: parseEmailList(process.env.SERVICE_REQUEST_MAIL_TO || process.env.MAIL_TO, DEFAULT_RECIPIENT),
+    from: senderFromEnv("SERVICE_REQUEST_MAIL_FROM", "MAIL_FROM", "RESEND_FROM"),
+    to: parseEmailList(process.env.SERVICE_REQUEST_MAIL_TO || process.env.MAIL_TO),
     replyTo: payload.email,
     subject: "New Ractysh Service Request",
-    text: plainText(payload),
-    html: html(payload),
+    text: content.text,
+    html: content.html,
     tags: [{ name: "source", value: "service-request" }],
     idempotencyKey: payload.requestId
   });
+}
+
+async function ingestServiceRequestLead(payload: {
+  requestId: string;
+  name: string;
+  email: string;
+  service: string;
+  route: string;
+  pageUrl: string;
+}): Promise<string | undefined> {
+  try {
+    const response = await fetch(`${getBackendApiUrl()}/api/ingestion/leads`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        fullName: payload.name,
+        email: payload.email,
+        source: "service-request",
+        sourceType: "service_inquiry_form",
+        service: payload.service,
+        status: "new",
+        message: `Service request submitted from ${payload.route}.`,
+        metadata: {
+          route: payload.route,
+          pageUrl: payload.pageUrl,
+          serviceRequestId: payload.requestId
+        },
+        externalEntityId: payload.requestId,
+        externalEntityModel: "ServiceRequest"
+      }),
+      signal: AbortSignal.timeout(5_000)
+    });
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(typeof result?.message === "string" ? result.message : `Ingestion API returned ${response.status}.`);
+    }
+
+    return typeof result?.ingestion?.entityId === "string" ? result.ingestion.entityId : undefined;
+  } catch (error) {
+    logServiceRequestError("Central ingestion bridge failed.", {
+      requestId: payload.requestId,
+      service: payload.service,
+      route: payload.route,
+      error: error instanceof Error ? error.message : "Unknown ingestion bridge error."
+    });
+    return undefined;
+  }
 }
 
 export async function POST(request: Request) {
@@ -331,13 +332,22 @@ export async function POST(request: Request) {
 
     const created = stored.request;
     const timestamp = created.createdAt.toISOString();
+    const ingestionId = await ingestServiceRequestLead({
+      requestId: created.id,
+      name: created.name,
+      email: created.email,
+      service: created.service,
+      route: created.route,
+      pageUrl
+    });
     const notification = await sendServiceRequestEmail({
       name: created.name,
       email: created.email,
       service: created.service,
       pageUrl,
       timestamp,
-      requestId: created.id
+      requestId: created.id,
+      request
     });
 
     if (!notification.sent) {
@@ -355,6 +365,7 @@ export async function POST(request: Request) {
             : "Unable to deliver service request email.",
           request: {
             id: created.id,
+            ingestionId,
             stored: true,
             service: created.service,
             route: created.route,
@@ -371,6 +382,7 @@ export async function POST(request: Request) {
         message: "Your request has been securely delivered to the Ractysh enterprise desk.",
         request: {
           id: created.id,
+          ingestionId,
           stored: true,
           service: created.service,
           route: created.route,

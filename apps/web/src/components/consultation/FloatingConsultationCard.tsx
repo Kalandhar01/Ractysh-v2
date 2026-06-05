@@ -11,6 +11,7 @@ import {
   Layers3,
   ShieldCheck
 } from "lucide-react";
+import { CONSULTATION_CONTACT_ITEMS } from "@/lib/companyContact";
 import { cn } from "@/lib/utils";
 
 const metrics = [
@@ -48,7 +49,7 @@ export function FloatingConsultationCard() {
                 <p className="text-[0.68rem] font-semibold uppercase text-[#9a7428]">
                   Enterprise profile
                 </p>
-                <h3 className="mt-1 text-[16px] font-semibold text-[#17243a]">Ractysh advisory desk</h3>
+                <h3 className="mt-1 font-display text-[16px] font-medium tracking-tight text-[#17243a]">Ractysh advisory desk</h3>
               </div>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#d8c386]/70 bg-[#fff7df] px-3 py-1 text-[12px] font-semibold text-[#7d5f1d]">
@@ -125,6 +126,21 @@ export function FloatingConsultationCard() {
                 </div>
               );
             })}
+          </div>
+
+          <div className="mt-4 grid gap-2 rounded-[1.2rem] border border-[#ead9a6] bg-[#fffaf0]/76 p-3">
+            {CONSULTATION_CONTACT_ITEMS.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="flex items-center justify-between gap-3 rounded-xl px-2 py-1.5 text-left transition duration-300 hover:bg-white/70"
+              >
+                <span className="text-[0.62rem] font-semibold uppercase tracking-[0.16em] text-[#9a7428]">
+                  {item.label}
+                </span>
+                <span className="break-words text-right text-[12px] font-semibold text-[#17243a]">{item.value}</span>
+              </a>
+            ))}
           </div>
         </div>
       </motion.div>

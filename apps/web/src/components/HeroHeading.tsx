@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 interface HeroHeadingProps {
   hero: HeroContent;
   isReady: boolean;
+  onTypingComplete?: () => void;
 }
 
 const headlineLines = [
@@ -26,7 +27,7 @@ const headlineCharacterCount = headlineLines.reduce(
   0
 );
 
-export function HeroHeading({ hero, isReady }: HeroHeadingProps) {
+export function HeroHeading({ hero, isReady, onTypingComplete }: HeroHeadingProps) {
   void hero;
 
   const [visibleCharacters, setVisibleCharacters] = useState(0);
@@ -82,6 +83,12 @@ export function HeroHeading({ hero, isReady }: HeroHeadingProps) {
   }, [hasTyped, isReady]);
 
   useEffect(() => {
+    if (isReady && hasTyped) {
+      onTypingComplete?.();
+    }
+  }, [hasTyped, isReady, onTypingComplete]);
+
+  useEffect(() => {
     return () => document.documentElement.classList.remove("is-landing-background-visible");
   }, []);
 
@@ -101,10 +108,10 @@ export function HeroHeading({ hero, isReady }: HeroHeadingProps) {
 
       <h1
         aria-label={headlineLines.flat().map((part) => part.text).join("")}
-        className="mx-auto max-w-[72rem] font-display text-[calc(2.35rem-1px)] font-medium leading-[1.03] tracking-normal text-[#303030] sm:text-[calc(2.75rem-1px)] md:text-[calc(3rem-1px)] lg:text-[calc(3.35rem-1px)] xl:text-[calc(4rem-1px)]"
+        className="mx-auto max-w-[72rem] [--ractysh-body-font:var(--font-cormorant)] [--ractysh-heading-tracking:-0.04em] !font-display text-[clamp(2.75rem,5.6vw,5.2rem)] !font-bold !leading-[0.92] !tracking-[-0.04em] text-[#17120f]"
       >
         {headlineLines.map((line, lineIndex) => (
-          <span key={lineIndex} className="block overflow-hidden pb-[0.035em]">
+          <span key={lineIndex} className="block overflow-visible pb-[0.035em]">
             <span data-hero-word className="inline-block lg:whitespace-nowrap">
               {lineIndex === 0 && visibleCharacters === 0 && isTyping ? (
                 <span className="hero-boot-cursor" aria-hidden="true" />
@@ -156,7 +163,7 @@ export function HeroHeading({ hero, isReady }: HeroHeadingProps) {
         )}
       >
         <span className="block">Ractysh Group operates across five private enterprise pillars.</span>
-        <span className="block">One premium ecosystem for spatial, delivery, asset, trade and private exchange workflows.</span>
+        <span className="block">One premium ecosystem for spatial, delivery, asset, Trade and Private Exchange workflows.</span>
       </p>
     </div>
   );

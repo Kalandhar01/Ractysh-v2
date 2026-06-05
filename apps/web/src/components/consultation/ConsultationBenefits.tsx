@@ -13,7 +13,7 @@ const benefits = [
   {
     title: "Premium Technical Expertise",
     description:
-      "Architecture, construction, real estate, export-import and private exchange models reviewed through one advisory lens.",
+      "Architecture, Construction, Real Estate, Export-Import and Private Exchange models reviewed through one advisory lens.",
     icon: Award
   },
   {
@@ -48,7 +48,7 @@ export function ConsultationBenefits() {
                 <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#17243a] text-[#f5df9a] shadow-[0_16px_34px_rgba(23,36,58,0.18)] transition duration-500 group-hover:bg-[#c6a45b] group-hover:text-[#17243a]">
                   <Icon className="h-5 w-5" strokeWidth={1.8} />
                 </span>
-                <h3 className="mt-6 text-[18px] font-semibold text-[#17243a]">{benefit.title}</h3>
+                <h3 className="mt-6 font-display text-[18px] font-medium tracking-tight text-[#17243a]">{benefit.title}</h3>
                 <p className="mt-3 text-[14px] leading-[1.7] text-[#6f6a60]/80">{benefit.description}</p>
                 <div className="mt-6 h-px w-full bg-gradient-to-r from-[#c6a45b]/70 via-[#17243a]/10 to-transparent" />
               </article>

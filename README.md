@@ -195,6 +195,29 @@ npm start
 
 ---
 
+## Apps
+
+* `apps/web`: Next.js 15 App Router, TypeScript, Tailwind, Framer Motion, GSAP and Lenis.
+* `apps/api`: Express, Prisma and public inquiry workflows.
+* `apps/admin`: Next.js admin command center for enterprise operations.
+
+---
+
+## Quick Start
+
+```bash
+npm install
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
+npm run dev
+```
+
+The website runs on `http://localhost:3000`.
+The API runs on `http://localhost:5000`.
+The admin app chooses a free local port when started with `npm run dev:admin`.
+
+---
+
 ## Vision
 
 Build, design and trade global commerce through one enterprise ecosystem.

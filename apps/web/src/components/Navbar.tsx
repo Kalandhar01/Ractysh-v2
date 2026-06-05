@@ -24,7 +24,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import { BrandLogo } from "@/components/BrandLogo";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
+import { commercialServicePages } from "@/data/commercialServices";
 import { servicePages } from "@/data/servicePages";
+import { COMPANY_CONTACT } from "@/lib/companyContact";
 import type { NavItem } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -70,25 +73,34 @@ interface SearchItem {
   keywords: string[];
 }
 
+interface MegaPreview {
+  eyebrow: string;
+  title: string;
+  description: string;
+  image: string;
+  ctaLabel: string;
+  ctaHref: string;
+}
+
 const ease = [0.22, 1, 0.36, 1] as const;
 const searchOverlayEase = [0.215, 0.61, 0.355, 1] as const;
 
 const menuModels: Record<string, MegaDefinition> = {
   Ecosystem: {
     eyebrow: "Ractysh Group",
-    title: "Five pillars. One premium operating ecosystem.",
-    description: "Move between architecture, construction, real estate, export-import operations and OTC exchange through one enterprise brand.",
+    title: "Business divisions across one premium enterprise ecosystem.",
+    description: "Move between Ractysh business divisions across Architecture, Construction, Real Estate, Import-Export operations and OTC Exchange.",
     image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=900&q=80",
     ctaLabel: "Explore ecosystem",
     ctaHref: "/business",
     columns: [
       {
-        title: "Companies",
+        title: "Business Divisions",
         links: [
           { label: "Architecture Division", description: "Spatial intelligence, planning and visualization.", href: "/architecture", Icon: DraftingCompass },
           { label: "Construction Division", description: "Site execution, MEP and turnkey delivery.", href: "/construction", Icon: HardHat },
           { label: "Real Estate Division", description: "Asset positioning and development advisory.", href: "/real-estate", Icon: Building2 },
-          { label: "Export & Import Division", description: "Global trade and logistics operations.", href: "/import-export", Icon: Globe2 },
+          { label: "Import & Export Division", description: "Global trade and supplier network operations.", href: "/import-export", Icon: Globe2 },
           { label: "OTC Exchange Division", description: "Private counterparty and deal-room coordination.", href: "/otc-exchange", Icon: ShieldCheck }
         ]
       }
@@ -97,7 +109,7 @@ const menuModels: Record<string, MegaDefinition> = {
   "Our Work": {
     eyebrow: "Selected Work",
     title: "Selected work across five enterprise pillars.",
-    description: "An editorial view of Ractysh work across architecture, construction, real estate, export-import, OTC exchange and enterprise environments.",
+    description: "An editorial view of Ractysh work across Architecture, Construction, Real Estate, Export-Import, OTC Exchange and enterprise environments.",
     image: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=80",
     ctaLabel: "Explore our work",
     ctaHref: "/our-projects",
@@ -108,55 +120,41 @@ const menuModels: Record<string, MegaDefinition> = {
           { label: "Construction Work", description: "Commercial facilities and turnkey delivery.", href: "/our-projects", Icon: HardHat },
           { label: "Architecture Work", description: "Premium interiors and architectural concepts.", href: "/our-projects", Icon: DraftingCompass },
           { label: "Real Estate Work", description: "Asset positioning and investor-ready property workflows.", href: "/our-projects", Icon: Building2 },
-          { label: "Export & Import Hubs", description: "Global logistics and enterprise operations.", href: "/our-projects", Icon: Globe2 },
+          { label: "Export & Import Hubs", description: "Global trade coordination and enterprise operations.", href: "/our-projects", Icon: Globe2 },
           { label: "OTC Exchange Workflows", description: "Private counterparty and transaction-readiness systems.", href: "/our-projects", Icon: ShieldCheck }
         ]
       }
     ]
   },
   Services: {
-    eyebrow: "Services",
-    title: "Premium services across five enterprise pillars.",
-    description: "Clear service pathways for clients who need architecture, construction, real estate, trade or private exchange coordination.",
+    eyebrow: "Commercial Services",
+    title: "Professional service offerings with dedicated service routes.",
+    description: "Commercial service pathways for clients who need Architecture, Construction, Real Estate, Trade coordination or Private Exchange support.",
     image: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=80",
     ctaLabel: "Browse services",
     ctaHref: "/services",
     columns: [
       {
-        title: "Design Studio",
+        title: "Professional Service Offerings",
         links: [
-          { label: "Architecture Division", description: "Dedicated architecture landing experience.", href: "/architecture", Icon: DraftingCompass },
-          { label: "Architecture Design", description: "Master planning and concept systems.", href: "/architecture-design", Icon: DraftingCompass },
-          { label: "Interior Design", description: "Premium interior and material systems.", href: "/interior-design", Icon: Building2 },
-          { label: "Landscape Planning", description: "Outdoor experience and site planning.", href: "/landscape-planning", Icon: Building2 },
-          { label: "3D Visualization", description: "Decision-grade visual presentation.", href: "/3d-visualization", Icon: DraftingCompass }
+          { label: "Architecture Service", description: "Commercial architecture planning and design support.", href: "/architecture-service", Icon: DraftingCompass },
+          { label: "Construction Service", description: "Site execution and delivery coordination.", href: "/construction-service", Icon: HardHat },
+          { label: "Real Estate Service", description: "Asset positioning and property presentation.", href: "/real-estate-service", Icon: Building2 }
         ]
       },
       {
-        title: "Build Delivery",
+        title: "Trade and Transaction Services",
         links: [
-          { label: "Construction Division", description: "Dedicated construction operating layer.", href: "/construction", Icon: HardHat },
-          { label: "Turnkey Projects", description: "Single accountability from brief to handover.", href: "/turnkey-projects", Icon: ShieldCheck },
-          { label: "Structural Work", description: "Structural and PEB coordination.", href: "/structural-work", Icon: Building2 },
-          { label: "Project Management", description: "Milestones, sourcing and reporting.", href: "/project-management", Icon: HardHat }
-        ]
-      },
-      {
-        title: "Enterprise",
-        links: [
-          { label: "Real Estate Division", description: "Asset positioning and investor readiness.", href: "/real-estate", Icon: Building2 },
-          { label: "Export & Import", description: "Global trade and logistics coordination.", href: "/import-export", Icon: Globe2 },
-          { label: "OTC Exchange Division", description: "Private transaction coordination desk.", href: "/otc-exchange", Icon: ShieldCheck },
-          { label: "Book a Demo", description: "Structured business intake.", href: "/book-demo", Icon: ShieldCheck },
-          { label: "Logistics Coordination", description: "Cargo route and documentation planning.", href: "/import-export", Icon: ArrowUpRight }
+          { label: "Import & Export Service", description: "Cross-border trade and supplier coordination.", href: "/import-export-service", Icon: Globe2 },
+          { label: "OTC Exchange Service", description: "Private transaction-readiness coordination.", href: "/otc-exchange-service", Icon: ShieldCheck }
         ]
       }
     ]
   },
   "About Us": {
     eyebrow: "Company",
-    title: "Leadership, location and enterprise identity.",
-    description: "Learn about Ractysh Group, the founder, directors, trademark layer and Outlook business location.",
+    title: "Leadership, locations and enterprise identity.",
+    description: `Learn about Ractysh Group, the founder, directors, trademark layer and ${COMPANY_CONTACT.locationDisplay}.`,
     image: "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=900&q=80",
     ctaLabel: "About Ractysh",
     ctaHref: "/about",
@@ -174,7 +172,7 @@ const menuModels: Record<string, MegaDefinition> = {
   Careers: {
     eyebrow: "Careers",
     title: "Build enterprise systems with Ractysh.",
-    description: "Roles and internships across architecture, construction, real estate, trade, OTC exchange and premium client service.",
+    description: "Roles and internships across Architecture, Construction, Real Estate, Trade, OTC Exchange and premium client service.",
     image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=900&q=80",
     ctaLabel: "View careers",
     ctaHref: "/careers",
@@ -202,7 +200,7 @@ const menuModels: Record<string, MegaDefinition> = {
           { label: "Architecture Insights", description: "Design and visualization thinking.", href: "/blog", Icon: DraftingCompass },
           { label: "Construction News", description: "Execution and delivery frameworks.", href: "/blog", Icon: HardHat },
           { label: "Real Estate Strategy", description: "Asset positioning and development notes.", href: "/blog", Icon: Building2 },
-          { label: "Export & Import Updates", description: "Trade and logistics notes.", href: "/blog", Icon: Globe2 },
+          { label: "Export & Import Updates", description: "Trade documentation and supplier network notes.", href: "/blog", Icon: Globe2 },
           { label: "OTC Exchange Notes", description: "Private transaction workflow notes.", href: "/blog", Icon: ShieldCheck }
         ]
       }
@@ -211,7 +209,7 @@ const menuModels: Record<string, MegaDefinition> = {
   Contact: {
     eyebrow: "Contact",
     title: "Start a premium enterprise conversation.",
-    description: "Connect with the Ractysh office, book a demo or send private feedback.",
+    description: `Connect with the Ractysh office across ${COMPANY_CONTACT.locationDisplay}, book a demo or send private feedback.`,
     image: "https://images.unsplash.com/photo-1497366412874-3415097a27e7?auto=format&fit=crop&w=900&q=80",
     ctaLabel: "Contact office",
     ctaHref: "/contact",
@@ -219,7 +217,7 @@ const menuModels: Record<string, MegaDefinition> = {
       {
         title: "Reach Us",
         links: [
-          { label: "Contact", description: "Office details and map location.", href: "/contact", Icon: Building2 },
+          { label: "Contact", description: `Email, mobile, office and ${COMPANY_CONTACT.locationDisplay}.`, href: "/contact", Icon: Building2 },
           { label: "Book a Demo", description: "Structured enterprise intake.", href: "/book-consultation", Icon: ShieldCheck }
         ]
       }
@@ -293,7 +291,7 @@ const quickAccessSearchItems: SearchItem[] = [
   },
   {
     title: "Contact",
-    description: "Reach the Ractysh office",
+    description: `Reach the Ractysh office across ${COMPANY_CONTACT.locationDisplay}`,
     href: "/contact",
     Icon: Building2,
     keywords: ["contact", "office", "location", "support"]
@@ -307,7 +305,9 @@ const quickAccessSearchItems: SearchItem[] = [
   }
 ];
 
-const serviceSearchItems: SearchItem[] = servicePages.map((service) => ({
+const commercialServiceHrefs = new Set(commercialServicePages.map((service) => service.href));
+
+const serviceSearchItems: SearchItem[] = servicePages.filter((service) => !commercialServiceHrefs.has(service.href)).map((service) => ({
   title: service.eyebrow,
   description: service.summary,
   href: service.href,
@@ -315,15 +315,32 @@ const serviceSearchItems: SearchItem[] = servicePages.map((service) => ({
   keywords: [service.category, service.eyebrow, service.slug, "service", "premium", "enterprise"]
 }));
 
+const commercialServiceSearchItems: SearchItem[] = commercialServicePages.map((service) => ({
+  title: service.title,
+  description: service.summary,
+  href: service.href,
+  Icon: service.slug.includes("architecture")
+    ? DraftingCompass
+    : service.slug.includes("construction")
+      ? HardHat
+      : service.slug.includes("real-estate")
+        ? Building2
+        : service.slug.includes("otc")
+          ? ShieldCheck
+          : Globe2,
+  keywords: [service.title, service.slug, "commercial service", "professional service", "service route"]
+}));
+
 const globalSearchItems: SearchItem[] = [
   ...quickAccessSearchItems,
+  ...commercialServiceSearchItems,
   ...serviceSearchItems,
   {
-    title: "Ractysh Import & Export",
-    description: "Export-import, global trade and logistics operating layer",
+    title: "Import & Export Division",
+    description: "Import-export, global trade and supplier network operating layer",
     href: "/import-export",
     Icon: Globe2,
-    keywords: ["import export", "global trade", "logistics", "supply chain", "commerce"]
+    keywords: ["import export", "global trade", "supplier network", "trade documentation", "commerce", "division"]
   },
   {
     title: "Architecture Division",
@@ -355,14 +372,14 @@ const globalSearchItems: SearchItem[] = [
   },
   {
     title: "Services",
-    description: "Premium service pathways across architecture, construction, real estate, trade and OTC exchange",
+    description: "Premium service pathways across Architecture, Construction, Real Estate, Trade and OTC Exchange",
     href: "/services",
     Icon: Building2,
     keywords: ["services", "operations", "enterprise", "design", "build", "trade", "real estate", "otc"]
   },
   {
     title: "Our Work",
-    description: "Selected environments shaped through architecture, construction, real estate, trade and OTC exchange",
+    description: "Selected environments shaped through Architecture, Construction, Real Estate, Trade and OTC Exchange",
     href: "/our-projects",
     Icon: DraftingCompass,
     keywords: ["work", "projects", "portfolio", "selected work", "architecture", "construction", "real estate", "trade", "otc"]
@@ -397,7 +414,7 @@ const globalSearchItems: SearchItem[] = [
   },
   {
     title: "Contact Office",
-    description: "Reach the Ractysh enterprise office",
+    description: `Reach the Ractysh enterprise office across ${COMPANY_CONTACT.locationDisplay}`,
     href: "/contact",
     Icon: Building2,
     keywords: ["contact", "office", "location", "support"]
@@ -415,6 +432,7 @@ const navHrefAliases: Record<string, string[]> = {
 
 function isActiveHref(href: string, pathname: string) {
   if ((href === "/business" || href === "/#enterprise-solutions") && pathname === "/business") return true;
+  if (href === "/services" && commercialServiceHrefs.has(pathname)) return true;
   if (href.startsWith("/#") || href.startsWith("#")) return pathname === "/";
   return href === pathname || (href !== "/" && pathname.startsWith(href));
 }
@@ -422,42 +440,71 @@ function isActiveHref(href: string, pathname: string) {
 function buildNavItems(items: NavItem[]): EnterpriseNavItem[] {
   return navOrder.map((label) => {
     const acceptedHrefs = navHrefAliases[label] || [];
-    const cmsItem = items.find((item) =>
+    const contentItem = items.find((item) =>
       normalizeLabel(item.label) === normalizeLabel(label) || acceptedHrefs.includes(item.href)
     );
     return {
       label,
-      href: label === "Ecosystem" ? "/business" : cmsItem?.href || fallbackHref[label],
+      href: label === "Ecosystem" ? "/business" : contentItem?.href || fallbackHref[label],
       menu: menuModels[label],
       variant: label === "Book Consultation" ? "cta" : "link"
     };
   });
 }
 
+function getMegaPreviewImage(link: MegaLink, fallbackImage: string) {
+  const signature = `${link.label} ${link.href}`.toLowerCase();
+
+  if (signature.includes("architecture") || signature.includes("design")) return "/services/showcase-architecture-4k.jpg";
+  if (signature.includes("construction") || signature.includes("structural") || signature.includes("turnkey")) return "/services/showcase-construction-4k.jpg";
+  if (signature.includes("real-estate") || signature.includes("real estate") || signature.includes("property")) return "/services/showcase-real-estate-4k.jpg";
+  if (signature.includes("import") || signature.includes("export") || signature.includes("trade") || signature.includes("supplier")) return "/services/showcase-import-export-4k.jpg";
+  if (signature.includes("otc") || signature.includes("exchange")) return "/services/showcase-otc-exchange-4k.jpg";
+
+  return fallbackImage;
+}
+
 function MegaMenu({ item, onClose }: { item: EnterpriseNavItem; onClose: () => void }) {
-  if (!item.menu) return null;
+  const menu = item.menu;
+  const [hoveredPreview, setHoveredPreview] = useState<MegaPreview | null>(null);
+
+  useEffect(() => {
+    setHoveredPreview(null);
+  }, [item.label]);
+
+  if (!menu) return null;
+
+  const defaultPreview: MegaPreview = {
+    eyebrow: menu.eyebrow,
+    title: menu.title,
+    description: menu.description,
+    image: menu.image,
+    ctaLabel: menu.ctaLabel,
+    ctaHref: menu.ctaHref
+  };
+  const preview = hoveredPreview || defaultPreview;
 
   return (
     <motion.div
       key={item.label}
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.35, ease }}
-      className="absolute inset-x-0 top-[72px] z-10 hidden origin-top text-[#211b17] xl:block"
+      initial={{ opacity: 0, y: 12, scale: 0.985 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: 8, scale: 0.985 }}
+      transition={{ duration: 0.25, ease: "easeOut" }}
+      className="absolute inset-x-0 top-[72px] z-10 hidden origin-top text-[#111111] xl:block"
       style={{
-        background: "rgba(250,248,244,0.94)",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
-        border: "1px solid rgba(214,180,95,0.24)",
-        boxShadow: "0 24px 80px rgba(0,0,0,0.08), 0 1px 0 rgba(255,255,255,0.55) inset"
+        background: "rgba(255,255,255,0.94)",
+        backdropFilter: "blur(8px)",
+        WebkitBackdropFilter: "blur(8px)",
+        border: "1px solid rgba(229,231,235,0.9)",
+        boxShadow: "0 24px 80px rgba(17,17,17,0.08), 0 1px 0 rgba(255,255,255,0.78) inset",
+        willChange: "opacity, transform"
       }}
-      onMouseEnter={() => undefined}
     >
       <div
         className={cn(
           "mx-auto grid gap-8 px-8 py-8",
-          item.menu.columns.length === 1
+          menu.columns.length === 1
             ? "max-w-[72rem] grid-cols-[minmax(0,30rem)_21rem] justify-center"
             : "max-w-[90rem] grid-cols-[minmax(0,1fr)_21rem]"
         )}
@@ -465,37 +512,52 @@ function MegaMenu({ item, onClose }: { item: EnterpriseNavItem; onClose: () => v
         <div
           className={cn(
             "grid gap-7",
-            item.menu.columns.length >= 3
+            menu.columns.length >= 3
               ? "grid-cols-3"
-              : item.menu.columns.length === 2
+              : menu.columns.length === 2
                 ? "grid-cols-2"
                 : "grid-cols-1"
           )}
         >
-          {item.menu.columns.map((column) => (
+          {menu.columns.map((column) => (
             <div key={column.title}>
-              <p className="mb-4 text-[0.72rem] font-semibold uppercase tracking-[0.2em] text-[#8B1118]">
+              <p className="mb-4 text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-[#8B1118]">
                 {column.title}
               </p>
               <div className="space-y-1">
                 {column.links.map((link) => {
                   const Icon = link.Icon;
+                  const showLinkPreview = () =>
+                    setHoveredPreview({
+                      eyebrow: column.title,
+                      title: link.label,
+                      description: link.description,
+                      image: getMegaPreviewImage(link, menu.image),
+                      ctaLabel: link.label,
+                      ctaHref: link.href
+                    });
 
                   return (
                     <Link
                       key={`${column.title}-${link.label}`}
                       href={link.href}
+                      onMouseEnter={showLinkPreview}
+                      onFocus={showLinkPreview}
                       onClick={onClose}
-                      className="group flex gap-3 rounded-[14px] border border-transparent px-3 py-3 transition duration-300 hover:translate-x-1 hover:border-[#D6B45F]/36 hover:bg-white/78 hover:shadow-[0_14px_32px_rgba(45,35,22,0.07)]"
+                      className="group relative flex cursor-pointer gap-3 overflow-hidden rounded-[16px] border border-transparent bg-transparent px-3 py-3 text-[#111111] shadow-none transition-[background,border-color,transform] duration-200 ease-out hover:translate-x-1 hover:border-[rgba(139,17,24,0.12)] hover:bg-[rgba(139,17,24,0.04)] focus-visible:translate-x-1 focus-visible:border-[rgba(139,17,24,0.12)] focus-visible:bg-[rgba(139,17,24,0.04)] focus-visible:outline-none"
                     >
-                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] border border-[#e2d7bf] bg-white/95 text-[#8B1118] shadow-[0_8px_20px_rgba(39,31,24,0.04)] transition duration-300 group-hover:border-[#D6B45F]/70 group-hover:bg-[#fffaf0] group-hover:text-[#9a7428]">
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-3 left-0 top-3 w-[3px] origin-center scale-y-0 rounded-full bg-[#8B1118] transition-transform duration-200 ease-out group-hover:scale-y-100 group-focus-visible:scale-y-100"
+                      />
+                      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-none border-0 bg-transparent text-[#4B5563] shadow-none transition-colors duration-200 ease-out group-hover:text-[#8B1118] group-focus-visible:text-[#8B1118]">
                         <Icon className="h-4 w-4" strokeWidth={1.9} />
                       </span>
                       <span>
-                        <span className="block text-[0.98rem] font-semibold leading-tight text-[#171412] transition duration-300 group-hover:text-[#8B1118]">
+                        <span className="block text-[0.98rem] font-semibold leading-tight text-[#111111] transition-colors duration-200 ease-out group-hover:text-[#8B1118] group-focus-visible:text-[#8B1118]">
                           {link.label}
                         </span>
-                        <span className="mt-1 block max-w-[17rem] text-[0.84rem] leading-[1.45] text-[#5f5851] transition duration-300 group-hover:text-[#423c37]">
+                        <span className="mt-1 block max-w-[17rem] text-[0.84rem] leading-[1.45] text-[#5B6472] transition-colors duration-200 ease-out group-hover:text-[#374151] group-focus-visible:text-[#374151]">
                           {link.description}
                         </span>
                       </span>
@@ -507,25 +569,49 @@ function MegaMenu({ item, onClose }: { item: EnterpriseNavItem; onClose: () => v
           ))}
         </div>
 
-        <div className="overflow-hidden rounded-[22px] border border-white/70 bg-white/82 shadow-[0_18px_48px_rgba(31,23,16,0.09)] backdrop-blur-[16px]">
+          <div className="ractysh-luxury-card overflow-hidden bg-white/82 backdrop-blur-[16px]">
           <div className="relative h-36 overflow-hidden bg-[#12090b]">
-            <img src={item.menu.image} alt="" className="h-full w-full object-cover opacity-88" />
+            <AnimatePresence mode="wait">
+              <motion.img
+                key={preview.image}
+                src={preview.image}
+                alt=""
+                initial={{ opacity: 0, scale: 1.04 }}
+                animate={{ opacity: 0.88, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.99 }}
+                transition={{ duration: 0.24, ease: "easeOut" }}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+            </AnimatePresence>
             <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(18,9,11,0.04),rgba(18,9,11,0.58))]" />
           </div>
           <div className="p-5">
-            <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[#8B1118]">{item.menu.eyebrow}</p>
-            <h3 className="mt-3 font-display text-[1.45rem] font-semibold leading-tight tracking-normal text-[#211b17]">
-              {item.menu.title}
-            </h3>
-            <p className="mt-3 text-[0.86rem] leading-6 text-[#625a53]">{item.menu.description}</p>
-            <Link
-              href={item.menu.ctaHref}
-              onClick={onClose}
-              className="mt-5 inline-flex items-center gap-2 text-[0.86rem] font-semibold text-[#8B1118] transition duration-300 hover:text-[#9a7428]"
-            >
-              {item.menu.ctaLabel}
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${preview.title}-${preview.ctaHref}`}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
+              >
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-[#8B1118]">{preview.eyebrow}</p>
+                <h3 className="mt-3 font-display text-[1.45rem] font-semibold leading-tight tracking-normal text-[#111111]">
+                  {preview.title}
+                </h3>
+                <p className="mt-3 text-[0.86rem] leading-6 text-[#4B5563]">{preview.description}</p>
+                {item.label === "Contact" && !hoveredPreview ? (
+                  <CompanyContactPanel mode="consultation" tone="transparent" className="mt-4 sm:grid-cols-1" />
+                ) : null}
+                <Link
+                  href={preview.ctaHref}
+                  onClick={onClose}
+                  className="mt-5 inline-flex cursor-pointer items-center gap-2 text-[0.86rem] font-semibold text-[#111111] transition-colors duration-200 ease-out hover:text-[#8B1118] focus-visible:text-[#8B1118] focus-visible:outline-none"
+                >
+                  {preview.ctaLabel}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>
@@ -607,7 +693,7 @@ function GlobalSearchOverlay({
           >
             <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(135deg,rgba(255,255,255,0.74),rgba(255,255,255,0.18)_45%,rgba(214,180,95,0.08))]" />
             <div className="relative flex h-[56px] items-center gap-3 border-b border-[#e9dfcc]/72 px-4">
-              <Search className="h-4 w-4 shrink-0 text-[#8B1118]" strokeWidth={2} />
+              <Search className="h-4 w-4 shrink-0 text-[#6A0008]" strokeWidth={2} />
               <input
                 ref={inputRef}
                 value={query}
@@ -620,7 +706,7 @@ function GlobalSearchOverlay({
                 type="button"
                 aria-label="Close search"
                 onClick={onClose}
-                className="shrink-0 rounded-md border border-[#e8ddca] bg-white/76 px-2 py-1 text-[11px] font-medium uppercase tracking-normal text-[#777777] shadow-sm transition duration-150 hover:border-[#d6b45f]/60 hover:bg-white hover:text-[#111111]"
+                className="shrink-0 rounded-md border border-[#e8ddca] bg-white/76 px-2 py-1 text-[11px] font-medium uppercase tracking-normal text-[#777777] shadow-sm transition duration-150 hover:border-[#C9A15A]/70 hover:bg-white hover:text-[#111111]"
               >
                 Esc
               </button>
@@ -641,11 +727,11 @@ function GlobalSearchOverlay({
                         onMouseEnter={() => onActiveChange(index)}
                         onClick={() => onNavigate(item.href)}
                         className={cn(
-                          "flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[14px] font-medium text-[#242424] transition-colors duration-150 hover:bg-[#f5efe5]",
+                          "flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[14px] font-medium text-[#242424] transition-colors duration-150 hover:bg-[#f7efe0]",
                           selected && "bg-[#f5efe5]"
                         )}
                       >
-                        <Icon className="h-4 w-4 shrink-0 text-[#8f7a4d]" strokeWidth={1.9} />
+                        <Icon className="h-4 w-4 shrink-0 text-[#8f6928]" strokeWidth={1.9} />
                         <span className="min-w-0 flex-1 truncate">{item.title}</span>
                         <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#b0b0b0]" strokeWidth={2} />
                       </button>
@@ -671,7 +757,7 @@ export function Navbar({ logoText, items }: NavbarProps) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [activeLabel, setActiveLabel] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [expandedMobile, setExpandedMobile] = useState<string | null>("Ecosystem");
+  const [expandedMobile, setExpandedMobile] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchActiveIndex, setSearchActiveIndex] = useState(0);
@@ -765,28 +851,10 @@ export function Navbar({ logoText, items }: NavbarProps) {
       const currentScroll = Math.max(window.scrollY, 0);
       const scrolled = currentScroll > 18;
       const insideHomeHero = pathname === "/" && currentScroll < getHeroEnd();
-      const navBackground = isLandscapePlanningRoute
-        ? scrolled
-          ? "rgba(255,252,246,0.94)"
-          : "rgba(255,252,246,0.86)"
-        : scrolled
-          ? "rgba(255,252,246,0.92)"
-          : "rgba(255,252,246,0.76)";
-      const navBorder = isLandscapePlanningRoute
-        ? scrolled
-          ? "rgba(198,164,91,0.34)"
-          : "rgba(198,164,91,0.24)"
-        : scrolled
-          ? "rgba(198,164,91,0.34)"
-          : "rgba(198,164,91,0.22)";
-      const navShadow = isLandscapePlanningRoute
-        ? scrolled
-          ? "0 18px 54px rgba(34,22,15,0.1), inset 0 -1px 0 rgba(255,255,255,0.5)"
-          : "0 10px 34px rgba(34,22,15,0.07), inset 0 -1px 0 rgba(255,255,255,0.44)"
-        : scrolled
-          ? "0 18px 54px rgba(34,22,15,0.09), inset 0 -1px 0 rgba(255,255,255,0.5)"
-          : "0 10px 34px rgba(34,22,15,0.06), inset 0 -1px 0 rgba(255,255,255,0.42)";
-      const navBlur = isLandscapePlanningRoute ? (scrolled ? "blur(22px)" : "blur(18px)") : scrolled ? "blur(22px)" : "blur(16px)";
+      const navBackground = "#FFFFFF";
+      const navBorder = "#ECECEC";
+      const navShadow = scrolled ? "0 2px 20px rgba(0,0,0,0.05)" : "none";
+      const navBlur = scrolled ? "blur(8px)" : "blur(0px)";
 
       gsap.to(header, {
         "--nav-bg": navBackground,
@@ -880,6 +948,7 @@ export function Navbar({ logoText, items }: NavbarProps) {
     };
 
     document.body.style.overflow = "hidden";
+    setExpandedMobile(null);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("resize", onResize);
 
@@ -950,9 +1019,7 @@ export function Navbar({ logoText, items }: NavbarProps) {
       ref={headerRef}
       className={cn(
         "fixed inset-x-0 top-0 z-[240] w-full isolate overflow-visible",
-        isLandscapePlanningRoute
-          ? "[--nav-bg:rgba(255,252,246,0.86)] [--nav-blur:blur(18px)] [--nav-border:rgba(198,164,91,0.24)] [--nav-shadow:0_10px_34px_rgba(34,22,15,0.07),inset_0_-1px_0_rgba(255,255,255,0.44)]"
-          : "[--nav-bg:rgba(255,252,246,0.76)] [--nav-blur:blur(16px)] [--nav-border:rgba(198,164,91,0.22)] [--nav-shadow:0_10px_34px_rgba(34,22,15,0.06),inset_0_-1px_0_rgba(255,255,255,0.42)]"
+        "[--nav-bg:#FFFFFF] [--nav-blur:blur(0px)] [--nav-border:#ECECEC] [--nav-shadow:none]"
       )}
       onMouseLeave={() => setActiveLabel(null)}
       style={{
@@ -987,7 +1054,7 @@ export function Navbar({ logoText, items }: NavbarProps) {
             aria-label="Ractysh home"
           >
             <BrandLogo size="nav" priority decorative className="translate-y-px" />
-            <span className="font-display text-[1.48rem] font-semibold leading-none tracking-normal text-[#211b17] md:text-[1.54rem]">
+            <span className="font-display text-[1.48rem] font-semibold leading-none tracking-normal text-[#111111] md:text-[1.54rem]">
               {brandName}
             </span>
           </Link>
@@ -1002,14 +1069,14 @@ export function Navbar({ logoText, items }: NavbarProps) {
                   <Link
                     href={item.href}
                     className={cn(
-                        "executive-nav-link group relative flex h-full items-center whitespace-nowrap px-1.5 !text-[0.875rem] !font-medium uppercase !leading-none !tracking-[0.08em] text-[#322b25] transition-[color,transform] duration-300 ease-out hover:-translate-y-px hover:text-[#8B1118] 2xl:px-2",
-                      (isActive || isOpen) && "text-[#7e171a]"
+                      "executive-nav-link group relative flex h-full items-center whitespace-nowrap bg-transparent px-1.5 !text-[0.875rem] !font-semibold uppercase !leading-none !tracking-[0] text-[#111111] shadow-none transition-[color,transform] duration-300 ease-out hover:-translate-y-px hover:bg-transparent hover:text-[#8B1118] 2xl:px-2",
+                      (isActive || isOpen) && "is-active text-[#8B1118]"
                     )}
                   >
                     {item.label}
                     <span
                       className={cn(
-                        "absolute bottom-[19px] left-1.5 right-1.5 h-px origin-center scale-x-0 bg-[linear-gradient(90deg,rgba(139,17,24,0.18),rgba(214,180,95,0.98),rgba(139,17,24,0.18))] shadow-[0_0_18px_rgba(214,180,95,0.28)] transition-transform duration-500 ease-out group-hover:scale-x-100 2xl:left-2 2xl:right-2",
+                        "absolute bottom-[19px] left-1.5 right-1.5 h-px origin-center scale-x-0 bg-[#8B1118] shadow-none transition-transform duration-300 ease-out group-hover:scale-x-100 2xl:left-2 2xl:right-2",
                         (isActive || isOpen) && "scale-x-100"
                       )}
                     />
@@ -1020,16 +1087,15 @@ export function Navbar({ logoText, items }: NavbarProps) {
           </nav>
 
           <div className="ml-auto hidden min-w-[13.25rem] items-center justify-end gap-2.5 xl:flex">
-            <span className="h-8 w-px bg-[linear-gradient(180deg,transparent,rgba(198,164,91,0.62),transparent)]" aria-hidden="true" />
+            <span className="h-8 w-px bg-transparent" aria-hidden="true" />
             {consultationNavItem ? (
               <Link
                 href={consultationNavItem.href}
-                className="executive-nav-cta group relative inline-flex min-h-10 items-center justify-center gap-1 overflow-hidden rounded-full border border-[#D6B45F]/60 bg-[#7B1016] px-3 !text-[0.875rem] !font-medium uppercase !leading-none !tracking-[0.08em] text-[#fff8eb] shadow-[0_14px_34px_rgba(123,16,22,0.24),0_0_22px_rgba(214,180,95,0.12),inset_0_1px_0_rgba(255,255,255,0.14)] transition duration-300 ease-out hover:-translate-y-0.5 hover:border-[#D6B45F]/90 hover:bg-[#8B1118] hover:text-[#f7dc95] hover:shadow-[0_20px_44px_rgba(123,16,22,0.3),0_0_34px_rgba(214,180,95,0.26),inset_0_1px_0_rgba(255,255,255,0.18)]"
+                className="executive-nav-cta group relative inline-flex min-h-10 items-center justify-center gap-1 overflow-hidden rounded-full border border-[#E2C68B]/60 bg-[#6A0008] px-3 !text-[0.875rem] !font-medium uppercase !leading-none !tracking-[0.08em] text-[#fffaf0] shadow-[0_14px_34px_rgba(106,0,8,0.24),0_0_22px_rgba(201,161,90,0.14),inset_0_1px_0_rgba(255,255,255,0.14)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-px hover:shadow-[0_18px_40px_rgba(106,0,8,0.28),0_0_26px_rgba(201,161,90,0.16),inset_0_1px_0_rgba(255,255,255,0.16)]"
                 onMouseEnter={() => setActiveLabel(null)}
               >
-                <span className="pointer-events-none absolute inset-[1px] rounded-full bg-[linear-gradient(135deg,rgba(255,244,205,0.18),transparent_40%,rgba(214,180,95,0.16))]" />
-                <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 skew-x-[-18deg] bg-[linear-gradient(90deg,transparent,rgba(247,220,149,0.26),transparent)] opacity-0 transition-all duration-700 ease-out group-hover:left-[118%] group-hover:opacity-100" />
-                <Sparkles className="relative h-3.5 w-3.5 text-[#d6b45f] transition duration-300 group-hover:rotate-12" strokeWidth={1.8} />
+                <span className="pointer-events-none absolute inset-[1px] rounded-full bg-[linear-gradient(135deg,rgba(255,244,205,0.18),transparent_40%,rgba(226,198,139,0.18))]" />
+                <Sparkles className="relative h-3.5 w-3.5 text-[#C9A15A]" strokeWidth={1.8} />
                 <span className="relative whitespace-nowrap">{consultationNavItem.label}</span>
               </Link>
             ) : null}
@@ -1039,7 +1105,7 @@ export function Navbar({ logoText, items }: NavbarProps) {
             <Link
               href="/book-consultation"
               aria-label="Book Consultation"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D6B45F]/60 bg-[#8B1118] text-[#d6b45f] shadow-[0_10px_26px_rgba(139,17,24,0.22)] transition duration-300 hover:border-[#D6B45F]/80 hover:bg-[#9d151d] hover:text-[#fff7e8]"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E2C68B]/60 bg-[#6A0008] text-[#C9A15A] shadow-[0_10px_26px_rgba(106,0,8,0.22)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-px hover:shadow-[0_14px_32px_rgba(106,0,8,0.28)]"
             >
               <Sparkles className="h-5 w-5" strokeWidth={1.8} />
             </Link>
@@ -1048,7 +1114,7 @@ export function Navbar({ logoText, items }: NavbarProps) {
               aria-label="Open menu"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#d9ceb6] bg-white/70 text-[#211b17] shadow-[0_10px_26px_rgba(34,22,15,0.08)] xl:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#ECECEC] bg-white text-[#111111] shadow-[0_10px_26px_rgba(0,0,0,0.06)] xl:hidden"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -1081,7 +1147,7 @@ export function Navbar({ logoText, items }: NavbarProps) {
               aria-modal="true"
               aria-label="Ractysh mobile navigation"
               onClick={(event) => event.stopPropagation()}
-              className="ml-auto flex h-dvh w-full max-w-[29rem] flex-col overflow-y-auto border-l border-[#e1d4bb] bg-[#fffbf3] p-5 text-[#211b17] shadow-[-28px_0_90px_rgba(22,14,9,0.22)]"
+              className="ml-auto flex h-dvh w-full max-w-[29rem] flex-col overflow-y-auto border-l border-[#E5E7EB] bg-white p-5 text-[#111111] shadow-[-28px_0_90px_rgba(17,17,17,0.16)]"
             >
               <div className="flex items-center justify-between gap-4">
                 <Link
@@ -1097,49 +1163,24 @@ export function Navbar({ logoText, items }: NavbarProps) {
                   type="button"
                   aria-label="Close menu"
                   onClick={() => setMobileOpen(false)}
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e1d4bb] bg-white text-[#211b17]"
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5E7EB] bg-white text-[#111111]"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <div className="mt-6 rounded-[22px] border border-[#e7dbc4] bg-[#f7efe0] p-4">
-                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.2em] text-[#8B1118]">Ractysh Enterprise</p>
-                <p className="mt-2 text-[1.08rem] font-semibold leading-snug text-[#211b17]">
-                  Architecture, construction, real estate, trade and OTC exchange in one premium ecosystem.
-                </p>
-              </div>
-
-              <div className="mt-5 space-y-2">
-                {navItems.map((item) => {
-                  if (item.variant === "cta") {
-                    return (
-                      <Link
-                        key={item.label}
-                        href={item.href}
-                        onClick={() => setMobileOpen(false)}
-                        className="group relative flex min-h-[3.7rem] items-center justify-between overflow-hidden rounded-[18px] border border-[#D6B45F]/55 bg-[#8B1118] px-4 text-left text-[0.95rem] font-semibold text-[#fff7e8] shadow-[0_16px_34px_rgba(139,17,24,0.22),inset_0_1px_0_rgba(255,255,255,0.14)] transition duration-300 hover:border-[#D6B45F]/80 hover:bg-[#9d151d] hover:text-[#f7dc95]"
-                      >
-                        <span className="pointer-events-none absolute inset-[1px] rounded-[17px] bg-[linear-gradient(135deg,rgba(255,244,205,0.16),transparent_42%,rgba(214,180,95,0.14))]" />
-                        <span className="relative flex items-center gap-2">
-                          <Sparkles className="h-4 w-4 text-[#d6b45f] transition duration-300 group-hover:rotate-12" strokeWidth={1.8} />
-                          {item.label}
-                        </span>
-                        <ArrowUpRight className="relative h-4 w-4 text-[#d6b45f]" />
-                      </Link>
-                    );
-                  }
-
+              <div className="mt-7 space-y-2">
+                {primaryNavItems.map((item) => {
                   if (!item.menu) return null;
 
                   const expanded = expandedMobile === item.label;
 
                   return (
-                    <div key={item.label} className="overflow-hidden rounded-[18px] border border-[#e5d8c1] bg-white/82">
+                    <div key={item.label} className="overflow-hidden border-b border-[#E5E7EB] bg-transparent">
                       <button
                         type="button"
                         onClick={() => setExpandedMobile(expanded ? null : item.label)}
-                        className="flex min-h-[3.7rem] w-full items-center justify-between gap-3 px-4 text-left text-[1rem] font-semibold"
+                        className="flex min-h-[3.7rem] w-full items-center justify-between gap-3 bg-transparent px-0 text-left text-[1rem] font-semibold text-[#111111] transition-colors duration-300 hover:text-[#8B1118]"
                       >
                         {item.label}
                         <ChevronDown className={cn("h-4 w-4 text-[#8B1118] transition duration-300", expanded && "rotate-180")} />
@@ -1151,10 +1192,10 @@ export function Navbar({ logoText, items }: NavbarProps) {
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
                             transition={{ duration: 0.28, ease }}
-                            className="overflow-hidden border-t border-[#efe5d3]"
+                            className="overflow-hidden border-t border-[#E5E7EB]"
                           >
-                            <div className="space-y-1 px-3 py-3">
-                              {item.menu.columns.flatMap((column) => column.links).slice(0, 5).map((link) => {
+                            <div className="space-y-1 py-3">
+                              {item.menu.columns.flatMap((column) => column.links).map((link) => {
                                 const Icon = link.Icon;
 
                                 return (
@@ -1162,14 +1203,14 @@ export function Navbar({ logoText, items }: NavbarProps) {
                                     key={`${item.label}-${link.label}`}
                                     href={link.href}
                                     onClick={() => setMobileOpen(false)}
-                                    className="flex items-start gap-3 rounded-[14px] px-3 py-3 transition duration-300 hover:bg-[#8B1118]/[0.045]"
+                                    className="flex items-start gap-3 rounded-none bg-transparent px-0 py-3 text-[#111111] transition-colors duration-300 hover:bg-transparent hover:text-[#8B1118]"
                                   >
-                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[11px] border border-[#e1d4bb] bg-[#fbf5ea] text-[#8B1118]">
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-none border-0 bg-transparent text-[#8B1118]">
                                       <Icon className="h-4 w-4" />
                                     </span>
                                     <span>
                                       <span className="block text-[0.92rem] font-semibold">{link.label}</span>
-                                      <span className="mt-1 block text-[0.78rem] leading-5 text-[#746a60]">{link.description}</span>
+                                      <span className="mt-1 block text-[0.78rem] leading-5 text-[#6B7280]">{link.description}</span>
                                     </span>
                                   </Link>
                                 );
@@ -1190,6 +1231,31 @@ export function Navbar({ logoText, items }: NavbarProps) {
                   );
                 })}
               </div>
+
+              {consultationNavItem ? (
+                <div className="mt-7 border-t border-[#E5E7EB] pt-5">
+                  <Link
+                    href={consultationNavItem.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="group relative flex min-h-[3.95rem] w-full items-center justify-between overflow-hidden rounded-[8px] border border-[#E2C68B]/70 bg-[#6A0008] px-4 text-left text-[0.98rem] font-semibold uppercase tracking-[0.08em] text-[#fffaf0] shadow-[0_18px_42px_rgba(106,0,8,0.28),0_0_28px_rgba(201,161,90,0.16),inset_0_1px_0_rgba(255,255,255,0.16)] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-px hover:shadow-[0_22px_52px_rgba(106,0,8,0.34),0_0_36px_rgba(201,161,90,0.22),inset_0_1px_0_rgba(255,255,255,0.2)]"
+                  >
+                    <span className="pointer-events-none absolute inset-[1px] rounded-[7px] bg-[linear-gradient(135deg,rgba(255,244,205,0.2),transparent_40%,rgba(214,180,95,0.18))]" />
+                    <span className="relative flex items-center gap-2.5">
+                      <Sparkles className="h-4 w-4 text-[#C9A15A]" strokeWidth={1.8} />
+                      {consultationNavItem.label}
+                    </span>
+                    <ArrowUpRight className="relative h-4 w-4 text-[#C9A15A]" />
+                  </Link>
+                </div>
+              ) : null}
+
+              <section className="mt-7 border-t border-[#E5E7EB] pt-5" aria-label="Company information">
+                <p className="text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-[#8B1118]">Company Information</p>
+                <CompanyContactPanel mode="company" tone="transparent" className="mt-4 sm:grid-cols-1" />
+                <p className="mt-4 rounded-[8px] border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[0.92rem] font-medium leading-7 text-[#4B5563]">
+                  Architecture, Construction, Real Estate, Trade and OTC Exchange in one premium ecosystem.
+                </p>
+              </section>
             </motion.aside>
           </motion.div>
         ) : null}

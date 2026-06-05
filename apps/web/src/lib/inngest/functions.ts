@@ -1,8 +1,11 @@
 import { inngest } from "@/lib/inngest/client";
 
 export const scoreConsultationLead = inngest.createFunction(
-  { id: "score-consultation-lead", name: "Score consultation lead" },
-  { event: "consultation/submitted" },
+  {
+    id: "score-consultation-lead",
+    name: "Score consultation lead",
+    triggers: [{ event: "consultation/submitted" }]
+  },
   async ({ event, step }) => {
     const score = await step.run("calculate lead score", () => {
       const payload = event.data as Record<string, unknown>;
@@ -19,8 +22,11 @@ export const scoreConsultationLead = inngest.createFunction(
 );
 
 export const publishScheduledContent = inngest.createFunction(
-  { id: "publish-scheduled-content", name: "Publish scheduled content" },
-  { event: "content/scheduled.publish" },
+  {
+    id: "publish-scheduled-content",
+    name: "Publish scheduled content",
+    triggers: [{ event: "content/scheduled.publish" }]
+  },
   async ({ event, step }) => {
     await step.sleep("settle editorial queue", "5s");
 
@@ -33,8 +39,11 @@ export const publishScheduledContent = inngest.createFunction(
 );
 
 export const syncAnalyticsReports = inngest.createFunction(
-  { id: "sync-analytics-reports", name: "Sync analytics reports" },
-  { cron: "0 */6 * * *" },
+  {
+    id: "sync-analytics-reports",
+    name: "Sync analytics reports",
+    triggers: [{ cron: "0 */6 * * *" }]
+  },
   async ({ step }) => {
     return step.run("collect configured provider statuses", () => ({
       providers: ["posthog", "sentry", "vercel", "better-stack", "lighthouse"],
@@ -43,4 +52,4 @@ export const syncAnalyticsReports = inngest.createFunction(
   }
 );
 
-export const adminInngestFunctions = [scoreConsultationLead, publishScheduledContent, syncAnalyticsReports];
+export const websiteInngestFunctions = [scoreConsultationLead, publishScheduledContent, syncAnalyticsReports];

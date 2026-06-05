@@ -17,19 +17,23 @@ export interface EmailDeliveryInput {
 
 export interface EmailDeliveryResult {
   sent: boolean;
+  queued?: boolean;
+  recipients?: string[];
+  originalRecipient?: string;
+  redirected?: boolean;
   skipped?: boolean;
   error?: string;
   sentAt?: string;
   id?: string;
 }
 
-export function parseEmailList(value: string | undefined, fallback: string): string[] {
-  const parsed = (value || fallback)
+export function parseEmailList(value: string | undefined, fallback?: string): string[] {
+  const parsed = (value || fallback || "")
     .split(",")
     .map((recipient) => recipient.trim())
     .filter((recipient) => emailPattern.test(recipient));
 
-  return [...new Set(parsed.length ? parsed : [fallback])];
+  return [...new Set(parsed)];
 }
 
 function isRetryable(statusCode: number | null | undefined): boolean {

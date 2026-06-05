@@ -72,7 +72,7 @@ const achievementMilestones: AchievementMilestone[] = [
   {
     year: "2024",
     title: "Real Estate and Export-Import Operations",
-    description: "Advanced asset positioning, trade coordination and monitored cargo pathways for secure enterprise movement.",
+    description: "Advanced asset positioning, trade coordination and monitored shipment pathways for secure enterprise movement.",
     signal: "Trade rail",
     Icon: Globe2
   },

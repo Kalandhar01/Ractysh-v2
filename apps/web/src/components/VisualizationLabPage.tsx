@@ -136,7 +136,7 @@ const darkEyebrowClass = "font-manrope text-[0.72rem] font-semibold uppercase tr
 const bodyClass = "font-manrope text-[1rem] leading-[1.8] text-[#665a4b] sm:text-[1.06rem]";
 
 function headingClass(className = "") {
-  return `font-cormorant font-semibold leading-[0.95] tracking-[-0.03em] ${className}`;
+  return `font-display font-semibold leading-[0.95] tracking-[-0.03em] ${className}`;
 }
 
 function HeroShowcase({ reducedMotion }: { reducedMotion: boolean }) {

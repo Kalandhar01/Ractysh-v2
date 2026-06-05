@@ -1,14 +1,8 @@
 import { fallbackContent } from "@/data/fallbackContent";
-import type {
-  ConsultationRequest,
-  ConsultationStatus,
-  SiteContent,
-  WorkflowAdminAction,
-  WorkflowStageKey,
-  WorkflowStageStatus
-} from "@/lib/types";
+import type { ConsultationRequest, SiteContent } from "@/lib/types";
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+export const INTERNAL_API_URL = process.env.INTERNAL_API_URL || API_URL;
 
 export class ApiRequestError extends Error {
   constructor(
@@ -22,6 +16,87 @@ export class ApiRequestError extends Error {
 
 function clientAwareApiUrl(): string {
   return typeof window === "undefined" ? API_URL : "";
+}
+
+function serverApiUrl(): string {
+  return typeof window === "undefined" ? INTERNAL_API_URL : API_URL;
+}
+
+export interface NewsletterSummary {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content?: string;
+  coverImage: string;
+  category: string;
+  author: string;
+  featured: boolean;
+  status: "draft" | "scheduled" | "published" | "archived";
+  publishDate: string | null;
+  tags: string[];
+  readTime: string;
+  views: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ExecutiveIntelligencePayload {
+  featured: NewsletterSummary | null;
+  latest: NewsletterSummary | null;
+  recentIssues: NewsletterSummary[];
+  trending: NewsletterSummary | null;
+  ticker: Array<{
+    label: string;
+    title: string;
+    category: string;
+    slug: string;
+  }>;
+  metrics: {
+    subscriberCount: number;
+    issueCount: number;
+    recentPublication: string | null;
+  };
+}
+
+export interface BlogSummary {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string;
+  content?: string;
+  coverImage: string;
+  coverImageAlt: string | null;
+  imageMetadata: Record<string, unknown> | null;
+  author: string;
+  category: string;
+  tags: string[];
+  featured: boolean;
+  status: "draft" | "scheduled" | "published" | "archived";
+  publishedAt: string | null;
+  readTime: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  canonicalUrl: string | null;
+  views: number;
+  likes: number;
+  relatedSlugs: string[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BlogListPayload {
+  blogs: BlogSummary[];
+  featured: BlogSummary | null;
+  latest: BlogSummary[];
+  recentInsights: BlogSummary[];
+  categories: string[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 function mergeById<T extends { id: string }>(contentItems: T[] | undefined, fallbackItems: T[]): T[] {
@@ -67,7 +142,7 @@ function normalizeSiteContent(payload: Partial<SiteContent> | null | undefined):
     projects: content.projects?.length ? content.projects : fallbackContent.projects,
     stats: content.stats?.length ? content.stats : fallbackContent.stats,
     testimonials: content.testimonials?.length ? content.testimonials : fallbackContent.testimonials,
-    blogs: content.blogs?.length ? content.blogs : fallbackContent.blogs,
+    blogs: content.blogs?.length ? content.blogs : [],
     founder: content.founder || fallbackContent.founder,
     directors: content.directors?.length ? content.directors : fallbackContent.directors,
     businessDivisions: mergeById(content.businessDivisions, fallbackContent.businessDivisions),
@@ -130,52 +205,86 @@ export async function getSiteContent(): Promise<SiteContent> {
   }
 }
 
-export async function loginAdmin(email: string, password: string): Promise<{ token: string }> {
-  const response = await fetch(`${API_URL}/api/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password })
-  });
+export async function getExecutiveIntelligence(): Promise<ExecutiveIntelligencePayload | null> {
+  try {
+    const response = await fetch(`${serverApiUrl()}/api/newsletters?limit=6`, {
+      cache: "no-store",
+      next: { revalidate: 0 }
+    });
 
-  if (!response.ok) {
-    throw new Error("Invalid credentials");
+    if (!response.ok) return null;
+    return (await response.json()) as ExecutiveIntelligencePayload;
+  } catch {
+    return null;
   }
-
-  return response.json() as Promise<{ token: string }>;
 }
 
-export async function saveSiteContent(content: SiteContent, token: string): Promise<SiteContent> {
-  const response = await fetch(`${API_URL}/api/site`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(content)
-  });
+export async function getNewsletterBySlug(slug: string): Promise<NewsletterSummary | null> {
+  try {
+    const response = await fetch(`${serverApiUrl()}/api/newsletters/${encodeURIComponent(slug)}`, {
+      cache: "no-store",
+      next: { revalidate: 0 }
+    });
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Unable to save content" }));
-    throw new Error(error.message || "Unable to save content");
+    if (!response.ok) return null;
+    return (await response.json()) as NewsletterSummary;
+  } catch {
+    return null;
   }
-
-  return response.json() as Promise<SiteContent>;
 }
 
-export async function getConsultations(token: string): Promise<ConsultationRequest[]> {
-  const response = await fetch(`${API_URL}/api/consultations`, {
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
-    cache: "no-store"
-  });
+function blogQuery(params: { page?: number; limit?: number; search?: string; category?: string } = {}) {
+  const searchParams = new URLSearchParams();
+  if (params.page) searchParams.set("page", String(params.page));
+  if (params.limit) searchParams.set("limit", String(params.limit));
+  if (params.search?.trim()) searchParams.set("search", params.search.trim());
+  if (params.category?.trim()) searchParams.set("category", params.category.trim());
+  const query = searchParams.toString();
+  return query ? `?${query}` : "";
+}
 
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Unable to load demo requests" }));
-    throw new Error(error.message || "Unable to load demo requests");
+export async function getBlogIndex(params: { page?: number; limit?: number; search?: string; category?: string } = {}): Promise<BlogListPayload | null> {
+  try {
+    const response = await fetch(`${serverApiUrl()}/api/blogs${blogQuery(params)}`, {
+      cache: "no-store",
+      next: { revalidate: 0 }
+    });
+
+    if (!response.ok) return null;
+    return (await response.json()) as BlogListPayload;
+  } catch {
+    return null;
   }
+}
 
-  return response.json() as Promise<ConsultationRequest[]>;
+export async function getBlogBySlug(slug: string, options: { trackView?: boolean } = {}): Promise<BlogSummary | null> {
+  try {
+    const trackQuery = options.trackView === false ? "?trackView=0" : "";
+    const response = await fetch(`${serverApiUrl()}/api/blogs/${encodeURIComponent(slug)}${trackQuery}`, {
+      cache: "no-store",
+      next: { revalidate: 0 }
+    });
+
+    if (!response.ok) return null;
+    return (await response.json()) as BlogSummary;
+  } catch {
+    return null;
+  }
+}
+
+export async function getLatestBlogs(limit = 6): Promise<BlogSummary[]> {
+  try {
+    const response = await fetch(`${serverApiUrl()}/api/blogs/latest?limit=${limit}`, {
+      cache: "no-store",
+      next: { revalidate: 0 }
+    });
+
+    if (!response.ok) return [];
+    const payload = (await response.json()) as { blogs: BlogSummary[] };
+    return payload.blogs || [];
+  } catch {
+    return [];
+  }
 }
 
 export async function getConsultationWorkflow(id: string, trackingToken: string): Promise<ConsultationRequest> {
@@ -190,81 +299,6 @@ export async function getConsultationWorkflow(id: string, trackingToken: string)
   if (!response.ok) {
     const error = await response.json().catch(() => ({ message: "Unable to load demo workflow" }));
     throw new ApiRequestError(error.message || "Unable to load demo workflow", response.status);
-  }
-
-  return response.json() as Promise<ConsultationRequest>;
-}
-
-export async function updateConsultationStatus(
-  id: string,
-  status: ConsultationStatus,
-  token: string
-): Promise<ConsultationRequest> {
-  const response = await fetch(`${API_URL}/api/consultations/${id}/status`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify({ status })
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Unable to update demo request" }));
-    throw new Error(error.message || "Unable to update demo request");
-  }
-
-  return response.json() as Promise<ConsultationRequest>;
-}
-
-export async function updateConsultationWorkflowStage(
-  id: string,
-  stageKey: WorkflowStageKey,
-  payload: {
-    action: WorkflowAdminAction;
-    status?: WorkflowStageStatus;
-    stateLabel?: string;
-    notes?: string;
-  },
-  token: string
-): Promise<ConsultationRequest> {
-  const response = await fetch(`${API_URL}/api/consultations/${id}/workflow/${stageKey}`, {
-    method: "PATCH",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(payload)
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Unable to update workflow stage" }));
-    throw new Error(error.message || "Unable to update workflow stage");
-  }
-
-  return response.json() as Promise<ConsultationRequest>;
-}
-
-export async function uploadConsultationResponseDocuments(
-  id: string,
-  stageKey: WorkflowStageKey,
-  files: FileList,
-  token: string
-): Promise<ConsultationRequest> {
-  const formData = new FormData();
-  Array.from(files).forEach((file) => formData.append("responseDocuments", file));
-
-  const response = await fetch(`${API_URL}/api/consultations/${id}/workflow/${stageKey}/documents`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`
-    },
-    body: formData
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: "Unable to upload response documents" }));
-    throw new Error(error.message || "Unable to upload response documents");
   }
 
   return response.json() as Promise<ConsultationRequest>;

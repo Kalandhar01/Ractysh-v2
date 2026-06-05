@@ -290,7 +290,6 @@ export type WorkflowStageKey =
   | "execution_planning"
   | "project_kickoff";
 export type WorkflowStageStatus = "locked" | "active" | "waiting" | "completed" | "rejected";
-export type WorkflowAdminAction = "approve" | "reject" | "move_next" | "add_note" | "update_status";
 
 export interface ConsultationAttachment {
   id?: string;
@@ -314,7 +313,6 @@ export interface ConsultationWorkflowStage {
   position: number;
   status: WorkflowStageStatus;
   stateLabel: string;
-  adminNotes?: string;
   startedAt?: string;
   unlockedAt?: string;
   completedAt?: string;
@@ -349,20 +347,6 @@ export interface StatusHistoryRecord {
   createdAt: string;
 }
 
-export interface AdminActionRecord {
-  id: string;
-  consultationId: string;
-  stageId?: string;
-  stageKey?: WorkflowStageKey;
-  action: string;
-  statusBefore?: string;
-  statusAfter?: string;
-  notes?: string;
-  adminId?: string;
-  adminEmail?: string;
-  createdAt: string;
-}
-
 export interface ConsultationRequest {
   _id: string;
   id: string;
@@ -381,7 +365,6 @@ export interface ConsultationRequest {
   workflowStages: ConsultationWorkflowStage[];
   logs: WorkflowLogRecord[];
   statusHistory: StatusHistoryRecord[];
-  adminActions: AdminActionRecord[];
   currentStageKey: WorkflowStageKey;
   status: ConsultationStatus;
   source: string;

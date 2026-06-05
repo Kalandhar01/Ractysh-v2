@@ -24,13 +24,13 @@ const divisionConfig = {
     phase: "Phase 01 in development.",
     heading: ["Global trade", "operations ecosystem."],
     subtext:
-      "Import, export, enterprise logistics and cross-border commerce systems are currently being expanded into a dedicated operational platform.",
+      "Import, export, supplier network management and cross-border commerce systems are currently being expanded into a dedicated operational platform.",
     ctaLabel: "Notify Me",
     Icon: Globe2,
     image: "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=82",
     visualTitle: "Global route grid",
     visualMeta: "Trade operations layer",
-    signals: ["Cargo route", "Port window", "Supplier sync", "Logistics line"],
+    signals: ["Supplier lane", "Port window", "Supplier sync", "Trade line"],
     metrics: [
       ["Trade routes", "Structured"],
       ["Network state", "Preparing"],

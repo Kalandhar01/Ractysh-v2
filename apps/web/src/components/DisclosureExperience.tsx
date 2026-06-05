@@ -17,7 +17,7 @@ const disclosureSections: LegalEditorialSection[] = [
     id: "dependencies",
     title: "Project Dependencies",
     body:
-      "Architecture, construction, real estate, export-import and OTC exchange workflows may depend on site conditions, authority approvals, specialist consultants, vendors, logistics partners, documentation readiness, counterparty suitability and third-party timelines that sit outside a single published page."
+      "Architecture, Construction, Real Estate, Export-Import and OTC Exchange workflows may depend on site conditions, authority approvals, specialist consultants, vendors, trade partners, documentation readiness, counterparty suitability and third-party timelines that sit outside a single published page."
   },
   {
     id: "estimates",
@@ -35,7 +35,7 @@ const disclosureSections: LegalEditorialSection[] = [
     id: "third-party",
     title: "Third-Party Coordination",
     body:
-      "Ractysh may coordinate with external vendors, consultants, logistics providers, technology platforms and approval bodies. Their services, timelines, licensing standards and operational availability remain governed by their own controls and obligations."
+      "Ractysh may coordinate with external vendors, consultants, trade support providers, technology platforms and approval bodies. Their services, timelines, licensing standards and operational availability remain governed by their own controls and obligations."
   },
   {
     id: "accuracy",

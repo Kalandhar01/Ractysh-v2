@@ -230,12 +230,12 @@ export const enterprisePillars: EnterprisePillar[] = [
     imageAlt: "Global shipping port with containers and cranes",
     headline: ["Export and import", "operations for", "enterprise movement."],
     summary:
-      "Supplier coordination, cargo planning, document readiness and logistics visibility for businesses moving goods across regions.",
+      "Supplier coordination, document readiness and market access support for businesses moving goods across regions.",
     overviewTitle: "Global trade handled as an operating system.",
     overview:
-      "The Export & Import Division supports commercial movement with structured supplier coordination, route planning, cargo status, documentation discipline and reporting. It can serve external trade clients or strengthen Ractysh construction and real estate procurement.",
+      "The Export & Import Division supports commercial movement with structured supplier coordination, route planning, shipment status, documentation discipline and reporting. It can serve external trade clients or strengthen Ractysh construction and real estate delivery.",
     businessValue:
-      "Clients get calmer movement visibility, stronger document readiness and a single coordination layer across suppliers, logistics partners and business stakeholders.",
+      "Clients get calmer movement visibility, stronger document readiness and a single coordination layer across suppliers, trade partners and business stakeholders.",
     metrics: [
       { label: "Network", value: "Global" },
       { label: "Documents", value: "Controlled" },
@@ -244,10 +244,10 @@ export const enterprisePillars: EnterprisePillar[] = [
     capabilities: [
       {
         title: "Supplier coordination",
-        body: "Vendor readiness, commercial expectations and product movement organized before logistics pressure rises."
+        body: "Vendor readiness, commercial expectations and product movement organized before trade pressure rises."
       },
       {
-        title: "Cargo and route planning",
+        title: "Supplier lane planning",
         body: "Freight lanes, dispatch windows, inland movement and handover checkpoints structured with operational visibility."
       },
       {
@@ -263,7 +263,7 @@ export const enterprisePillars: EnterprisePillar[] = [
       { label: "01", title: "Trade requirement", body: "Commodity, origin, destination, timing, quantity and commercial priority are clarified." },
       { label: "02", title: "Partner alignment", body: "Suppliers, freight partners and route options are reviewed around the operating goal." },
       { label: "03", title: "Document control", body: "Trade documents and status checkpoints are prepared before critical movement windows." },
-      { label: "04", title: "Logistics sync", body: "Cargo movement, handover and executive updates are coordinated through one rhythm." }
+      { label: "04", title: "Trade sync", body: "Shipment movement, handover and executive updates are coordinated through one rhythm." }
     ],
     consultation: {
       title: "Export & import consultation path",
@@ -271,11 +271,11 @@ export const enterprisePillars: EnterprisePillar[] = [
     },
     ecosystemConnection: [
       { title: "Supports construction", body: "Imported materials, equipment and fixtures can be coordinated around project schedules." },
-      { title: "Improves real estate delivery", body: "Premium finishes and specialist supply chains can support property differentiation." },
+      { title: "Improves real estate delivery", body: "Premium finishes and specialist supplier networks can support property differentiation." },
       { title: "Feeds OTC confidence", body: "Documented commercial movement improves private counterparty diligence." }
     ],
     visualNodes: ["Source", "Verify", "Move", "Report"],
-    tags: ["Global trade", "Supplier coordination", "Cargo routes", "Documentation"]
+    tags: ["Global trade", "Supplier coordination", "Trade documentation", "Market access"]
   },
   {
     key: "otc-exchange",

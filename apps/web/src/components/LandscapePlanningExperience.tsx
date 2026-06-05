@@ -6,6 +6,7 @@ import { motion, type MotionValue, useMotionValue, useReducedMotion, useSpring, 
 import { gsap } from "gsap";
 import { ArrowRight, Leaf, Map, SunMedium, Trees } from "lucide-react";
 import Link from "next/link";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
 import { ServiceRequestCTA } from "@/components/ServiceRequestCTA";
 
@@ -438,6 +439,7 @@ function LandscapeCTA() {
             <Map className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>
+        <CompanyContactPanel mode="consultation" tone="transparent" compact className="mx-auto mt-6 max-w-4xl" />
       </div>
     </section>
   );

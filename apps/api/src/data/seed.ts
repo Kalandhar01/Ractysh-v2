@@ -77,16 +77,16 @@ export const seedContent: SiteContent = {
       legalName: "Ractysh Import & Export Pvt Ltd",
       summary:
         "Global import, export and enterprise trade coordination systems designed for modern commercial operations.",
-      services: ["Import & Export Operations", "Global Trade Coordination", "Enterprise Logistics", "Cross-Border Commerce"],
+      services: ["Import & Export Operations", "Global Trade Coordination", "Supplier Network Management", "Cross-Border Commerce"],
       metric: "Global trade"
     }
   ],
   services: [
     {
       title: "Import & Export",
-      description: "Enterprise-grade import, export and international logistics coordination for modern business ecosystems.",
+      description: "Enterprise-grade import, export and international trade coordination for modern business ecosystems.",
       company: "Ractysh Import & Export",
-      tags: ["Global Trade", "Logistics", "Supply Infrastructure"]
+      tags: ["Global Trade", "Trade Documentation", "Supplier Network"]
     },
     {
       title: "Signature Architecture",
@@ -114,9 +114,9 @@ export const seedContent: SiteContent = {
     },
     {
       title: "Global Trade Coordination",
-      description: "Cross-border commerce, cargo planning and supplier coordination handled through one enterprise layer.",
+      description: "Cross-border commerce, trade planning and supplier coordination handled through one enterprise layer.",
       company: "Ractysh Import & Export",
-      tags: ["Cross-Border Commerce", "Cargo Routes"]
+      tags: ["Cross-Border Commerce", "Supplier Network"]
     }
   ],
   projects: [
@@ -124,13 +124,13 @@ export const seedContent: SiteContent = {
       title: "Global Trade Coordination Suite",
       category: "Import & Export Operations",
       location: "Global",
-      summary: "A structured operating environment for cargo routes, supplier coordination and trade documentation.",
+      summary: "A structured operating environment for supplier networks, cross-border commerce and trade documentation.",
       year: "2026"
     },
     {
       title: "Luxury Villa Design System",
       category: "Architecture",
-      location: "South India",
+      location: "Coimbatore • Palani • Dindigul",
       summary: "Architecture, interiors, landscape and visualization unified into one premium design language.",
       year: "2026"
     },
@@ -168,26 +168,7 @@ export const seedContent: SiteContent = {
       role: "Strategic client"
     }
   ],
-  blogs: [
-    {
-      title: "Why premium infrastructure needs a single accountable delivery system",
-      category: "Infrastructure",
-      excerpt: "A practical look at how turnkey models reduce ambiguity in high-value projects.",
-      date: "2026-05-01"
-    },
-    {
-      title: "Design intelligence as a business advantage",
-      category: "Design",
-      excerpt: "How architecture, visualization and planning improve decision velocity.",
-      date: "2026-04-18"
-    },
-    {
-      title: "Operational trust in global trade coordination",
-      category: "Import & Export",
-      excerpt: "A framework for clear, documented and high-confidence international logistics workflows.",
-      date: "2026-04-04"
-    }
-  ],
+  blogs: [],
   sections: [
     { id: "hero", label: "Hero", visible: true, order: 1 },
     { id: "frameworks", label: "Frameworks We Support", visible: false, order: 2 },
@@ -208,8 +189,7 @@ export const seedContent: SiteContent = {
     links: [
       { label: "Company Stage", href: "#frameworks" },
       { label: "Solutions", href: "#solutions" },
-      { label: "Resources", href: "#faq" },
-      { label: "Admin", href: "/admin" }
+      { label: "Resources", href: "#faq" }
     ]
   },
   updatedAt: new Date().toISOString()

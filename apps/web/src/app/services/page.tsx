@@ -6,7 +6,7 @@ import { ServicesClient } from "./ServicesClient";
 export const metadata: Metadata = {
   title: "Premium Services | Ractysh Group",
   description:
-    "Ractysh premium services across Architecture, Construction, Real Estate, Export & Import and OTC Exchange."
+    "Ractysh professional service offerings across Architecture, Construction, Real Estate, Import & Export and OTC Exchange."
 };
 
 export default async function ServicesPage() {

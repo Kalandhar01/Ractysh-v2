@@ -13,6 +13,7 @@ import {
   type LucideIcon
 } from "lucide-react";
 import Link from "next/link";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import { ServiceRequestCTA } from "@/components/ServiceRequestCTA";
 import { enterprisePillars, type EnterprisePillarKey } from "@/data/enterprisePillars";
 
@@ -50,7 +51,7 @@ const ecosystemFlow = [
   {
     label: "Export & Import",
     title: "Materials, products and trade movement are coordinated",
-    body: "Export and import operations support suppliers, cargo routes, documentation and logistics visibility."
+    body: "Export and import operations support suppliers, procurement, documentation and trade visibility."
   },
   {
     label: "OTC Exchange",
@@ -130,6 +131,7 @@ export function FivePillarEcosystemPage() {
               </Link>
               <ServiceRequestCTA showLabel={false} />
             </motion.div>
+            <CompanyContactPanel mode="consultation" tone="transparent" compact className="mt-6 max-w-4xl" />
           </div>
 
           <motion.div
@@ -324,12 +326,13 @@ export function FivePillarEcosystemPage() {
             <p className="mt-5 text-[1rem] leading-8 text-[#62564d]">
               The consultation path starts at group level, then routes the mandate to the right pillar or a combined
               stack of pillars. A real estate project may need architecture and construction. A construction program may
-              need export-import sourcing. A private asset conversation may require OTC exchange coordination.
+              need Export-Import sourcing. A private asset conversation may require OTC Exchange coordination.
             </p>
             <Link href="/book-consultation" className="premium-cta group mt-8">
               Book Group Consultation
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </Link>
+            <CompanyContactPanel mode="consultation" tone="transparent" compact className="mt-6 max-w-4xl" />
           </motion.div>
 
           <motion.div
@@ -344,7 +347,7 @@ export function FivePillarEcosystemPage() {
               {[
                 "A single premium brand for diverse business conversations.",
                 "Specialized division pages with independent identity and capability depth.",
-                "A connected workflow across design, delivery, assets, trade and private exchange.",
+                "A connected workflow across design, delivery, assets, Trade and Private Exchange.",
                 "Clearer storytelling for clients, investors, counterparties and development partners."
               ].map((item) => (
                 <div key={item} className="flex gap-3 rounded-[8px] border border-white/10 bg-white/[0.06] p-4">

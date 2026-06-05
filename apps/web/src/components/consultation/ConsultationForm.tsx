@@ -6,31 +6,29 @@ import { AlertTriangle, FileUp, Loader2, Monitor, PhoneCall, Send, UploadCloud }
 import { useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import { Button } from "@/components/ui/button";
 import { PremiumSelect } from "@/components/ui/PremiumSelect";
 import type { ConsultationRequest } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const serviceTypes = [
-  "Architecture Division",
-  "Construction Division",
-  "Real Estate Division",
-  "Export & Import Division",
-  "OTC Exchange Division",
-  "Interior Design",
-  "Turnkey Projects",
-  "Enterprise Advisory"
+  "Architecture & Design",
+  "Construction & Infrastructure",
+  "Real Estate",
+  "Import & Export",
+  "OTC Exchange"
 ] as const;
 
 const consultationTypes = ["Virtual Meeting", "Office Consultation", "Site Visit"] as const;
 
 const budgetRanges = [
   "Strategic advisory only",
-  "Under $100K",
-  "$100K - $500K",
-  "$500K - $2M",
-  "$2M - $10M",
-  "$10M+ enterprise program"
+  "Under INR 10 lakh",
+  "INR 10 lakh - INR 50 lakh",
+  "INR 50 lakh - INR 2 crore",
+  "INR 2 crore - INR 10 crore",
+  "INR 10 crore+ enterprise program"
 ];
 
 const projectTimelines = ["Immediate", "30 - 60 days", "This quarter", "3 - 6 months", "6+ months", "Exploratory"];
@@ -134,6 +132,12 @@ type SubmissionResult = {
   issues?: ApiValidationIssue[];
   submittedAt?: string;
   consultation?: ConsultationRequest;
+  notification?: ConsultationRequest["notification"];
+  workflow?: {
+    created?: boolean;
+    fallback?: boolean;
+    upstreamError?: string;
+  };
 };
 
 const formFieldNames = [
@@ -339,6 +343,43 @@ export function ConsultationForm() {
     return () => window.clearTimeout(timeoutId);
   }, [serverError]);
 
+  function persistConsultationTracker(consultation: ConsultationRequest | undefined) {
+    if (!consultation?._id || !consultation.trackingToken) return;
+
+    try {
+      const tracker = {
+        id: consultation._id,
+        trackingToken: consultation.trackingToken,
+        version: 2,
+        createdAt: new Date().toISOString()
+      };
+
+      window.localStorage.setItem("ractysh-consultation-tracker", JSON.stringify(tracker));
+      window.dispatchEvent(new CustomEvent("ractysh-consultation-submitted", { detail: consultation }));
+    } catch (error) {
+      console.warn("Consultation tracker persistence failed after successful submission:", error);
+    }
+  }
+
+  function completeSubmission(result: SubmissionResult | null) {
+    setDeliveryReceipt({
+      message: result?.message || "Your consultation request has been securely delivered.",
+      submittedAt: result?.submittedAt
+    });
+    persistConsultationTracker(result?.consultation);
+    reset({
+      fullName: "",
+      companyName: "",
+      emailAddress: "",
+      phoneNumber: "",
+      serviceType: "",
+      budgetRange: "",
+      projectTimeline: "",
+      projectDescription: "",
+      preferredConsultationType: "Virtual Meeting"
+    });
+  }
+
   async function onSubmit(values: ConsultationFormValues) {
     setServerError("");
 
@@ -362,8 +403,11 @@ export function ConsultationForm() {
       });
 
       const result = (await response.json().catch(() => null)) as SubmissionResult | null;
+      const deliveredDespiteHttpError = Boolean(
+        result?.consultation && (result.notification?.sent || result.consultation.notification?.sent)
+      );
 
-      if (!response.ok) {
+      if (!response.ok && !deliveredDespiteHttpError) {
         if (result?.issues?.length) {
           let hasMappedIssue = false;
 
@@ -386,32 +430,7 @@ export function ConsultationForm() {
         throw new Error("Unable to send request. Please try again.");
       }
 
-      setDeliveryReceipt({
-        message: result?.message || "Your consultation request has been securely delivered.",
-        submittedAt: result?.submittedAt
-      });
-      if (result?.consultation?._id && result.consultation.trackingToken) {
-        const tracker = {
-          id: result.consultation._id,
-          trackingToken: result.consultation.trackingToken,
-          version: 2,
-          createdAt: new Date().toISOString()
-        };
-
-        window.localStorage.setItem("ractysh-consultation-tracker", JSON.stringify(tracker));
-        window.dispatchEvent(new CustomEvent("ractysh-consultation-submitted", { detail: result.consultation }));
-      }
-      reset({
-        fullName: "",
-        companyName: "",
-        emailAddress: "",
-        phoneNumber: "",
-        serviceType: "",
-        budgetRange: "",
-        projectTimeline: "",
-        projectDescription: "",
-        preferredConsultationType: "Virtual Meeting"
-      });
+      completeSubmission(result);
     } catch (error) {
       setServerError(error instanceof Error ? error.message : "Unable to send request. Please try again.");
     }
@@ -644,8 +663,8 @@ export function ConsultationForm() {
             </div>
           </div>
 
-          <div className="mt-6 flex flex-col gap-4 border-t border-[#e7dfd1] pt-5 md:flex-row md:items-center md:justify-between">
-            <div className="min-h-6 text-[13px] font-medium text-[#706b62]/80">Private consultation desk</div>
+          <div className="mt-6 flex flex-col gap-5 border-t border-[#e7dfd1] pt-5 xl:flex-row xl:items-center xl:justify-between">
+            <CompanyContactPanel mode="consultation" tone="transparent" compact className="w-full xl:max-w-[44rem]" />
             <Button
               type="submit"
               disabled={isSubmitting}

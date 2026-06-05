@@ -159,7 +159,7 @@ export function BookDemoExecutivePage() {
             data-demo-reveal
             className="mt-6 max-w-[620px] text-[1rem] font-medium leading-7 text-[#665f55] md:text-[1.08rem]"
           >
-            Connect with the Ractysh ecosystem for architecture, construction, real estate, export-import and OTC exchange
+            Connect with the Ractysh ecosystem for Architecture, Construction, Real Estate, Export-Import and OTC Exchange
             planning.
           </p>
 
@@ -278,7 +278,7 @@ export function BookDemoExecutivePage() {
                 <span className="book-demo-flow-node flex h-9 w-9 items-center justify-center rounded-full bg-[#181512] text-[0.75rem] font-semibold text-[#fff8ec]">
                   0{index + 1}
                 </span>
-                <h3 className="mt-5 text-[1rem] font-semibold text-[#181512]">{step}</h3>
+                <h3 className="mt-5 font-display text-[1rem] font-medium tracking-tight text-[#181512]">{step}</h3>
               </div>
             ))}
           </div>

@@ -17,8 +17,8 @@ export const fallbackContent: SiteContent = {
       "Interior Design",
       "Turnkey Projects",
       "Export & Import",
-      "Global Trade Coordination",
-      "Enterprise Logistics",
+      "Cross-Border Commerce",
+      "International Trade Support",
       "OTC Exchange"
     ],
     ogImage:
@@ -45,7 +45,7 @@ export const fallbackContent: SiteContent = {
   },
   hero: {
     eyebrow: "Ractysh Group Enterprise Ecosystem",
-    headline: "Architecture, construction, real estate, trade and OTC exchange through one ecosystem",
+    headline: "Architecture, Construction, Real Estate, Trade and OTC Exchange through one ecosystem",
     subheadline:
       "Ractysh Group operates across Architecture, Construction, Real Estate, Export & Import and OTC Exchange through one premium operating layer.",
     primaryCta: "Book Consultation",
@@ -103,8 +103,8 @@ export const fallbackContent: SiteContent = {
       name: "Export & Import",
       legalName: "Ractysh Import & Export Pvt Ltd",
       summary:
-        "Global export, import and enterprise trade coordination systems designed for modern commercial operations.",
-      services: ["Export & Import Operations", "Global Trade Coordination", "Enterprise Logistics", "Cross-Border Commerce"],
+        "Global export, import and enterprise trade support systems designed for modern commercial operations.",
+      services: ["Export & Import Operations", "International Business Support", "Supplier Network Management", "Cross-Border Commerce"],
       metric: "Global trade"
     },
     {
@@ -120,9 +120,9 @@ export const fallbackContent: SiteContent = {
   services: [
     {
       title: "Export & Import",
-      description: "Enterprise-grade export, import and international logistics coordination for modern business ecosystems.",
+      description: "Enterprise-grade export, import and international business support for modern business ecosystems.",
       company: "Ractysh Import & Export",
-      tags: ["Global Trade", "Logistics", "Supply Network"]
+      tags: ["Global Trade", "Trade Documentation", "Supplier Network"]
     },
     {
       title: "Signature Architecture",
@@ -155,10 +155,10 @@ export const fallbackContent: SiteContent = {
       tags: ["Renovation", "Interiors"]
     },
     {
-      title: "Global Trade Coordination",
-      description: "Cross-border commerce, cargo planning and supplier coordination handled through one enterprise layer.",
+      title: "International Business Support",
+      description: "Cross-border commerce, market access and supplier network support handled through one enterprise layer.",
       company: "Ractysh Import & Export",
-      tags: ["Cross-Border Commerce", "Cargo Routes"]
+      tags: ["Cross-Border Commerce", "Supplier Network"]
     },
     {
       title: "OTC Exchange Coordination",
@@ -169,16 +169,16 @@ export const fallbackContent: SiteContent = {
   ],
   projects: [
     {
-      title: "Global Trade Coordination Suite",
+      title: "Cross-Border Commerce Suite",
       category: "Export & Import Operations",
       location: "Global",
-      summary: "A structured operating environment for cargo routes, supplier coordination and trade documentation.",
+      summary: "A structured operating environment for supplier networks, cross-border commerce and trade documentation.",
       year: "2026"
     },
     {
       title: "Luxury Villa Design System",
       category: "Architecture",
-      location: "South India",
+      location: "Coimbatore • Palani • Dindigul",
       summary: "Architecture, interiors, landscape and visualization unified into one premium design language.",
       year: "2026"
     },
@@ -227,47 +227,7 @@ export const fallbackContent: SiteContent = {
       role: "Strategic client"
     }
   ],
-  blogs: [
-    {
-      title: "Why premium construction needs a single accountable delivery system",
-      category: "Construction",
-      excerpt: "A practical look at how turnkey models reduce ambiguity in high-value projects.",
-      date: "2026-05-01",
-      slug: "premium-construction-accountable-delivery",
-      image:
-        "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=82",
-      readingTime: "5 min read",
-      tags: ["Construction", "Turnkey", "Execution"],
-      body:
-        "Premium construction depends on accountable ownership, clear documentation, disciplined sourcing and leadership visibility. Ractysh aligns design, procurement and execution into one coordinated delivery environment."
-    },
-    {
-      title: "Design intelligence as a business advantage",
-      category: "Design",
-      excerpt: "How architecture, visualization and planning improve decision velocity.",
-      date: "2026-04-18",
-      slug: "design-intelligence-business-advantage",
-      image:
-        "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1200&q=82",
-      readingTime: "4 min read",
-      tags: ["Architecture", "Visualization", "Planning"],
-      body:
-        "Design intelligence turns creative decisions into business clarity. Visual systems, BIM coordination and material planning help clients approve faster and execute with fewer surprises."
-    },
-    {
-      title: "Operational trust in global trade coordination",
-      category: "Export & Import",
-      excerpt: "A framework for clear, documented and high-confidence international logistics workflows.",
-      date: "2026-04-04",
-      slug: "operational-trust-global-trade-coordination",
-      image:
-        "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=82",
-      readingTime: "6 min read",
-      tags: ["Global Trade", "Logistics", "Supply Chain"],
-      body:
-        "International trade coordination requires controlled communication, document visibility, route readiness and compliance-aware operating habits. Ractysh Import & Export structures these workflows for premium enterprise clients."
-    }
-  ],
+  blogs: [],
   founder: {
     name: "Fawas",
     role: "Chairman & Founder",
@@ -276,18 +236,18 @@ export const fallbackContent: SiteContent = {
     heroImage:
       "https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=1600&q=82",
     shortArticle:
-      "Ractysh was created to bring serious enterprise discipline to architecture, construction, real estate, global trade and private exchange coordination. The group is built around trust, documentation and accountable delivery.",
+      "Ractysh was created to bring serious enterprise discipline to Architecture, Construction, Real Estate, Global Trade and Private Exchange coordination. The group is built around trust, documentation and accountable delivery.",
     biography:
       "The Founder and Chairman leads Ractysh Group with a cross-sector view of architectural design, construction systems, real estate positioning, international trade and private transaction coordination. The leadership approach combines premium client service with operational controls normally expected in institutional environments.",
     vision:
-      "To build a globally respected five-pillar enterprise ecosystem where architecture, construction, real estate, trade and private exchange operations move with clarity, dignity and measurable trust.",
+      "To build a globally respected five-pillar enterprise ecosystem where Architecture, Construction, Real Estate, Trade and Private Exchange operations move with clarity, dignity and measurable trust.",
     mission:
-      "To give premium clients one accountable platform for architecture, construction, real estate, export-import operations and OTC exchange coordination.",
+      "To give premium clients one accountable platform for Architecture, Construction, Real Estate, Export-Import operations and OTC Exchange coordination.",
     resumeSummary:
-      "Leadership focus across enterprise operations, spatial strategy, construction delivery, real estate positioning, global trade coordination, private exchange workflow and premium client advisory.",
+      "Leadership focus across enterprise operations, spatial strategy, construction delivery, real estate positioning, international business support, private exchange workflow and premium client advisory.",
     achievements: [
       "Structured Ractysh as a multi-division enterprise ecosystem.",
-      "Built service capabilities across architecture, construction, real estate, export-import operations and OTC exchange coordination.",
+      "Built service capabilities across Architecture, Construction, Real Estate, Export-Import operations and OTC Exchange coordination.",
       "Established a premium operating model focused on privacy, quality and accountability.",
       "Created a unified brand direction for technical, architectural and global commercial services."
     ],
@@ -305,12 +265,12 @@ export const fallbackContent: SiteContent = {
       {
         year: "2025",
         title: "Export-import and real estate operations",
-        description: "Formalized global trade coordination, logistics planning, property positioning and development advisory workflows for premium clients."
+        description: "Formalized international business support, supplier network management, property positioning and development advisory workflows for premium clients."
       },
       {
         year: "2026",
         title: "Five-pillar enterprise platform",
-        description: "Unified the public brand, consultation desk, CMS and investor-ready web presence across Architecture, Construction, Real Estate, Export & Import and OTC Exchange."
+        description: "Unified the public brand, consultation desk and investor-ready web presence across Architecture, Construction, Real Estate, Export & Import and OTC Exchange."
       }
     ],
     certifications: [
@@ -320,7 +280,7 @@ export const fallbackContent: SiteContent = {
     awards: ["Enterprise ecosystem builder", "Premium client operations leadership", "Design and construction strategy"],
     socialLinks: [
       { label: "LinkedIn", href: "https://www.linkedin.com" },
-      { label: "Email", href: "mailto:founder@ractysh.com" }
+      { label: "Email", href: "mailto:noorulsmart1998@gmail.com" }
     ],
     gallery: [
       "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1200&q=82",
@@ -363,7 +323,7 @@ export const fallbackContent: SiteContent = {
         "Connects business divisions, demo requests, client communications and internal execution dashboards.",
       leadershipStatement:
         "Trust grows when clients can see the process, the owner and the next step without asking twice.",
-      socialLinks: [{ label: "Email", href: "mailto:operations@ractysh.com" }]
+      socialLinks: [{ label: "Email", href: "mailto:noorulsmart1998@gmail.com" }]
     }
   ],
   businessDivisions: [
@@ -420,16 +380,16 @@ export const fallbackContent: SiteContent = {
       title: "Export & Import Division",
       eyebrow: "Ractysh Import & Export",
       description:
-        "Global export, import and enterprise trade coordination systems designed for modern commercial operations.",
+        "Global export, import and enterprise trade support systems designed for modern commercial operations.",
       image:
         "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1400&q=84",
       href: "/import-export",
       cta: "Explore Trade",
       metrics: [
         { label: "Trade network", value: "Global" },
-        { label: "Logistics", value: "Coordinated" }
+        { label: "Trade Support", value: "Coordinated" }
       ],
-      highlights: ["Global trade coordination", "Cargo route systems", "Supply network", "International logistics"]
+      highlights: ["International business support", "Supplier lane systems", "Market access", "International trade support"]
     },
     {
       id: "otc-exchange",
@@ -450,14 +410,14 @@ export const fallbackContent: SiteContent = {
   ],
   locations: [
     {
-      name: "Ractysh Group Outlook Office",
-      address: "Premium business district, India",
-      outlookLocation: "Ractysh Group - Outlook business location",
-      phone: "+91 90000 00000",
-      email: "hello@ractysh.com",
+      name: "Ractysh Group Locations",
+      address: "Coimbatore • Palani • Dindigul",
+      outlookLocation: "Coimbatore • Palani • Dindigul",
+      phone: "+91 9080844114",
+      email: "noorulsmart1998@gmail.com",
       hours: "Monday to Saturday, 10:00 AM - 6:30 PM",
       mapEmbedUrl:
-        "https://www.google.com/maps?q=India%20business%20district&output=embed"
+        "https://www.google.com/maps?q=Coimbatore%20Palani%20Dindigul&output=embed"
     }
   ],
   legal: {
@@ -488,7 +448,7 @@ export const fallbackContent: SiteContent = {
         title: "Disclosure",
       summary: "Important business, financial, design and project disclosure notes.",
       body:
-          "Construction, real estate, export-import and OTC exchange discussions may involve risk, regulation, timelines, counterparty suitability and third-party dependencies. Ractysh provides structured business workflows and does not present website content as legal, tax, investment, financial or engineering advice.",
+          "Construction, Real Estate, Export-Import and OTC Exchange discussions may involve risk, regulation, timelines, counterparty suitability and third-party dependencies. Ractysh provides structured business workflows and does not present website content as legal, tax, investment, financial or engineering advice.",
         updatedAt: "2026-05-14"
       },
       {
@@ -504,7 +464,7 @@ export const fallbackContent: SiteContent = {
         title: "Trademark Certification",
         summary: "Registered trademark notice, certificate preview and certificate download.",
         body:
-          "Ractysh™ is presented as a registered trademark company. The certificate preview and downloadable record can be maintained by the admin team from the CMS media library.",
+          "Ractysh™ is presented as a registered trademark company. The certificate preview and downloadable record are available for public review.",
         updatedAt: "2026-05-14"
       }
     ]
@@ -514,7 +474,7 @@ export const fallbackContent: SiteContent = {
     delayMs: 20000,
     title: "Join the Ractysh Enterprise Briefing",
     description:
-      "Receive premium updates on architecture, construction, real estate, export-import and OTC exchange operations.",
+      "Receive premium updates on Architecture, Construction, Real Estate, Export-Import and OTC Exchange operations.",
     ctaLabel: "Subscribe"
   },
   googleRatings: {
@@ -545,13 +505,13 @@ export const fallbackContent: SiteContent = {
   feedback: {
     title: "Client review inbox",
     description:
-      "Share confidential feedback with the Ractysh leadership team. Approved comments can be converted into testimonials by the admin team.",
-    email: "feedback@ractysh.com"
+      "Share confidential feedback with the Ractysh leadership team. Approved comments may be featured as testimonials.",
+    email: "noorulsmart1998@gmail.com"
   },
   careers: {
     heroTitle: "Build premium enterprise systems with Ractysh.",
     intro:
-      "Ractysh careers are designed for people who think with precision, respect craft and want to work across architecture, construction, real estate, export-import, OTC exchange and enterprise client service.",
+      "Ractysh careers are designed for people who think with precision, respect craft and want to work across Architecture, Construction, Real Estate, Export-Import, OTC Exchange and enterprise client service.",
     culture: [
       "Client discretion and trust-first communication.",
       "High ownership across design, execution and operations.",
@@ -561,7 +521,7 @@ export const fallbackContent: SiteContent = {
     jobs: [
       {
         title: "Architectural Designer",
-        location: "India / Hybrid",
+        location: "Coimbatore • Palani • Dindigul",
         type: "Full-time",
         summary: "Own concept development, drawings, visualization coordination and premium client presentation packages."
       },
@@ -573,7 +533,7 @@ export const fallbackContent: SiteContent = {
       },
       {
         title: "Enterprise Operations Associate",
-        location: "Remote / Hybrid",
+        location: "Coimbatore • Palani • Dindigul",
         type: "Full-time",
         summary: "Support client inquiries, demo routing, CRM discipline and business division coordination."
       }
@@ -602,7 +562,7 @@ export const fallbackContent: SiteContent = {
         {
           title: "Enterprise operating model",
           body:
-            "Ractysh connects premium services under one brand architecture so clients can move from spatial planning to construction, real estate strategy, sourcing, logistics and private exchange coordination with fewer handoffs."
+            "Ractysh connects premium services under one brand architecture so clients can move from spatial planning to construction, real estate strategy, sourcing, trade documentation and private exchange coordination with fewer handoffs."
         },
         {
           title: "Investor-ready presentation",
@@ -616,7 +576,7 @@ export const fallbackContent: SiteContent = {
       title: "Premium Enterprise Services",
       eyebrow: "Services",
       description:
-        "Service systems for architecture, construction, real estate, export-import operations, OTC exchange and turnkey delivery.",
+        "Service systems for Architecture, Construction, Real Estate, Export-Import operations, OTC Exchange and turnkey delivery.",
       image:
         "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1600&q=82",
       sections: [
@@ -643,19 +603,19 @@ export const fallbackContent: SiteContent = {
     {
       year: "2025",
       title: "Export-import and real estate operations",
-      description: "Global trade coordination, logistics planning, supplier workflows and real estate positioning were added."
+      description: "International business support, supplier network management, market access and real estate positioning were added."
     },
     {
       year: "2026",
       title: "Five-pillar enterprise platform",
-      description: "The public website, admin CMS and consultation systems became one operating platform across all five pillars."
+      description: "The public website and consultation systems became one operating platform across all five pillars."
     }
   ],
   partners: [
     { name: "Architecture Studios", description: "Design, visualization and documentation partners." },
     { name: "Construction Vendors", description: "Construction, MEP, PEB and material sourcing networks." },
     { name: "Real Estate Partners", description: "Asset, leasing, sales and development advisory support." },
-    { name: "Trade Networks", description: "Supplier, cargo, logistics and documentation coordination support." },
+    { name: "Trade Networks", description: "Supplier, documentation and market-access support." },
     { name: "Enterprise Advisors", description: "Professional support for premium client and private exchange requirements." }
   ],
   sections: [
@@ -683,13 +643,12 @@ export const fallbackContent: SiteContent = {
       { label: "Terms & Conditions", href: "/terms-and-conditions" },
       { label: "Disclosure", href: "/disclosure" },
       { label: "Copyright Policy", href: "/copyright-policy" },
-      { label: "Sitemap", href: "/sitemap" },
-      { label: "Admin", href: "/admin" }
+      { label: "Sitemap", href: "/sitemap" }
     ],
     socialLinks: [
       { label: "LinkedIn", href: "https://www.linkedin.com" },
       { label: "Instagram", href: "https://www.instagram.com" },
-      { label: "Email", href: "mailto:hello@ractysh.com" }
+      { label: "Email", href: "mailto:noorulsmart1998@gmail.com" }
     ]
   },
   updatedAt: new Date().toISOString()

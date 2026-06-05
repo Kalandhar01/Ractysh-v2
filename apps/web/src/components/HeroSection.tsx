@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Division, HeroContent } from "@/lib/types";
@@ -18,13 +18,51 @@ interface HeroSectionProps {
 
 export function HeroSection({ hero, divisions }: HeroSectionProps) {
   const rootRef = useRef<HTMLElement>(null);
+  const dashboardEntranceCompleteRef = useRef(false);
+  const dashboardFloatAllowedRef = useRef(false);
+  const dashboardFloatTimerRef = useRef<number | null>(null);
+  const heroTypingCompleteRef = useRef(false);
   const [heroCopyReady, setHeroCopyReady] = useState(false);
+  const [dashboardFloatReady, setDashboardFloatReady] = useState(false);
+
+  const clearDashboardFloatTimer = useCallback(() => {
+    if (dashboardFloatTimerRef.current !== null) {
+      window.clearTimeout(dashboardFloatTimerRef.current);
+      dashboardFloatTimerRef.current = null;
+    }
+  }, []);
+
+  const scheduleDashboardFloat = useCallback(() => {
+    if (
+      !dashboardFloatAllowedRef.current ||
+      !dashboardEntranceCompleteRef.current ||
+      !heroTypingCompleteRef.current ||
+      dashboardFloatTimerRef.current !== null
+    ) {
+      return;
+    }
+
+    dashboardFloatTimerRef.current = window.setTimeout(() => {
+      setDashboardFloatReady(true);
+      dashboardFloatTimerRef.current = null;
+    }, 500);
+  }, []);
+
+  const handleHeroTypingComplete = useCallback(() => {
+    heroTypingCompleteRef.current = true;
+    scheduleDashboardFloat();
+  }, [scheduleDashboardFloat]);
 
   useEffect(() => {
     const root = rootRef.current;
     if (!root) return;
 
     setHeroCopyReady(false);
+    setDashboardFloatReady(false);
+    clearDashboardFloatTimer();
+    dashboardEntranceCompleteRef.current = false;
+    dashboardFloatAllowedRef.current = false;
+    heroTypingCompleteRef.current = false;
     let isActive = true;
 
     const context = gsap.context(() => {
@@ -32,6 +70,51 @@ export function HeroSection({ hero, divisions }: HeroSectionProps) {
       const slotCards = gsap.utils.toArray<HTMLElement>("[data-dashboard-slot-card]");
       const placeholders = gsap.utils.toArray<HTMLElement>("[data-dashboard-placeholder]");
       const [leftCard, middleCard, primaryCard] = cards;
+      const isMobile = window.matchMedia("(max-width: 767px)").matches;
+      const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      dashboardFloatAllowedRef.current = isDesktop && !reduceMotion;
+
+      if (isMobile) {
+        const mobileControlCards = gsap.utils.toArray<HTMLElement>("[data-mobile-control-card]");
+
+        gsap.set(cards, { autoAlpha: 0 });
+        gsap.set(placeholders, { opacity: 0 });
+        gsap.set(slotCards, { opacity: 1, y: 0 });
+        gsap.set("[data-main-dashboard]", { opacity: 0, y: 30, scale: 0.985, transformOrigin: "50% 62%" });
+        gsap.set(mobileControlCards, { opacity: 0, y: 12 });
+
+        gsap
+          .timeline({
+            delay: 0.18,
+            defaults: { ease: "power3.out" },
+            onComplete: () => {
+              if (isActive) {
+                dashboardEntranceCompleteRef.current = true;
+                setHeroCopyReady(true);
+                scheduleDashboardFloat();
+              }
+            }
+          })
+          .to("[data-main-dashboard]", {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.72
+          })
+          .to(
+            mobileControlCards,
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.42,
+              stagger: 0.055
+            },
+            "-=0.38"
+          );
+
+        return;
+      }
 
       gsap.set("[data-main-dashboard]", { opacity: 0, y: 78, scale: 0.98, transformOrigin: "50% 70%" });
       gsap.set(slotCards, { opacity: 0, y: 10 });
@@ -57,7 +140,9 @@ export function HeroSection({ hero, divisions }: HeroSectionProps) {
         defaults: { ease: "power4.out" },
         onComplete: () => {
           if (isActive) {
+            dashboardEntranceCompleteRef.current = true;
             setHeroCopyReady(true);
+            scheduleDashboardFloat();
           }
         }
       });
@@ -204,9 +289,10 @@ export function HeroSection({ hero, divisions }: HeroSectionProps) {
 
     return () => {
       isActive = false;
+      clearDashboardFloatTimer();
       context.revert();
     };
-  }, []);
+  }, [clearDashboardFloatTimer, scheduleDashboardFloat]);
 
   return (
     <section
@@ -216,9 +302,9 @@ export function HeroSection({ hero, divisions }: HeroSectionProps) {
     >
       <BackgroundPattern />
       <div className="relative z-10 mx-auto max-w-[80rem]">
-        <HeroHeading hero={hero} isReady={heroCopyReady} />
+        <HeroHeading hero={hero} isReady={heroCopyReady} onTypingComplete={handleHeroTypingComplete} />
         <FloatingCards divisions={divisions} />
-        <DashboardPreview divisions={divisions} />
+        <DashboardPreview divisions={divisions} enableDesktopFloat={dashboardFloatReady} />
       </div>
     </section>
   );

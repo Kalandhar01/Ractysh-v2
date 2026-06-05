@@ -84,7 +84,7 @@ export async function POST(request: Request) {
     const hasAppRouterEmail = Boolean(process.env.RESEND_API_KEY);
     const backend = await persistInquiry("book-demo", parsed.data, hasAppRouterEmail);
     const notification = hasAppRouterEmail
-      ? await sendInquiryEmail("book-demo", parsed.data, submittedAt, backend.id)
+      ? await sendInquiryEmail("book-demo", parsed.data, submittedAt, backend.id, request)
       : backend.notification || { sent: false, skipped: true, error: "RESEND_API_KEY is not configured." };
 
     if (!notification.sent) {

@@ -4,10 +4,14 @@ function trimInput(value: unknown) {
   return typeof value === "string" ? value.trim() : value;
 }
 
+function sanitizeText(value: string): string {
+  return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
+}
+
 const requiredText = (message: string, max = 4000) =>
   z.preprocess(
     trimInput,
-    z.string({ required_error: message, invalid_type_error: message }).min(1, message).max(max)
+    z.string({ required_error: message, invalid_type_error: message }).min(1, message).max(max).transform(sanitizeText)
   );
 
 const optionalText = (max = 4000) =>
@@ -17,7 +21,7 @@ const optionalText = (max = 4000) =>
       .string()
       .max(max)
       .optional()
-      .transform((value) => value ?? "")
+      .transform((value) => sanitizeText(value ?? ""))
   );
 
 const email = z.preprocess(
@@ -30,12 +34,53 @@ const email = z.preprocess(
 );
 
 export const contactInquirySchema = z.object({
-  fullName: requiredText("Please enter your name.", 120),
+  name: optionalText(120),
+  fullName: optionalText(120),
   email,
   phone: optionalText(40),
+  company: optionalText(160),
   companyName: optionalText(160),
-  interest: requiredText("Please select a coordination focus.", 140),
-  message: requiredText("Please enter your message.", 4000)
+  service: optionalText(140),
+  interest: optionalText(140),
+  subject: optionalText(180),
+  message: requiredText("Please enter your message.", 4000),
+  sourcePage: optionalText(1000),
+  website: optionalText(200),
+  companyWebsite: optionalText(200)
+}).superRefine((value, ctx) => {
+  if (!value.name && !value.fullName) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["name"],
+      message: "Please enter your name."
+    });
+  }
+
+  if (value.website || value.companyWebsite) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["website"],
+      message: "Spam protection triggered."
+    });
+  }
+}).transform((value) => {
+  const name = value.name || value.fullName;
+  const company = value.company || value.companyName;
+  const service = value.service || value.interest;
+
+  return {
+    name,
+    fullName: name,
+    email: value.email,
+    phone: value.phone,
+    company,
+    companyName: company,
+    service,
+    interest: service,
+    subject: value.subject || service,
+    message: value.message,
+    sourcePage: value.sourcePage || "website"
+  };
 });
 
 export const demoInquirySchema = z.object({

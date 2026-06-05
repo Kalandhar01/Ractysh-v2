@@ -4,11 +4,13 @@ import { HomeHeroWhoStoryFlow } from "@/components/HomeHeroWhoStoryFlow";
 import { HomeServicesSection } from "@/components/HomeServicesSection";
 import { Navbar } from "@/components/Navbar";
 import { EnterpriseSolutionsSection } from "@/components/EnterpriseSolutionsSection";
-import { FAQSection } from "@/components/FAQSection";
+import { ExecutiveIntelligenceCenter } from "@/components/ExecutiveIntelligenceCenter";
+import { HomeBlogInsightsSection } from "@/components/HomeBlogInsightsSection";
+import { FAQSection } from "@/components/consultation/FAQSection";
 import { FinalCTASection } from "@/components/FinalCTASection";
 import { SecuritySection } from "@/components/SecuritySection";
 import { SubscriptionPopup } from "@/components/SubscriptionPopup";
-import { getSiteContent } from "@/lib/api";
+import { getBlogIndex, getSiteContent } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const content = await getSiteContent();
+  const [content, blogData] = await Promise.all([getSiteContent(), getBlogIndex({ limit: 12 })]);
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -61,10 +63,12 @@ export default async function Home() {
         <div className="relative z-10">
           <HomeHeroWhoStoryFlow hero={content.hero} divisions={content.divisions} />
           <EnterpriseSolutionsSection />
+          <ExecutiveIntelligenceCenter />
           <HomeServicesSection />
           <SecuritySection />
-          <FinalCTASection />
+          <HomeBlogInsightsSection data={blogData} />
           <FAQSection />
+          <FinalCTASection />
         </div>
       </main>
       <Footer

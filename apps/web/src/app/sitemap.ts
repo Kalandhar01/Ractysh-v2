@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { commercialServiceRoutes } from "@/data/commercialServices";
 import { servicePageRoutes } from "@/data/servicePages";
 import { getSiteContent } from "@/lib/api";
 
@@ -30,7 +31,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/sitemap",
     "/trademark-certification"
   ];
-  const routes = [...staticRoutes, ...servicePageRoutes];
+  const routes = Array.from(new Set([...staticRoutes, ...commercialServiceRoutes, ...servicePageRoutes]));
 
   return routes.map((route) => ({
     url: `${baseUrl}${route}`,

@@ -3,9 +3,10 @@
 import type { FormEvent, InputHTMLAttributes, TextareaHTMLAttributes } from "react";
 import { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Building2, CheckCircle2, Globe2, Mail, MapPin, type LucideIcon } from "lucide-react";
+import { ArrowRight, Building2, CheckCircle2, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import Image from "next/image";
 import { BrandLogo } from "@/components/BrandLogo";
+import { COMPANY_CONTACT } from "@/lib/companyContact";
 import type { LocationInfo } from "@/lib/types";
 
 const motionEase = [0.22, 1, 0.36, 1] as const;
@@ -23,7 +24,7 @@ interface ContactEnterprisePageProps {
   location?: LocationInfo;
 }
 
-export function ContactEnterprisePage({ location }: ContactEnterprisePageProps) {
+export function ContactEnterprisePage({ location: _location }: ContactEnterprisePageProps) {
   const submitTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const reduceMotion = useReducedMotion();
   const [submitState, setSubmitState] = useState<"idle" | "loading" | "success" | "error">("idle");
@@ -68,14 +69,11 @@ export function ContactEnterprisePage({ location }: ContactEnterprisePageProps) 
     }
   };
 
-  const email = location?.email || "hello@ractysh.com";
-  const phone = location?.phone || "+91 90000 00000";
-  const address = location?.address || "Premium business district, India";
   const contactDetails = [
-    { Icon: Mail, label: "Email", value: email, href: `mailto:${email}` },
-    { Icon: Building2, label: "Enterprise Desk", value: phone, href: `tel:${phone}` },
-    { Icon: Globe2, label: "Operations", value: "Five-pillar enterprise ecosystem" },
-    { Icon: MapPin, label: "Location", value: address }
+    { Icon: Mail, label: "Email", value: COMPANY_CONTACT.email, href: COMPANY_CONTACT.emailHref },
+    { Icon: Phone, label: "Mobile", value: COMPANY_CONTACT.mobile, href: COMPANY_CONTACT.mobileHref },
+    { Icon: Building2, label: "Office", value: COMPANY_CONTACT.office, href: COMPANY_CONTACT.officeHref },
+    { Icon: MapPin, label: "Locations", value: COMPANY_CONTACT.locationDisplay }
   ];
 
   return (
@@ -96,7 +94,7 @@ export function ContactEnterprisePage({ location }: ContactEnterprisePageProps) 
 
             <h1
               aria-label="Connect with Ractysh through a premium coordination layer."
-              className="mt-7 text-[2.75rem] font-semibold leading-[0.96] text-[#17130f] [font-family:var(--font-cormorant)] sm:text-[4.15rem] sm:leading-[0.9] lg:text-[4.55rem] xl:text-[4.8rem]"
+              className="mt-7 text-[2.75rem] font-semibold leading-[0.96] text-[#17130f] font-display sm:text-[4.15rem] sm:leading-[0.9] lg:text-[4.55rem] xl:text-[4.8rem]"
             >
               {["Connect with", "Ractysh through", "a premium", "coordination layer."].map((line, index) => (
                 <motion.span
@@ -160,7 +158,7 @@ export function ContactEnterprisePage({ location }: ContactEnterprisePageProps) 
               </div>
             </div>
             <p className="text-[0.68rem] font-bold uppercase tracking-[0.28em] text-[#9b762f]">Consultation Access</p>
-            <h2 className="mt-5 max-w-[31rem] text-[2.7rem] font-semibold leading-[0.98] text-[#18130f] [font-family:var(--font-cormorant)] sm:text-[3.8rem]">
+            <h2 className="mt-5 max-w-[31rem] text-[2.7rem] font-semibold leading-[0.98] text-[#18130f] font-display sm:text-[3.8rem]">
               Begin with a calm enterprise exchange.
             </h2>
             <p className="mt-6 max-w-[30rem] text-[0.98rem] font-medium leading-8 text-[#6a6054]">
@@ -190,7 +188,7 @@ export function ContactEnterprisePage({ location }: ContactEnterprisePageProps) 
                   <p className="text-[0.66rem] font-bold uppercase tracking-[0.22em] text-[#9b762f]">
                     Ractysh Consultation
                   </p>
-                  <h2 className="mt-2 text-[1.45rem] font-semibold leading-none text-[#18130f] [font-family:var(--font-cormorant)]">
+                  <h2 className="mt-2 text-[1.45rem] font-semibold leading-none text-[#18130f] font-display">
                     Private Intake
                   </h2>
                 </div>

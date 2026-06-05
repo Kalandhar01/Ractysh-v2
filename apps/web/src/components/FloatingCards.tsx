@@ -44,7 +44,7 @@ export function FloatingCards({ divisions }: FloatingCardsProps) {
   return (
     <div
       data-card-stage
-      className="home-floating-card-stage pointer-events-none absolute left-1/2 top-[30rem] z-30 h-[22rem] w-[56rem] max-w-[97vw] -translate-x-1/2 md:top-[19.25rem]"
+      className="home-floating-card-stage pointer-events-none absolute left-1/2 top-[30rem] z-30 hidden h-[22rem] w-[56rem] max-w-[97vw] -translate-x-1/2 md:block md:top-[19.25rem]"
     >
       <div className="home-floating-card-stage-scaler relative h-full w-full">
         {cards.map((card, index) => (

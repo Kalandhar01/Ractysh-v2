@@ -23,10 +23,10 @@ const importExportConfig: FutureWorkConfig = {
   titleLines: ["Global trade", "systems are currently", "under development."],
   mutedLineIndex: 1,
   body:
-    "Import, export, cargo coordination and enterprise logistics systems are being expanded into a dedicated global trade ecosystem.",
+    "Import, export, supplier coordination and international trade support systems are being expanded into a dedicated global trade ecosystem.",
   status: "Trade Ecosystem Initializing",
   primaryHref: "/",
-  Visual: ImportExportLogisticsVisual
+  Visual: ImportExportTradeVisual
 };
 
 const infraConfig: FutureWorkConfig = {
@@ -157,7 +157,7 @@ function FutureWorkPreview({ config }: { config: FutureWorkConfig }) {
           data-future-reveal
           className="mt-5 inline-flex items-center gap-2.5 rounded-full border border-[#d6b45f]/20 bg-[#fff7e8]/[0.045] px-3.5 py-2 shadow-[0_16px_42px_rgba(0,0,0,0.2)] sm:mt-6"
         >
-          <span className="logistics-status-dot relative h-2 w-2 rounded-full bg-[#d6b45f]" />
+          <span className="future-status-dot relative h-2 w-2 rounded-full bg-[#d6b45f]" />
           <span className="text-[0.6rem] font-semibold uppercase tracking-[0.14em] text-[#d8ccb8] sm:text-[0.62rem]">
             {config.status}
           </span>
@@ -200,13 +200,13 @@ function PreviewAtmosphere({ variant }: { variant?: FutureWorkConfig["atmosphere
   );
 }
 
-function ImportExportLogisticsVisual(_props: { reduceMotion: boolean }) {
+function ImportExportTradeVisual(_props: { reduceMotion: boolean }) {
   return (
     <>
-      <div className="logistics-pulse-ring absolute inset-4 rounded-full border border-[#d6b45f]/[0.24]" />
-      <div className="logistics-pulse-ring logistics-pulse-ring-delayed absolute inset-8 rounded-full border border-[#fff7e8]/10" />
+      <div className="future-pulse-ring absolute inset-4 rounded-full border border-[#d6b45f]/[0.24]" />
+      <div className="future-pulse-ring future-pulse-ring-delayed absolute inset-8 rounded-full border border-[#fff7e8]/10" />
       <div className="absolute inset-[3.4rem] rounded-full border border-[#d6b45f]/[0.28] bg-[#d6b45f]/[0.08] shadow-[0_0_54px_rgba(214,180,95,0.18)] sm:inset-[4.5rem]" />
-      <div className="logistics-wire-grid absolute inset-[2rem] rounded-full opacity-[0.55] sm:inset-[2.4rem]" />
+      <div className="future-wire-grid absolute inset-[2rem] rounded-full opacity-[0.55] sm:inset-[2.4rem]" />
       <div className="relative flex h-12 w-12 items-center justify-center rounded-full border border-[#d6b45f]/[0.34] bg-[#0d0b09] text-[#d6b45f] shadow-[0_0_48px_rgba(214,180,95,0.18)] sm:h-14 sm:w-14">
         <Globe2 className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.65} />
       </div>
@@ -216,7 +216,7 @@ function ImportExportLogisticsVisual(_props: { reduceMotion: boolean }) {
         "left-[28%] bottom-[17%]",
         "right-[30%] bottom-[18%]"
       ].map((position) => (
-        <span key={position} className={`logistics-node absolute ${position} h-1.5 w-1.5 rounded-full bg-[#fff7e8]`} />
+        <span key={position} className={`future-node absolute ${position} h-1.5 w-1.5 rounded-full bg-[#fff7e8]`} />
       ))}
     </>
   );
@@ -225,9 +225,9 @@ function ImportExportLogisticsVisual(_props: { reduceMotion: boolean }) {
 function DesignArchitectureVisual({ reduceMotion }: { reduceMotion: boolean }) {
   return (
     <>
-      <div className="logistics-pulse-ring absolute inset-4 rounded-full border border-[#d6b45f]/[0.22]" />
-      <div className="logistics-pulse-ring logistics-pulse-ring-delayed absolute inset-8 rounded-full border border-[#fff7e8]/10" />
-      <div className="logistics-wire-grid absolute inset-[1.9rem] rounded-full opacity-[0.46] sm:inset-[2.25rem]" />
+      <div className="future-pulse-ring absolute inset-4 rounded-full border border-[#d6b45f]/[0.22]" />
+      <div className="future-pulse-ring future-pulse-ring-delayed absolute inset-8 rounded-full border border-[#fff7e8]/10" />
+      <div className="future-wire-grid absolute inset-[1.9rem] rounded-full opacity-[0.46] sm:inset-[2.25rem]" />
       <svg
         viewBox="0 0 180 180"
         className="service-visual-svg relative h-[6.8rem] w-[6.8rem] overflow-visible drop-shadow-[0_0_34px_rgba(214,180,95,0.15)] sm:h-[9.2rem] sm:w-[9.2rem]"
@@ -245,11 +245,11 @@ function DesignArchitectureVisual({ reduceMotion }: { reduceMotion: boolean }) {
       <div className="absolute inset-[3.35rem] flex items-center justify-center rounded-full border border-[#d6b45f]/[0.26] bg-[#d6b45f]/[0.07] shadow-[0_0_52px_rgba(214,180,95,0.14)] sm:inset-[4.45rem]">
         <DraftingCompass className="h-5 w-5 text-[#d6b45f] sm:h-6 sm:w-6" strokeWidth={1.55} />
       </div>
-      <span className="logistics-node absolute left-[19%] top-[33%] h-1.5 w-1.5 rounded-full bg-[#fff7e8]" />
+      <span className="future-node absolute left-[19%] top-[33%] h-1.5 w-1.5 rounded-full bg-[#fff7e8]" />
       {!reduceMotion && (
         <>
-          <span className="logistics-node absolute right-[18%] top-[37%] h-1.5 w-1.5 rounded-full bg-[#fff7e8]" />
-          <span className="logistics-node absolute bottom-[19%] left-[30%] h-1.5 w-1.5 rounded-full bg-[#fff7e8]" />
+          <span className="future-node absolute right-[18%] top-[37%] h-1.5 w-1.5 rounded-full bg-[#fff7e8]" />
+          <span className="future-node absolute bottom-[19%] left-[30%] h-1.5 w-1.5 rounded-full bg-[#fff7e8]" />
         </>
       )}
     </>
@@ -259,9 +259,9 @@ function DesignArchitectureVisual({ reduceMotion }: { reduceMotion: boolean }) {
 function InfraExecutionVisual({ reduceMotion }: { reduceMotion: boolean }) {
   return (
     <>
-      <div className="logistics-pulse-ring absolute inset-4 rounded-full border border-[#d6b45f]/[0.22]" />
-      <div className="logistics-pulse-ring logistics-pulse-ring-delayed absolute inset-8 rounded-full border border-[#fff7e8]/10" />
-      <div className="logistics-wire-grid absolute inset-[1.9rem] rounded-full opacity-50 sm:inset-[2.25rem]" />
+      <div className="future-pulse-ring absolute inset-4 rounded-full border border-[#d6b45f]/[0.22]" />
+      <div className="future-pulse-ring future-pulse-ring-delayed absolute inset-8 rounded-full border border-[#fff7e8]/10" />
+      <div className="future-wire-grid absolute inset-[1.9rem] rounded-full opacity-50 sm:inset-[2.25rem]" />
       <svg
         viewBox="0 0 180 180"
         className="relative h-[6.8rem] w-[6.8rem] overflow-visible drop-shadow-[0_0_34px_rgba(214,180,95,0.16)] sm:h-[9.2rem] sm:w-[9.2rem]"
@@ -284,7 +284,7 @@ function InfraExecutionVisual({ reduceMotion }: { reduceMotion: boolean }) {
         <HardHat className="h-5 w-5 text-[#d6b45f] sm:h-6 sm:w-6" strokeWidth={1.55} />
       </div>
       {!reduceMotion && (
-        <span className="logistics-node absolute right-[22%] top-[28%] h-1.5 w-1.5 rounded-full bg-[#fff7e8]" />
+        <span className="future-node absolute right-[22%] top-[28%] h-1.5 w-1.5 rounded-full bg-[#fff7e8]" />
       )}
     </>
   );

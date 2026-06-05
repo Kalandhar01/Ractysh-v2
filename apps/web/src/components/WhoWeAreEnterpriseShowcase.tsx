@@ -59,14 +59,14 @@ const slides: WhoWeAreSlide[] = [
     title: ["Real estate assets", "positioned for", "enterprise value."]
   },
   {
-    alt: "Premium global logistics port with cargo containers and shipping cranes",
+    alt: "Premium global trade port with shipping containers and cranes",
     category: "Export & Import",
     effect: "routes",
     image: "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=2400&q=80",
     number: "04",
     objectPosition: "center center",
     subtext: "Structured export and import operations built for modern global coordination.",
-    title: ["Global trade systems", "connected through", "enterprise logistics."]
+    title: ["Global trade systems", "connected through", "enterprise trade support."]
   },
   {
     alt: "Private finance documentation workspace for transaction review",
@@ -242,6 +242,7 @@ export function WhoWeAreEnterpriseShowcase({
         <AnimatePresence mode="wait" initial={false}>
           <motion.article
             key={active.number}
+            data-who-hero-copy
             aria-live="polite"
             className="max-w-[64rem]"
             initial={!canAnimate ? false : { opacity: 0, y: 20 }}
@@ -249,17 +250,26 @@ export function WhoWeAreEnterpriseShowcase({
             exit={!canAnimate ? undefined : { opacity: 0, y: -18 }}
             transition={motionTransition}
           >
-            <p className="font-manrope text-[0.68rem] font-bold uppercase leading-none tracking-[0.28em] text-[#e7c778] drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)] sm:text-[0.74rem]">
+            <p
+              data-who-section-label
+              className="font-manrope text-[0.68rem] font-bold uppercase leading-none tracking-[0.28em] text-[#e7c778] drop-shadow-[0_2px_14px_rgba(0,0,0,0.65)] sm:text-[0.74rem]"
+            >
               {active.category}
             </p>
-            <h2 className="mt-4 font-cormorant text-[3.25rem] font-semibold leading-[0.9] tracking-normal text-[#fff8ea] drop-shadow-[0_16px_44px_rgba(0,0,0,0.62)] max-[374px]:text-[2.78rem] sm:mt-5 sm:text-[5rem] md:text-[4.85rem] lg:text-[4.95rem] xl:text-[6rem] 2xl:text-[7rem]">
+            <h2
+              data-who-title
+              className="mt-4 font-display text-[3.25rem] font-semibold leading-[0.9] tracking-normal text-[#fff8ea] drop-shadow-[0_16px_44px_rgba(0,0,0,0.62)] max-[374px]:text-[2.78rem] sm:mt-5 sm:text-[5rem] md:text-[4.85rem] lg:text-[4.95rem] xl:text-[6rem] 2xl:text-[7rem]"
+            >
               {active.title.map((line) => (
                 <span key={line} className="block lg:whitespace-nowrap">
                   {line}
                 </span>
               ))}
             </h2>
-            <p className="mx-auto mt-5 max-w-[37rem] font-manrope text-[0.98rem] font-medium leading-[1.8] text-[#fff2d6]/88 drop-shadow-[0_8px_26px_rgba(0,0,0,0.7)] sm:text-[1.06rem] md:mx-0 md:text-[1.12rem]">
+            <p
+              data-who-subtitle
+              className="mx-auto mt-5 max-w-[37rem] font-manrope text-[0.98rem] font-medium leading-[1.8] text-[#fff2d6]/88 drop-shadow-[0_8px_26px_rgba(0,0,0,0.7)] sm:text-[1.06rem] md:mx-0 md:text-[1.12rem]"
+            >
               {active.subtext}
             </p>
           </motion.article>
@@ -286,9 +296,9 @@ function CarouselIndicators({
   return (
     <nav
       aria-label="Who we are carousel slides"
-      className="absolute right-4 top-1/2 z-40 flex -translate-y-1/2 items-center gap-4 sm:right-7 md:right-10 lg:right-16 xl:right-20"
+      className="absolute inset-x-0 bottom-[5.25svh] z-40 flex items-center justify-center gap-5 px-5 md:inset-x-auto md:bottom-auto md:right-10 md:top-1/2 md:-translate-y-1/2 md:justify-start md:gap-4 md:px-0 lg:right-16 xl:right-20"
     >
-      <div className="relative h-44 w-px shrink-0" aria-hidden="true">
+      <div className="relative hidden h-44 w-px shrink-0 md:block" aria-hidden="true">
         <span className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 rounded-full bg-gradient-to-b from-transparent via-[#e7c778]/28 to-transparent" />
         <motion.span
           className="absolute left-1/2 h-12 w-px -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#f2d27d] shadow-[0_0_18px_rgba(231,199,120,0.32)]"
@@ -308,7 +318,7 @@ function CarouselIndicators({
         </motion.span>
       </div>
 
-      <div className="flex h-44 flex-col items-center">
+      <div className="flex items-center justify-center gap-5 md:h-44 md:flex-col md:gap-0">
         {slides.map((slide, index) => {
           const isActive = index === activeSlide;
 
@@ -316,9 +326,10 @@ function CarouselIndicators({
             <motion.button
               key={slide.number}
               type="button"
+              data-who-carousel-indicator
               aria-current={isActive ? "true" : undefined}
               aria-label={`Show ${slide.category}`}
-              className="group relative grid w-12 flex-1 place-items-center overflow-visible font-manrope text-[0.74rem] font-light leading-none tracking-[0.34em] outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#e7c778]/70"
+              className="group relative grid h-11 min-w-9 flex-none place-items-center overflow-visible font-manrope text-[0.68rem] font-light leading-none tracking-[0.2em] outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-[#B68A35]/70 md:h-auto md:w-12 md:min-w-0 md:flex-1 md:text-[0.74rem] md:tracking-[0.34em] md:focus-visible:outline-[#e7c778]/70"
               animate={{ opacity: isActive ? 1 : 0.4, scale: isActive ? 1 : 0.96 }}
               transition={indicatorTransition}
               onClick={() => selectSlide(index)}
@@ -326,13 +337,15 @@ function CarouselIndicators({
               {isActive ? (
                 <motion.span
                   layoutId="who-active-indicator-glow"
-                  className="absolute inset-[-1.15rem] rounded-full bg-[radial-gradient(circle,rgba(231,199,120,0.14),rgba(231,199,120,0.045)_34%,transparent_68%)]"
+                  className="absolute inset-[-1.15rem] hidden rounded-full bg-[radial-gradient(circle,rgba(231,199,120,0.14),rgba(231,199,120,0.045)_34%,transparent_68%)] md:block"
                   transition={indicatorTransition}
                 />
               ) : null}
               <span
                 className={`relative transition-colors duration-700 ease-in-out ${
-                  isActive ? "text-[#fff8ea] drop-shadow-[0_0_12px_rgba(231,199,120,0.34)]" : "text-[#e7c778] group-hover:text-[#fff1c0]"
+                  isActive
+                    ? "text-[#B68A35] drop-shadow-[0_0_12px_rgba(182,138,53,0.24)] md:text-[#fff8ea] md:drop-shadow-[0_0_12px_rgba(231,199,120,0.34)]"
+                    : "text-[rgba(255,255,255,0.55)] group-hover:text-white/80 md:text-[#e7c778] md:group-hover:text-[#fff1c0]"
                 }`}
               >
                 {slide.number}

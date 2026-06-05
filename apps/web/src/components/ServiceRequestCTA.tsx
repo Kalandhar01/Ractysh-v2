@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, X } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import { cn } from "@/lib/utils";
 import { getServiceRequestService, normalizeServiceRequestRoute } from "@/lib/serviceRequestRoutes";
 
@@ -258,7 +259,7 @@ export function ServiceRequestCTA({
                     >
                       <Check className="h-7 w-7" strokeWidth={2.4} />
                     </motion.div>
-                    <h3 className="mt-6 [font-family:var(--font-cormorant)] text-[2rem] font-semibold leading-none text-[#17120f]">
+                    <h3 className="mt-6 font-display text-[2rem] font-semibold leading-none text-[#17120f]">
                       Request delivered.
                     </h3>
                     <p className="mx-auto mt-3 max-w-[22rem] text-[0.95rem] leading-7 text-[#62564d]">{successMessage}</p>
@@ -279,7 +280,7 @@ export function ServiceRequestCTA({
                       </p>
                       <h2
                         id="service-request-title"
-                        className="mt-3 max-w-[26rem] [font-family:var(--font-cormorant)] text-[2.35rem] font-semibold leading-[0.94] tracking-normal text-[#17120f] sm:text-[2.65rem]"
+                        className="mt-3 max-w-[26rem] font-display text-[2.35rem] font-semibold leading-[0.94] tracking-normal text-[#17120f] sm:text-[2.65rem]"
                       >
                         Connect with this division.
                       </h2>
@@ -289,6 +290,7 @@ export function ServiceRequestCTA({
                         <span className="hidden h-3 w-px shrink-0 bg-[#d6b45f]/45 sm:block" />
                         <span className="basis-full pl-3.5 tracking-[0.16em] text-[#17120f] sm:basis-auto sm:pl-0">{service}</span>
                       </div>
+                      <CompanyContactPanel mode="consultation" tone="transparent" compact className="mt-5" />
                     </div>
 
                     <label className="block">

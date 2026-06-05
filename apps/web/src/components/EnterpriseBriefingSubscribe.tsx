@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { gsap } from "gsap";
 import { ArrowUpRight, Check, Mail } from "lucide-react";
+import { subscribeToRactyshNewsletter } from "@/lib/newsletterSubscribe";
 
 export type SubscribeInteractionStatus = "idle" | "loading" | "success";
 export const subscribedStorageKey = "ractysh_subscribed";
@@ -12,6 +13,7 @@ interface EnterpriseBriefingSubscribeProps {
   variant?: "footer" | "popup";
   storageKey?: string;
   autoCloseMs?: number;
+  source?: string;
   onInteract?: () => void;
   onStatusChange?: (status: SubscribeInteractionStatus) => void;
   onSuccessComplete?: () => void;
@@ -44,6 +46,7 @@ export function EnterpriseBriefingSubscribe({
   variant = "footer",
   storageKey,
   autoCloseMs,
+  source,
   onInteract,
   onStatusChange,
   onSuccessComplete
@@ -118,11 +121,11 @@ export function EnterpriseBriefingSubscribe({
     return () => window.clearTimeout(timer);
   }, [autoCloseMs, onSuccessComplete, status]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onInteract?.();
 
-    const normalizedEmail = email.trim();
+    const normalizedEmail = email.trim().toLowerCase();
     if (!validEmailPattern.test(normalizedEmail)) {
       setError("Enter a valid enterprise email.");
       updateStatus("idle");
@@ -132,10 +135,21 @@ export function EnterpriseBriefingSubscribe({
     setError("");
     updateStatus("loading");
 
-    window.setTimeout(() => {
+    try {
+      await Promise.all([
+        subscribeToRactyshNewsletter(
+          normalizedEmail,
+          source || (isPopup ? "subscription-popup" : "footer-enterprise-briefing")
+        ),
+        new Promise((resolve) => window.setTimeout(resolve, shouldReduceMotion ? 0 : 720))
+      ]);
       rememberSubscription(normalizedEmail, storageKey);
+      setEmail("");
       updateStatus("success");
-    }, 1180);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Unable to confirm subscription.");
+      updateStatus("idle");
+    }
   }
 
   const inputShellClass = [

@@ -87,7 +87,7 @@ export function PrivacyPolicyExperience({ content, document }: PrivacyPolicyExpe
           <div className="mx-auto max-w-[1000px]">
             <Reveal>
               <p className="text-[0.72rem] font-semibold uppercase tracking-[0.26em] text-[#9a7428]">Legal</p>
-              <h1 className="mt-5 [font-family:var(--font-cormorant)] text-[clamp(3.4rem,8vw,7rem)] font-semibold leading-[0.9] tracking-[-0.02em] text-[#18130f]">
+              <h1 className="mt-5 font-display text-[clamp(3.4rem,8vw,7rem)] font-semibold leading-[0.9] tracking-[-0.02em] text-[#18130f]">
                 Privacy Policy
               </h1>
               <p className="mt-6 max-w-[46rem] text-[1.02rem] leading-[1.9] text-[#62584e] md:text-[1.12rem]">
@@ -111,7 +111,7 @@ export function PrivacyPolicyExperience({ content, document }: PrivacyPolicyExpe
             <div className="mt-4">
               {privacySections.map((section, index) => (
                 <Reveal key={section.title} delay={Math.min(index * 0.03, 0.14)} className="border-t border-[#c9a85a]/24 py-8 first:mt-4">
-                  <h2 className="[font-family:var(--font-cormorant)] text-[2rem] font-semibold leading-tight text-[#1b1511] md:text-[2.45rem]">
+                  <h2 className="font-display text-[2rem] font-semibold leading-tight text-[#1b1511] md:text-[2.45rem]">
                     {section.title}
                   </h2>
                   <p className="mt-4 max-w-[52rem] text-[1rem] leading-[1.9] text-[#5d5349] md:text-[1.05rem]">

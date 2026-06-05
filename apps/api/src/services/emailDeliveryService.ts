@@ -40,14 +40,26 @@ export async function sendResendEmail(input: EmailDeliveryInput): Promise<EmailD
   const apiKey = process.env.RESEND_API_KEY;
 
   if (!apiKey) {
+    console.error("[email-delivery] RESEND_API_KEY is not configured.", {
+      subject: input.subject,
+      to: input.to
+    });
     return { sent: false, skipped: true, error: "RESEND_API_KEY is not configured." };
   }
 
   if (!input.from) {
+    console.error("[email-delivery] Sender address is not configured.", {
+      subject: input.subject,
+      to: input.to
+    });
     return { sent: false, skipped: true, error: "Email sender address is not configured." };
   }
 
   if (!input.to.length) {
+    console.error("[email-delivery] Recipient address is not configured.", {
+      subject: input.subject,
+      from: input.from
+    });
     return { sent: false, skipped: true, error: "Email recipient address is not configured." };
   }
 
@@ -78,6 +90,13 @@ export async function sendResendEmail(input: EmailDeliveryInput): Promise<EmailD
     }
 
     lastError = response.error.message;
+    console.error("[email-delivery] Resend email failed.", {
+      attempt,
+      subject: input.subject,
+      to: input.to,
+      statusCode: response.error.statusCode,
+      message: response.error.message
+    });
 
     if (attempt === 1 && isRetryable(response.error.statusCode)) {
       await delay(450);

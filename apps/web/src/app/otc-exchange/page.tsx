@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import { EnterprisePillarLandingPage } from "@/components/EnterprisePillarLandingPage";
 import { MarketingChrome } from "@/components/MarketingChrome";
-import { getEnterprisePillar } from "@/data/enterprisePillars";
+import { OtcExchangeServiceExperience } from "@/components/OtcExchangeServiceExperience";
 import { getSiteContent } from "@/lib/api";
 
-const pillar = getEnterprisePillar("otc-exchange")!;
-
 export const metadata: Metadata = {
-  title: `${pillar.title} | Ractysh Group`,
-  description: pillar.summary
+  title: "OTC Exchange Operations | Ractysh Group",
+  description: "Private transaction coordination, settlement governance and institutional exchange management."
 };
 
 export default async function OtcExchangeDivisionPage() {
@@ -16,7 +13,7 @@ export default async function OtcExchangeDivisionPage() {
 
   return (
     <MarketingChrome content={content}>
-      <EnterprisePillarLandingPage pillar={pillar} />
+      <OtcExchangeServiceExperience />
     </MarketingChrome>
   );
 }

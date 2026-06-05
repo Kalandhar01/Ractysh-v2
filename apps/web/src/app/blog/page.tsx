@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BlogEnterprisePage } from "@/components/BlogEnterprisePage";
 import { MarketingChrome } from "@/components/MarketingChrome";
-import { getSiteContent } from "@/lib/api";
+import { getBlogIndex, getSiteContent } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Enterprise Blog | Ractysh Group",
@@ -9,12 +9,14 @@ export const metadata: Metadata = {
     "Ractysh articles on Architecture, Construction, Real Estate, Export & Import, OTC Exchange and enterprise coordination."
 };
 
+export const dynamic = "force-dynamic";
+
 export default async function BlogPage() {
-  const content = await getSiteContent();
+  const [content, blogData] = await Promise.all([getSiteContent(), getBlogIndex({ limit: 24 })]);
 
   return (
     <MarketingChrome content={content}>
-      <BlogEnterprisePage />
+      <BlogEnterprisePage data={blogData} />
     </MarketingChrome>
   );
 }

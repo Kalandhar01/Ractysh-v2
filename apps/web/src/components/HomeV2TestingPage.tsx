@@ -42,7 +42,7 @@ const storyFrames = [
     kicker: "Who We Are",
     title: "Enterprise execution, beautifully connected.",
     body:
-      "Ractysh connects architecture, construction, real estate, trade and private exchange coordination into one calm operating language for high-value work.",
+      "Ractysh connects Architecture, Construction, Real Estate, Trade and Private Exchange coordination into one calm operating language for high-value work.",
     image: "/visualization/hero-studio.webp",
     alt: "A warm architectural studio with premium material samples and cinematic light."
   },
@@ -283,7 +283,7 @@ function HomeV2Hero() {
               Ractysh Enterprise Ecosystem
             </p>
           </Reveal>
-          <h1 className="mt-7 [font-family:var(--font-cormorant)] text-[4.15rem] font-medium leading-[0.92] tracking-[0] text-[#17120f] sm:text-[5.4rem] lg:text-[6.6rem] xl:text-[7.25rem]">
+          <h1 className="mt-7 font-display text-[4.15rem] font-medium leading-[0.92] tracking-[0] text-[#17120f] sm:text-[5.4rem] lg:text-[6.6rem] xl:text-[7.25rem]">
             <motion.span
               className="block"
               initial={{ opacity: 0, y: 62 }}
@@ -312,7 +312,7 @@ function HomeV2Hero() {
 
           <Reveal delay={0.28}>
             <p className="mt-7 max-w-[39rem] text-[1rem] font-normal leading-[1.85] text-[#5f574d] sm:text-[1.08rem]">
-              Built for architecture, construction, real estate, trade and private exchange workflows, with every decision
+              Built for Architecture, Construction, Real Estate, Trade and Private Exchange workflows, with every decision
               synchronized through a composed execution layer.
             </p>
           </Reveal>
@@ -332,7 +332,7 @@ function HomeV2Hero() {
             <div className="mt-10 grid max-w-[38rem] grid-cols-3 border-y border-[#c8ad72]/34 py-5">
               {heroMetrics.map((metric) => (
                 <div key={metric.label} className="pr-4">
-                  <p className="[font-family:var(--font-cormorant)] text-[2.3rem] font-medium leading-none text-[#19120e] sm:text-[2.7rem]">
+                  <p className="font-display text-[2.3rem] font-medium leading-none text-[#19120e] sm:text-[2.7rem]">
                     {metric.value}
                   </p>
                   <p className="mt-2 max-w-[8rem] text-[0.68rem] font-medium leading-[1.5] text-[#6f6253]/76">
@@ -379,7 +379,7 @@ function WhoWeAreStory() {
                       <p className="text-[0.74rem] font-medium uppercase leading-none tracking-[0] text-[#9a7428]">
                         {frame.kicker}
                       </p>
-                      <h2 className="mt-5 [font-family:var(--font-cormorant)] text-[2.85rem] font-medium leading-[1] tracking-[0] text-[#17120f] sm:text-[3.55rem] lg:text-[4.15rem] xl:text-[4.5rem]">
+                      <h2 className="mt-5 font-display text-[2.85rem] font-medium leading-[1] tracking-[0] text-[#17120f] sm:text-[3.55rem] lg:text-[4.15rem] xl:text-[4.5rem]">
                         {frame.title}
                       </h2>
                       <p className="mt-6 max-w-[34rem] text-[0.98rem] leading-[1.85] text-[#5f574d] sm:text-[1.04rem]">
@@ -421,7 +421,7 @@ function EnterpriseEcosystemSection() {
           <p className="home-v2-kicker text-[0.72rem] font-medium uppercase leading-none tracking-[0] text-[#8b1118]">
             Enterprise Ecosystem
           </p>
-          <h2 className="mt-5 [font-family:var(--font-cormorant)] text-[3.5rem] font-medium leading-[0.96] tracking-[0] text-[#17120f] sm:text-[4.6rem] lg:text-[5.65rem]">
+          <h2 className="mt-5 font-display text-[3.5rem] font-medium leading-[0.96] tracking-[0] text-[#17120f] sm:text-[4.6rem] lg:text-[5.65rem]">
             The operating system for premium execution.
           </h2>
           <p className="mx-auto mt-6 max-w-[42rem] text-[1rem] leading-[1.8] text-[#62594f]">
@@ -469,7 +469,7 @@ function EnterpriseEcosystemSection() {
             <div className="absolute left-1/2 top-1/2 w-[17rem] -translate-x-1/2 -translate-y-1/2 text-center sm:w-[22rem]">
               <div className="home-v2-os-core mx-auto flex h-[12rem] w-[12rem] flex-col items-center justify-center rounded-full border border-[#c6a45b]/42 bg-[#fffaf0]/78 text-[#181512] shadow-[0_28px_90px_rgba(90,65,32,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] backdrop-blur-[10px] sm:h-[14rem] sm:w-[14rem]">
                 <Workflow className="h-7 w-7 text-[#9a7428]" strokeWidth={1.5} />
-                <p className="mt-4 [font-family:var(--font-cormorant)] text-[2rem] font-medium leading-none sm:text-[2.55rem]">
+                <p className="mt-4 font-display text-[2rem] font-medium leading-none sm:text-[2.55rem]">
                   Ractysh OS
                 </p>
                 <span className="mt-3 max-w-[9rem] text-[0.68rem] font-medium leading-[1.45] text-[#665d52]">
@@ -525,7 +525,7 @@ function ServicesPreviewSection() {
             <p className="home-v2-kicker text-[0.72rem] font-medium uppercase leading-none tracking-[0] text-[#8b1118]">
               Services Preview
             </p>
-            <h2 className="mt-5 max-w-[45rem] [font-family:var(--font-cormorant)] text-[3.3rem] font-medium leading-[0.98] tracking-[0] sm:text-[4.35rem] lg:text-[5rem]">
+            <h2 className="mt-5 max-w-[45rem] font-display text-[3.3rem] font-medium leading-[0.98] tracking-[0] sm:text-[4.35rem] lg:text-[5rem]">
               Editorial services for built environments and enterprise movement.
             </h2>
           </div>
@@ -559,7 +559,7 @@ function ServicesPreviewSection() {
                       <ArrowUpRight className="h-4 w-4 text-[#efd28a] transition duration-500 group-hover:translate-x-1 group-hover:-translate-y-1" />
                     </div>
                     <p className="text-[0.66rem] font-medium uppercase leading-none tracking-[0] text-[#efd28a]">{service.eyebrow}</p>
-                    <h3 className="mt-4 [font-family:var(--font-cormorant)] text-[2rem] font-medium leading-[1.04] tracking-[0]">
+                    <h3 className="mt-4 font-display text-[2rem] font-medium leading-[1.04] tracking-[0]">
                       {service.title}
                     </h3>
                     <p className="mt-4 max-w-[27rem] text-[0.88rem] leading-[1.72] text-white/70">{service.body}</p>
@@ -587,7 +587,7 @@ function OrchestrationSection() {
             <p className="home-v2-kicker text-[0.72rem] font-medium uppercase leading-none tracking-[0] text-[#efd28a]">
               Luxury Timeline System
             </p>
-            <h2 className="mt-5 [font-family:var(--font-cormorant)] text-[3.4rem] font-medium leading-[0.98] tracking-[0] text-[#fffaf0] sm:text-[4.35rem] lg:text-[5.1rem]">
+            <h2 className="mt-5 font-display text-[3.4rem] font-medium leading-[0.98] tracking-[0] text-[#fffaf0] sm:text-[4.35rem] lg:text-[5.1rem]">
               From intent to handover, every movement is orchestrated.
             </h2>
           </div>
@@ -621,11 +621,11 @@ function HomeV2FinalCTA() {
         <p className="home-v2-kicker text-[0.72rem] font-medium uppercase leading-none tracking-[0] text-[#8b1118]">
           Private Enterprise Briefing
         </p>
-        <h2 className="mt-5 [font-family:var(--font-cormorant)] text-[3.55rem] font-medium leading-[0.96] tracking-[0] sm:text-[4.7rem] lg:text-[5.8rem]">
+        <h2 className="mt-5 font-display text-[3.55rem] font-medium leading-[0.96] tracking-[0] sm:text-[4.7rem] lg:text-[5.8rem]">
           Build the next operating layer for your project.
         </h2>
         <p className="mx-auto mt-6 max-w-[38rem] text-[1rem] leading-[1.8] text-[#62594f]">
-          Start with a structured conversation around architecture, construction, real estate, trade movement or OTC exchange.
+          Start with a structured conversation around Architecture, Construction, Real Estate, Trade movement or OTC Exchange.
         </p>
         <div className="mt-9 flex justify-center">
           <Link href="/book-consultation" className="home-v2-button home-v2-button-dark group">

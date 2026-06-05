@@ -1,8 +1,19 @@
 import "dotenv/config";
-import bcrypt from "bcryptjs";
+import { randomBytes, scryptSync } from "node:crypto";
 import { PrismaClient, type Prisma } from "@prisma/client";
+import { blogSeedData } from "./blogSeedData.js";
 
 const prisma = new PrismaClient();
+
+const DEVELOPMENT_ADMIN_EMAIL = "admin@ractysh.com";
+const DEVELOPMENT_ADMIN_PASSWORD = "admin@123";
+
+function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
+
+  return `scrypt$${salt}$${hash}`;
+}
 
 const workflowStages = [
   {
@@ -81,20 +92,20 @@ const serviceSeeds = [
     companySlug: "ractysh-import-export",
     slug: "import-export-operations",
     title: "Import & Export",
-    summary: "Enterprise-grade import, export and international logistics coordination for modern business ecosystems.",
+    summary: "Enterprise-grade import, export and international trade coordination for modern business ecosystems.",
     category: "Import & Export Operations",
     href: "/import-export",
-    tags: ["Global Trade", "Logistics", "Supply Infrastructure"],
+    tags: ["Global Trade", "Trade Documentation", "Supplier Network"],
     position: 1
   },
   {
     companySlug: "ractysh-import-export",
     slug: "global-trade-coordination",
     title: "Global Trade Coordination",
-    summary: "Cross-border commerce, cargo planning and supplier coordination handled through one enterprise layer.",
-    category: "Enterprise Logistics",
+    summary: "Cross-border commerce, trade planning and supplier coordination handled through one enterprise layer.",
+    category: "International Trade Support",
     href: "/import-export",
-    tags: ["Cross-Border Commerce", "Cargo Routes", "Trade Coordination"],
+    tags: ["Cross-Border Commerce", "Supplier Network", "Trade Coordination"],
     position: 2
   },
   {
@@ -146,7 +157,7 @@ const projectSeeds = [
     title: "Global Trade Coordination Suite",
     category: "Import & Export Operations",
     location: "Global",
-    summary: "A structured operating environment for cargo routes, supplier coordination and trade documentation.",
+    summary: "A structured operating environment for supplier networks, cross-border commerce and trade documentation.",
     year: "2026",
     status: "active",
     serviceSlugs: ["import-export-operations", "global-trade-coordination"]
@@ -156,7 +167,7 @@ const projectSeeds = [
     slug: "luxury-villa-design-system",
     title: "Luxury Villa Design System",
     category: "Architecture",
-    location: "South India",
+    location: "Coimbatore • Palani • Dindigul",
     summary: "Architecture, interiors, landscape and visualization unified into one premium design language.",
     year: "2026",
     status: "concept",
@@ -289,25 +300,6 @@ async function seedSiteConfig() {
     });
   }
 
-  await prisma.contentRevision.deleteMany({
-    where: {
-      siteConfigId: site.id,
-      label: "Initial enterprise ecosystem seed"
-    }
-  });
-
-  await prisma.contentRevision.create({
-    data: {
-      siteConfigId: site.id,
-      label: "Initial enterprise ecosystem seed",
-      published: true,
-      content: {
-        seededAt: new Date().toISOString(),
-        sections: sections.map((section) => section.key)
-      }
-    }
-  });
-
   return site;
 }
 
@@ -395,7 +387,7 @@ async function seedProjects(companyBySlug: Map<string, { id: string }>, serviceB
 }
 
 async function seedSupportingData(companyBySlug: Map<string, { id: string }>) {
-  const founder = await prisma.teamMember.upsert({
+  await prisma.teamMember.upsert({
     where: { slug: "ractysh-founder" },
     update: {
       name: "Ractysh Founder",
@@ -419,35 +411,6 @@ async function seedSupportingData(companyBySlug: Map<string, { id: string }>) {
         "Ractysh is built around premium execution, operational clarity and durable enterprise systems.",
       isFounder: true,
       positionOrder: 1
-    }
-  });
-
-  await prisma.blogPost.upsert({
-    where: { slug: "premium-infrastructure-single-accountable-delivery-system" },
-    update: {
-      authorId: founder.id,
-      title: "Why premium infrastructure needs a single accountable delivery system",
-      category: "Infrastructure",
-      excerpt: "A practical look at how turnkey models reduce ambiguity in high-value projects.",
-      body:
-        "Premium delivery depends on clarity, documented ownership and direct execution paths across design, procurement and site operations.",
-      status: "published",
-      publishedAt: new Date("2026-05-01T00:00:00.000Z"),
-      readingTime: "4 min read",
-      tags: ["Infrastructure", "Execution", "Turnkey"]
-    },
-    create: {
-      authorId: founder.id,
-      slug: "premium-infrastructure-single-accountable-delivery-system",
-      title: "Why premium infrastructure needs a single accountable delivery system",
-      category: "Infrastructure",
-      excerpt: "A practical look at how turnkey models reduce ambiguity in high-value projects.",
-      body:
-        "Premium delivery depends on clarity, documented ownership and direct execution paths across design, procurement and site operations.",
-      status: "published",
-      publishedAt: new Date("2026-05-01T00:00:00.000Z"),
-      readingTime: "4 min read",
-      tags: ["Infrastructure", "Execution", "Turnkey"]
     }
   });
 
@@ -490,11 +453,11 @@ async function seedSupportingData(companyBySlug: Map<string, { id: string }>) {
   await prisma.location.create({
     data: {
       name: "Ractysh Enterprise Office",
-      address: "Outlook business location, India",
-      outlookLocation: "Outlook business location",
+      address: "Coimbatore • Palani • Dindigul",
+      outlookLocation: "Coimbatore • Palani • Dindigul",
       country: "India",
-      phone: "+91 00000 00000",
-      email: "hello@ractysh.com",
+      phone: "+91 9080844114",
+      email: "noorulsmart1998@gmail.com",
       hours: "Monday to Friday, 10:00 AM - 6:00 PM",
       active: true
     }
@@ -555,28 +518,49 @@ async function seedSupportingData(companyBySlug: Map<string, { id: string }>) {
   });
 
   await prisma.subscription.upsert({
-    where: { email: "briefing@ractysh.com" },
+    where: { email: "noorulsmart1998@gmail.com" },
     update: { source: "seed", status: "active" },
-    create: { email: "briefing@ractysh.com", source: "seed", status: "active" }
+    create: { email: "noorulsmart1998@gmail.com", source: "seed", status: "active" }
+  });
+}
+
+async function seedBlogs() {
+  await prisma.blog.updateMany({
+    where: { featured: true },
+    data: { featured: false }
   });
 
-  const adminEmail = process.env.ADMIN_EMAIL || "admin@ractysh.com";
-  const adminPassword = process.env.ADMIN_PASSWORD || "change-me-now";
-  await prisma.adminUser.upsert({
-    where: { email: adminEmail },
-    update: {
-      name: "Ractysh Admin",
-      role: "admin",
-      active: true
-    },
-    create: {
-      email: adminEmail,
-      passwordHash: await bcrypt.hash(adminPassword, 12),
-      name: "Ractysh Admin",
-      role: "admin",
-      active: true
-    }
-  });
+  for (const blog of blogSeedData) {
+    const data = {
+      title: blog.title,
+      excerpt: blog.excerpt,
+      content: blog.content,
+      coverImage: blog.coverImage,
+      coverImageAlt: blog.coverImageAlt,
+      imageMetadata: {
+        source: "static-content-migration",
+        migratedAt: "2026-06-04"
+      },
+      author: blog.author,
+      category: blog.category,
+      tags: blog.tags,
+      featured: blog.featured,
+      status: blog.status,
+      publishedAt: new Date(blog.publishedAt),
+      readTime: blog.readTime,
+      seoTitle: blog.seoTitle,
+      seoDescription: blog.seoDescription
+    } satisfies Prisma.BlogUpdateInput;
+
+    await prisma.blog.upsert({
+      where: { slug: blog.slug },
+      update: data,
+      create: {
+        ...data,
+        slug: blog.slug
+      }
+    });
+  }
 }
 
 async function seedDemoConsultation() {
@@ -594,7 +578,7 @@ async function seedDemoConsultation() {
       fullName: "Seed Enterprise Client",
       companyName: "Seed Holdings",
       emailAddress: "client.seed@ractysh.com",
-      phoneNumber: "+91 90000 00000",
+      phoneNumber: "+91 9080844114",
       serviceType: "Architecture Consultation",
       budgetRange: "Enterprise",
       projectTimeline: "Q3 2026",
@@ -665,21 +649,163 @@ async function seedDemoConsultation() {
   });
 }
 
+async function seedAdminAccess() {
+  const role = await prisma.role.upsert({
+    where: { name: "Enterprise Owner" },
+    update: {
+      description: "Full access to the Ractysh enterprise command center.",
+      permissions: [
+        "dashboard:read",
+        "leads:write",
+        "blogs:write",
+        "newsletter:write",
+        "services:write",
+        "media:write",
+        "careers:write",
+        "settings:write",
+        "audit:read"
+      ]
+    },
+    create: {
+      name: "Enterprise Owner",
+      description: "Full access to the Ractysh enterprise command center.",
+      permissions: [
+        "dashboard:read",
+        "leads:write",
+        "blogs:write",
+        "newsletter:write",
+        "services:write",
+        "media:write",
+        "careers:write",
+        "settings:write",
+        "audit:read"
+      ]
+    }
+  });
+
+  const admin = await prisma.admin.upsert({
+    where: { email: DEVELOPMENT_ADMIN_EMAIL },
+    update: {
+      name: "Ractysh Administrator",
+      active: true,
+      passwordHash: hashPassword(DEVELOPMENT_ADMIN_PASSWORD),
+      roles: { connect: { id: role.id } }
+    },
+    create: {
+      email: DEVELOPMENT_ADMIN_EMAIL,
+      name: "Ractysh Administrator",
+      active: true,
+      passwordHash: hashPassword(DEVELOPMENT_ADMIN_PASSWORD),
+      roles: { connect: { id: role.id } }
+    }
+  });
+
+  const settings = [
+    {
+      key: "company_information",
+      label: "Company Information",
+      value: {
+        companyName: "Ractysh Group",
+        legalName: "Ractysh Enterprise",
+        website: "https://ractysh.com",
+        timezone: "Asia/Kolkata"
+      }
+    },
+    {
+      key: "email_settings",
+      label: "Email Settings",
+      value: {
+        senderName: "Ractysh Command Center",
+        replyTo: DEVELOPMENT_ADMIN_EMAIL
+      }
+    },
+    {
+      key: "resend_settings",
+      label: "Resend Settings",
+      value: {
+        audience: "enterprise",
+        mode: "transactional"
+      }
+    },
+    {
+      key: "social_links",
+      label: "Social Links",
+      value: {
+        linkedin: "",
+        instagram: "",
+        x: ""
+      }
+    },
+    {
+      key: "footer_content",
+      label: "Footer Content",
+      value: {
+        headline: "Ractysh",
+        summary: "Enterprise architecture, construction, real estate, import export and OTC exchange operations."
+      }
+    },
+    {
+      key: "contact_information",
+      label: "Contact Information",
+      value: {
+        email: DEVELOPMENT_ADMIN_EMAIL,
+        phone: "",
+        address: ""
+      }
+    }
+  ] satisfies Array<{ key: string; label: string; value: Prisma.InputJsonValue }>;
+
+  await Promise.all(
+    settings.map((setting) =>
+      prisma.settings.upsert({
+        where: { key: setting.key },
+        update: {
+          label: setting.label,
+          value: setting.value,
+          updatedById: admin.id
+        },
+        create: {
+          key: setting.key,
+          label: setting.label,
+          value: setting.value,
+          updatedById: admin.id
+        }
+      })
+    )
+  );
+
+  await prisma.auditLog.create({
+    data: {
+      adminId: admin.id,
+      action: "seed",
+      entity: "Admin",
+      entityId: admin.id,
+      summary: "Development admin access verified by seed."
+    }
+  });
+
+  return admin;
+}
+
 async function main() {
   await prisma.$connect();
 
+  const admin = await seedAdminAccess();
   const site = await seedSiteConfig();
   const companiesBySlug = await seedCompanies();
   const servicesBySlug = await seedServices(companiesBySlug);
   await seedProjects(companiesBySlug, servicesBySlug);
   await seedSupportingData(companiesBySlug);
+  await seedBlogs();
   await seedDemoConsultation();
 
   const counts = await Promise.all([
     prisma.companyDivision.count(),
     prisma.serviceOffer.count(),
     prisma.project.count(),
-    prisma.consultation.count()
+    prisma.consultation.count(),
+    prisma.blog.count(),
+    prisma.admin.count()
   ]);
 
   process.stdout.write(
@@ -690,7 +816,10 @@ async function main() {
         companies: counts[0],
         services: counts[1],
         projects: counts[2],
-        consultations: counts[3]
+        consultations: counts[3],
+        blogs: counts[4],
+        admins: counts[5],
+        developmentAdmin: admin.email
       },
       null,
       2

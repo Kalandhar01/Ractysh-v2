@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Cormorant_Garamond, Manrope } from "next/font/google";
 import localFont from "next/font/local";
 import { Suspense } from "react";
 import "./globals.css";
@@ -8,6 +9,21 @@ import { TransitionProvider } from "@/components/providers/TransitionProvider";
 const buildManifestFont = localFont({
   src: "../../../../node_modules/next/dist/next-devtools/server/font/geist-latin.woff2",
   variable: "--font-build-manifest",
+  display: "swap"
+});
+
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-manrope",
+  display: "swap"
+});
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
   display: "swap"
 });
 
@@ -27,7 +43,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={buildManifestFont.variable}>
+    <html lang="en" className={`${buildManifestFont.variable} ${manrope.variable} ${cormorantGaramond.variable}`}>
       <body className="page-noise font-sans">
         <SmoothScrollProvider>
           <Suspense fallback={null}>

@@ -1,11 +1,16 @@
 import { Buffer } from "node:buffer";
 import { NextResponse } from "next/server";
-import { Resend, type Attachment } from "resend";
+import type { Attachment } from "resend";
 import { z } from "zod";
 import {
   createFallbackConsultationRecord,
   updateFallbackConsultationNotification
 } from "@/lib/consultationWorkflowFallback";
+import { getRactyshEmailBrand } from "@/emails/branding";
+import { renderInquiryNotificationEmail } from "@/emails/InquiryNotificationEmail";
+import { elapsedMs, logSubmissionTiming, runBackgroundJob } from "@/lib/server/backgroundJobs";
+import { parseEmailList, sendResendEmail } from "@/lib/server/emailDelivery";
+import { senderFromEnv } from "@/lib/server/ractyshEmail";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -15,8 +20,7 @@ const MAX_FILE_SIZE = 15 * 1024 * 1024;
 const MAX_TOTAL_ATTACHMENT_SIZE = 35 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 10 * 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 8;
-const DEFAULT_RECIPIENT = "kalandars2004@gmail.com";
-const DEFAULT_FROM = "Ractysh Consultation Desk <onboarding@resend.dev>";
+const DEFAULT_RECIPIENT = "noorulsmart1998@gmail.com";
 const DEFAULT_API_URL = "http://localhost:5000";
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -189,105 +193,31 @@ function normalizeJsonPayload(payload: Record<string, unknown>): ConsultationPay
   };
 }
 
-function escapeHtml(value: string): string {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
-}
-
-function displayValue(value: string | undefined): string {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : "Not provided";
-}
-
-function buildPlainTextEmail(payload: ConsultationPayload, submittedAt: string, files: File[]): string {
-  const lines = [
-    `Name: ${payload.fullName}`,
-    `Email: ${payload.emailAddress}`,
-    `Company: ${payload.companyName}`,
-    `Consultation Topic: ${payload.serviceType}`,
-    "Message:",
-    payload.projectDescription,
-    `Submitted At: ${submittedAt}`
-  ];
-
-  const optionalRows: Array<[string, string | undefined]> = [
-    ["Phone", payload.phoneNumber],
-    ["Budget Range", payload.budgetRange],
-    ["Project Timeline", payload.projectTimeline],
-    ["Preferred Consultation Type", payload.preferredConsultationType]
-  ];
-  const optionalLines = optionalRows.filter(([, value]) => value);
-
-  if (optionalLines.length) {
-    lines.push(
-      "",
-      "Additional Context:",
-      ...optionalLines.map(([label, value]) => `${label}: ${displayValue(value)}`)
-    );
-  }
-
-  if (files.length) {
-    lines.push("", "Attached Files:", ...files.map((file) => `${file.name} (${Math.round(file.size / 1024)} KB)`));
-  }
-
-  return lines.join("\n");
-}
-
-function buildHtmlEmail(payload: ConsultationPayload, submittedAt: string, files: File[]): string {
-  const rowData: Array<[string, string | undefined]> = [
-    ["Name", payload.fullName],
-    ["Email", payload.emailAddress],
-    ["Company", payload.companyName],
-    ["Consultation Topic", payload.serviceType],
-    ["Submitted At", submittedAt],
-    ["Phone", payload.phoneNumber],
-    ["Budget Range", payload.budgetRange],
-    ["Project Timeline", payload.projectTimeline],
-    ["Preferred Consultation Type", payload.preferredConsultationType]
-  ];
-  const rows = rowData
-    .filter(([, value]) => value)
-    .map(
-      ([label, value]) => `
-        <tr>
-          <td style="width:34%;padding:13px 16px;color:#6f6a60;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid #ece5d7">${escapeHtml(label)}</td>
-          <td style="padding:13px 16px;color:#17243a;font-size:15px;font-weight:700;border-bottom:1px solid #ece5d7">${escapeHtml(displayValue(value))}</td>
-        </tr>
-      `
-    )
-    .join("");
-
-  const fileList = files.length
-    ? `<div style="margin-top:20px;padding:16px;border-radius:16px;background:#fbfaf6;border:1px solid #ece5d7">
-        <p style="margin:0 0 10px;color:#6f6a60;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em">Attached files</p>
-        <ul style="margin:0;padding-left:18px;color:#17243a;line-height:1.7">${files
-          .map((file) => `<li>${escapeHtml(file.name)} (${Math.round(file.size / 1024)} KB)</li>`)
-          .join("")}</ul>
-      </div>`
-    : "";
-
-  return `
-    <div style="margin:0;padding:0;background:#f8f6ef;color:#17243a;font-family:Inter,Arial,sans-serif">
-      <div style="padding:32px 16px">
-        <div style="max-width:720px;margin:0 auto;overflow:hidden;border-radius:24px;border:1px solid #e8deca;background:#fffefa;box-shadow:0 24px 72px rgba(23,36,58,.12)">
-          <div style="background:#17243a;padding:28px 30px;color:#fff">
-            <p style="margin:0 0 8px;color:#d8ba68;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.12em">Ractysh consultation desk</p>
-            <h1 style="margin:0;font-size:25px;line-height:1.2;font-weight:700">New consultation request received</h1>
-          </div>
-          <table role="presentation" style="width:100%;border-collapse:collapse">${rows}</table>
-          <div style="padding:26px 30px">
-            <p style="margin:0 0 10px;color:#6f6a60;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.09em">Message</p>
-            <div style="white-space:pre-wrap;margin:0;color:#17243a;font-size:15px;line-height:1.75">${escapeHtml(payload.projectDescription)}</div>
-            ${fileList}
-          </div>
-        </div>
-      </div>
-    </div>
-  `;
+async function buildEmailContent(payload: ConsultationPayload, submittedAt: string, files: File[], request: Request) {
+  return renderInquiryNotificationEmail({
+    adminPath: "/admin/operations",
+    brand: getRactyshEmailBrand(request),
+    clientName: payload.fullName,
+    company: payload.companyName,
+    email: payload.emailAddress,
+    message: payload.projectDescription,
+    phone: payload.phoneNumber,
+    receivedAt: submittedAt,
+    requestedService: payload.serviceType,
+    sourceLabel: "Book Consultation",
+    extraDetails: [
+      { label: "Budget Range", value: payload.budgetRange },
+      { label: "Project Timeline", value: payload.projectTimeline },
+      { label: "Consultation Type", value: payload.preferredConsultationType },
+      {
+        label: "Uploaded Files",
+        value: files.length
+          ? files.map((file) => `${file.name} (${Math.round(file.size / 1024)} KB)`).join(", ")
+          : "No files uploaded"
+      },
+      { label: "Received At", value: submittedAt }
+    ]
+  });
 }
 
 async function buildAttachments(files: File[]): Promise<Attachment[]> {
@@ -301,10 +231,7 @@ async function buildAttachments(files: File[]): Promise<Attachment[]> {
 }
 
 function mailRecipients(): string[] {
-  const recipients = (process.env.MAIL_TO || DEFAULT_RECIPIENT)
-    .split(",")
-    .map((recipient) => recipient.trim())
-    .filter((recipient) => emailPattern.test(recipient));
+  const recipients = parseEmailList(process.env.CONSULTATION_NOTIFY_TO || process.env.MAIL_TO, DEFAULT_RECIPIENT);
 
   return recipients.length ? recipients : [DEFAULT_RECIPIENT];
 }
@@ -399,6 +326,8 @@ async function createWorkflowRecord(
 }
 
 export async function POST(request: Request) {
+  const startedAt = performance.now();
+
   try {
     const retryAfter = rateLimitRetryAfter(request);
     if (retryAfter) {
@@ -442,114 +371,114 @@ export async function POST(request: Request) {
 
     const submittedAt = new Date().toISOString();
     const apiKey = process.env.RESEND_API_KEY;
-    let workflow = await createWorkflowRecord(parsed.data, files, Boolean(apiKey));
+    runBackgroundJob(
+      "consultation-submission",
+      async () => {
+        const workflowStartedAt = performance.now();
+        let workflow = await createWorkflowRecord(parsed.data, files, Boolean(apiKey));
+        const workflowMs = elapsedMs(workflowStartedAt);
 
-    if (workflow.error) {
-      console.warn("Consultation workflow API unavailable; using local fallback record:", workflow.error);
+        if (workflow.error) {
+          console.warn("Consultation workflow API unavailable; using local fallback record:", workflow.error);
 
-      workflow = {
-        consultation: createFallbackConsultationRecord(parsed.data, files, submittedAt, {
-          sent: false,
-          skipped: true,
-          error: apiKey
-            ? `Workflow API fallback activated: ${workflow.error}`
-            : `Workflow API fallback activated and email delivery is not configured: ${workflow.error}`
-        }),
-        error: workflow.error,
-        fallback: true
-      };
-    }
-
-    const backendNotification = workflow.consultation?.notification;
-    const notification: SubmissionNotification = backendNotification
-      ? { ...backendNotification }
-      : apiKey
-      ? { sent: false }
-      : {
-          sent: false,
-          skipped: true,
-          error: "Email delivery is not configured."
-        };
-    let emailId: string | undefined;
-
-    if (apiKey) {
-      notification.sent = false;
-      notification.skipped = false;
-      try {
-        const attachments = await buildAttachments(files);
-        const resend = new Resend(apiKey);
-        const email = await resend.emails.send({
-          from: process.env.MAIL_FROM || DEFAULT_FROM,
-          to: mailRecipients(),
-          replyTo: parsed.data.emailAddress,
-          subject: "New Ractysh Consultation Request",
-          text: buildPlainTextEmail(parsed.data, submittedAt, files),
-          html: buildHtmlEmail(parsed.data, submittedAt, files),
-          attachments: attachments.length ? attachments : undefined,
-          tags: [{ name: "source", value: "book-consultation" }]
-        });
-
-        if (email.error) {
-          console.error("Resend consultation email failed:", email.error);
-          notification.error = email.error.message || "Email delivery failed after workflow capture.";
-        } else {
-          notification.sent = true;
-          notification.sentAt = new Date().toISOString();
-          notification.error = undefined;
-          emailId = email.data?.id;
+          workflow = {
+            consultation: createFallbackConsultationRecord(parsed.data, files, submittedAt, {
+              sent: false,
+              skipped: true,
+              error: apiKey
+                ? `Workflow API fallback activated: ${workflow.error}`
+                : `Workflow API fallback activated and email delivery is not configured: ${workflow.error}`
+            }),
+            error: workflow.error,
+            fallback: true
+          };
         }
-      } catch (emailError) {
-        console.error("Resend consultation email failed:", emailError);
-        notification.error = "Email delivery failed after workflow capture.";
-      }
-    }
 
-    if (workflow.fallback) {
-      const updatedFallback = updateFallbackConsultationNotification(
-        workflow.consultation?._id || workflow.consultation?.id,
-        notification
-      );
-      if (updatedFallback) workflow.consultation = updatedFallback;
-    } else if (workflow.consultation) {
-      workflow.consultation = {
-        ...workflow.consultation,
-        notification
-      };
-    }
+        if (apiKey) {
+          const emailStartedAt = performance.now();
+          const notification: SubmissionNotification = { sent: false, skipped: false };
+          const from = senderFromEnv("CONSULTATION_NOTIFY_FROM", "MAIL_FROM", "RESEND_FROM");
 
-    if (!notification.sent) {
-      return NextResponse.json(
-        {
-          message: notification.skipped
-            ? "Consultation email delivery is not configured."
-            : "Unable to deliver consultation email.",
-          submittedAt,
-          consultation: workflow.consultation,
-          workflow: {
-            created: Boolean(workflow.consultation),
-            fallback: Boolean(workflow.fallback),
-            upstreamError: workflow.fallback ? workflow.error : undefined
-          },
-          notification
-        },
-        { status: notification.skipped ? 503 : 502 }
-      );
-    }
+          try {
+            const [attachments, emailContent] = await Promise.all([
+              buildAttachments(files),
+              buildEmailContent(parsed.data, submittedAt, files, request)
+            ]);
+            const email = await sendResendEmail({
+              from,
+              to: mailRecipients(),
+              replyTo: parsed.data.emailAddress,
+              subject: "New Ractysh Consultation Request",
+              text: emailContent.text,
+              html: emailContent.html,
+              attachments: attachments.length ? attachments : undefined,
+              tags: [{ name: "source", value: "book-consultation" }]
+            });
+
+            if (!email.sent) {
+              notification.skipped = email.skipped;
+              notification.error = email.error || "Email delivery failed after workflow capture.";
+            } else {
+              notification.sent = true;
+              notification.sentAt = email.sentAt || new Date().toISOString();
+            }
+          } catch (emailError) {
+            console.error("Resend consultation email failed:", emailError);
+            notification.error = "Email delivery failed after workflow capture.";
+          }
+
+          if (workflow.fallback) {
+            updateFallbackConsultationNotification(
+              workflow.consultation?._id || workflow.consultation?.id,
+              notification
+            );
+          }
+
+          logSubmissionTiming("consultation-email", {
+            consultationId: workflow.consultation?._id || workflow.consultation?.id,
+            sent: notification.sent,
+            skipped: notification.skipped,
+            emailMs: elapsedMs(emailStartedAt),
+            error: notification.error
+          });
+        }
+
+        logSubmissionTiming("book-consultation-background", {
+          success: Boolean(workflow.consultation),
+          workflowMs,
+          emailQueued: Boolean(apiKey),
+          fallback: Boolean(workflow.fallback),
+          consultationId: workflow.consultation?._id || workflow.consultation?.id
+        });
+      },
+      { email: parsed.data.emailAddress, serviceType: parsed.data.serviceType }
+    );
+
+    logSubmissionTiming("book-consultation", {
+      success: true,
+      totalMs: elapsedMs(startedAt),
+      backgroundQueued: true
+    });
 
     return NextResponse.json(
       {
-        message: "Your consultation request has been securely submitted.",
+        success: true,
+        message: "Request received.",
         submittedAt,
-        emailId,
-        consultation: workflow.consultation,
         workflow: {
-          created: Boolean(workflow.consultation),
-          fallback: Boolean(workflow.fallback),
-          upstreamError: workflow.fallback ? workflow.error : undefined
+          created: false,
+          queued: true
         },
-        notification
+        emailQueued: Boolean(apiKey),
+        notification: apiKey
+          ? { sent: false, queued: true }
+          : {
+              sent: false,
+              skipped: true,
+              error: "Email delivery is not configured."
+            }
       },
-      { status: 201 }
+      { status: 202 }
     );
   } catch (error) {
     console.error("Consultation email route failed:", error);

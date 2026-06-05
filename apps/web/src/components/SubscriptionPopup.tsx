@@ -17,7 +17,7 @@ const sessionStorageKey = "ractysh-subscription-popup-shown-session";
 const emailStorageKey = "ractysh-subscription-email";
 const popupTitle = "Subscribe for premium ecosystem updates.";
 const popupDescription =
-  "Receive updates on architecture, construction, real estate, export-import, OTC exchange and enterprise systems.";
+  "Receive updates on Architecture, Construction, Real Estate, Export-Import, OTC Exchange and enterprise systems.";
 const popupEase = [0.16, 1, 0.3, 1] as const;
 
 const popupSparkles = [

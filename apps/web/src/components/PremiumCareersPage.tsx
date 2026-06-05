@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight, Building2, DraftingCompass, HardHat, Layers3, Network, Sparkles, UsersRound, Workflow } from "lucide-react";
+import Image from "next/image";
+import { ArrowUpRight, Building2, CheckCircle2, DraftingCompass, HardHat, Layers3, Network, PanelTop, Sparkles, UsersRound, Workflow } from "lucide-react";
 import { CareerApplicationModal } from "@/components/CareerApplicationModal";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ const whyCards = [
   },
   {
     title: "Growth & Learning",
-    text: "Collaborate with architecture, construction, real estate, trade and OTC operation teams.",
+    text: "Collaborate with Architecture, Construction, Real Estate, Trade and OTC operation teams.",
     Icon: Layers3
   },
   {
@@ -31,10 +32,49 @@ const whyCards = [
   }
 ];
 
+const heroMetrics = [
+  { value: 50, suffix: "+", label: "Projects Delivered" },
+  { value: 5, suffix: "", label: "Enterprise Divisions" },
+  { value: 100, suffix: "%", label: "Execution Focused" }
+];
+
+type HeroMetric = (typeof heroMetrics)[number];
+
+const heroDisciplines = ["Architecture.", "Construction.", "Real Estate.", "Import & Export.", "OTC Exchange."];
+
+const heroTeamSignals = ["Design", "Build", "Trade", "Exchange"];
+
+const heroActivityCards = [
+  {
+    title: "Design review",
+    detail: "Architecture studio",
+    status: "Live",
+    Icon: DraftingCompass
+  },
+  {
+    title: "Project control",
+    detail: "Construction + Real Estate",
+    status: "Active",
+    Icon: Building2
+  },
+  {
+    title: "Private desk",
+    detail: "Trade + OTC Exchange",
+    status: "Secure",
+    Icon: Network
+  }
+];
+
+const heroDashboardRows = [
+  { label: "Execution", value: "100%", width: "100%" },
+  { label: "Division sync", value: "5/5", width: "82%" },
+  { label: "Reviews", value: "12", width: "68%" }
+];
+
 const openRoles = [
-  { title: "Frontend Developer", meta: "Full Time — Chennai" },
+  { title: "Frontend Developer", meta: "Full Time — Coimbatore • Palani • Dindigul" },
   { title: "UI/UX Designer", meta: "Full Time — Hybrid" },
-  { title: "Enterprise Operations Associate", meta: "Full Time — Chennai" },
+  { title: "Enterprise Operations Associate", meta: "Full Time — Coimbatore • Palani • Dindigul" },
   { title: "Architecture Visualization Designer", meta: "Full Time — Remote" }
 ];
 
@@ -69,7 +109,7 @@ const lifeExperiences = [
     title: "Enterprise Collaboration",
     eyebrow: "03 / Connected Teams",
     body:
-      "Architecture, construction, real estate, export-import, OTC exchange and client teams move as one connected ecosystem, reducing handoffs and keeping decisions aligned.",
+      "Architecture, Construction, Real Estate, Export-Import, OTC Exchange and client teams move as one connected ecosystem, reducing handoffs and keeping decisions aligned.",
     image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=1500&q=86",
     alt: "Enterprise team collaborating in a modern meeting space",
     signal: "Team Network",
@@ -257,6 +297,226 @@ function ApplyLink({
   );
 }
 
+function easeOutQuart(progress: number): number {
+  return 1 - Math.pow(1 - progress, 4);
+}
+
+function AnimatedHeroMetricCard({
+  metric,
+  isActive,
+  className,
+  valueClassName,
+  labelClassName,
+  dark = false,
+  showTopAccent = false
+}: {
+  metric: HeroMetric;
+  isActive: boolean;
+  className?: string;
+  valueClassName?: string;
+  labelClassName?: string;
+  dark?: boolean;
+  showTopAccent?: boolean;
+}) {
+  const valueRef = useRef<HTMLSpanElement>(null);
+  const frameRef = useRef<number | null>(null);
+  const hasStartedRef = useRef(false);
+  const counterValue = useMotionValue(0);
+  const shouldReduceMotion = useReducedMotion();
+  const [hasEntered, setHasEntered] = useState(false);
+  const [isCounting, setIsCounting] = useState(false);
+
+  const setCounterText = useCallback(
+    (value: number, isComplete: boolean) => {
+      if (!valueRef.current) return;
+      valueRef.current.textContent = `${value}${isComplete ? metric.suffix : ""}`;
+    },
+    [metric.suffix]
+  );
+
+  useEffect(() => {
+    setCounterText(0, false);
+    counterValue.set(0);
+  }, [counterValue, setCounterText]);
+
+  useEffect(() => {
+    const unsubscribe = counterValue.on("change", (latestValue) => {
+      const nextValue = Math.min(metric.value, Math.floor(latestValue));
+      setCounterText(nextValue, false);
+    });
+
+    return unsubscribe;
+  }, [counterValue, metric.value, setCounterText]);
+
+  useEffect(() => {
+    if (!isActive || hasStartedRef.current) return undefined;
+
+    hasStartedRef.current = true;
+    setHasEntered(true);
+
+    if (shouldReduceMotion) {
+      counterValue.set(metric.value);
+      setCounterText(metric.value, true);
+      return undefined;
+    }
+
+    setIsCounting(true);
+    const duration = 2200;
+    let startTime: number | null = null;
+
+    const completeCounter = () => {
+      counterValue.set(metric.value);
+      setCounterText(metric.value, false);
+
+      frameRef.current = window.requestAnimationFrame(() => {
+        setCounterText(metric.value, true);
+        setIsCounting(false);
+        frameRef.current = null;
+      });
+    };
+
+    const tick = (time: number) => {
+      if (startTime === null) startTime = time;
+
+      const progress = Math.min((time - startTime) / duration, 1);
+      const eased = easeOutQuart(progress);
+      const nextValue = Math.min(metric.value - 1, Math.floor(eased * metric.value));
+
+      if (progress < 1) {
+        counterValue.set(Math.max(0, nextValue));
+        frameRef.current = window.requestAnimationFrame(tick);
+        return;
+      }
+
+      completeCounter();
+    };
+
+    frameRef.current = window.requestAnimationFrame(tick);
+
+    return () => {
+      if (frameRef.current !== null) window.cancelAnimationFrame(frameRef.current);
+    };
+  }, [counterValue, isActive, metric.value, setCounterText, shouldReduceMotion]);
+
+  return (
+    <motion.article
+      aria-label={`${metric.value}${metric.suffix} ${metric.label}`}
+      initial={false}
+      animate={{
+        opacity: hasEntered ? 1 : 0.58,
+        y: hasEntered ? 0 : 10,
+        filter: hasEntered ? "blur(0px)" : "blur(4px)",
+        boxShadow: isCounting
+          ? dark
+            ? "0 18px 42px rgba(0,0,0,0.2), 0 0 24px rgba(214,180,95,0.18)"
+            : "0 22px 58px rgba(86,58,27,0.09), 0 0 28px rgba(214,180,95,0.2)"
+          : dark
+            ? "0 12px 28px rgba(0,0,0,0.16)"
+            : "0 18px 50px rgba(86,58,27,0.07)"
+      }}
+      whileHover={{ y: hasEntered ? -4 : 10 }}
+      transition={{ duration: 0.62, ease }}
+      className={cn("group relative overflow-hidden will-change-[opacity,transform,filter]", className)}
+    >
+      {showTopAccent ? (
+        <span
+          className="absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#d6b45f]/80 to-transparent"
+          aria-hidden
+        />
+      ) : null}
+      <span
+        className={cn(
+          "pointer-events-none absolute inset-0 opacity-0 transition duration-500",
+          isCounting && (dark ? "opacity-100 bg-[radial-gradient(circle_at_50%_0%,rgba(214,180,95,0.2),transparent_62%)]" : "opacity-100 bg-[radial-gradient(circle_at_50%_0%,rgba(214,180,95,0.18),transparent_64%)]")
+        )}
+        aria-hidden
+      />
+      <span
+        ref={valueRef}
+        className={cn("relative z-10 block font-display tabular-nums tracking-normal", valueClassName)}
+      >
+        0
+      </span>
+      <span className={cn("relative z-10 block", labelClassName)}>{metric.label}</span>
+    </motion.article>
+  );
+}
+
+function AnimatedHeroMetricsGroup({
+  className,
+  metricClassName,
+  valueClassName,
+  labelClassName,
+  dark = false,
+  showTopAccent = false,
+  entrance = false
+}: {
+  className?: string;
+  metricClassName?: string;
+  valueClassName?: string;
+  labelClassName?: string;
+  dark?: boolean;
+  showTopAccent?: boolean;
+  entrance?: boolean;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const hasTriggeredRef = useRef(false);
+  const shouldReduceMotion = useReducedMotion();
+  const [isActive, setIsActive] = useState(false);
+
+  useEffect(() => {
+    const element = rootRef.current;
+    if (!element) return undefined;
+
+    const trigger = () => {
+      if (hasTriggeredRef.current) return;
+      hasTriggeredRef.current = true;
+      setIsActive(true);
+    };
+
+    if (shouldReduceMotion || typeof IntersectionObserver === "undefined") {
+      trigger();
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        trigger();
+        observer.disconnect();
+      },
+      { threshold: 0.32, rootMargin: "0px 0px -10% 0px" }
+    );
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, [shouldReduceMotion]);
+
+  return (
+    <motion.div
+      ref={rootRef}
+      initial={entrance ? { opacity: 0, y: 24 } : false}
+      animate={entrance ? { opacity: 1, y: 0 } : undefined}
+      transition={entrance ? { duration: 0.82, delay: 0.52, ease } : undefined}
+      className={className}
+    >
+      {heroMetrics.map((metric) => (
+        <AnimatedHeroMetricCard
+          key={metric.label}
+          metric={metric}
+          isActive={isActive}
+          dark={dark}
+          showTopAccent={showTopAccent}
+          className={metricClassName}
+          valueClassName={valueClassName}
+          labelClassName={labelClassName}
+        />
+      ))}
+    </motion.div>
+  );
+}
+
 function ConnectedTeamsCopy({
   experience,
   phase
@@ -267,7 +527,7 @@ function ConnectedTeamsCopy({
   const shouldReduceMotion = useReducedMotion();
   const visiblePhase = shouldReduceMotion ? 4 : phase;
   const bodyLines = [
-    "Architecture, construction, real estate, trade and OTC teams move as one connected ecosystem,",
+    "Architecture, Construction, Real Estate, Trade and OTC teams move as one connected ecosystem,",
     "reducing handoffs and keeping decisions aligned."
   ];
   const reveal = (requiredPhase: number, delay = 0) => ({
@@ -294,7 +554,7 @@ function ConnectedTeamsCopy({
       >
         {experience.eyebrow}
       </motion.p>
-      <h2 className="mt-5 max-w-[42rem] font-display text-[38px] font-semibold leading-[0.98] tracking-normal text-[#181512] md:text-[52px] lg:text-[64px]">
+      <h2 className="mt-5 max-w-[42rem] font-display text-[clamp(2rem,7vw,3rem)] font-semibold leading-[0.98] tracking-normal text-[#181512] md:text-[52px] lg:text-[64px]">
         {["Enterprise", "Collaboration"].map((line, index) => (
           <motion.span
             key={line}
@@ -700,7 +960,7 @@ function ConnectedTeamsVisual({ phase }: { phase: number }) {
           Connected Enterprise Flow
         </p>
         <p className="mt-2 hidden text-sm leading-6 text-white/70 sm:block">
-          Architecture, construction, real estate, export-import and OTC operations are moving through one synchronized delivery rhythm.
+          Architecture, Construction, Real Estate, Export-Import and OTC operations are moving through one synchronized delivery rhythm.
         </p>
       </motion.div>
     </motion.div>
@@ -763,7 +1023,7 @@ function LifeStoryVisual({ activeIndex }: { activeIndex: number }) {
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       style={{ rotateX, rotateY, transformPerspective: 1200 }}
-      className="relative h-full min-h-[19.5rem] overflow-hidden rounded-[28px] border border-[#d8c8a9] bg-[#15110e] text-[#fff8ec] shadow-[0_30px_96px_rgba(57,38,17,0.18)] will-change-transform [contain:layout_paint] sm:min-h-[22rem] md:min-h-[34rem] lg:min-h-[42rem]"
+      className="relative mx-auto h-full min-h-0 aspect-[4/5] overflow-hidden rounded-[28px] border border-[#d8c8a9] bg-[#15110e] text-[#fff8ec] shadow-[0_30px_96px_rgba(57,38,17,0.18)] will-change-transform [contain:layout_paint] md:aspect-auto md:w-full md:min-h-[34rem] lg:min-h-[42rem]"
     >
       <style>
         {`
@@ -816,6 +1076,12 @@ function LifeStoryVisual({ activeIndex }: { activeIndex: number }) {
 
           .life-story-network-node {
             transform: translate3d(-50%, -50%, 0);
+          }
+
+          @media (max-width: 768px) {
+            .careers-mobile-image-overlay {
+              display: none !important;
+            }
           }
 
           @keyframes life-story-grid-drift {
@@ -876,14 +1142,14 @@ function LifeStoryVisual({ activeIndex }: { activeIndex: number }) {
                 alt={experience.alt}
                 decoding="async"
                 loading={index === 0 ? "eager" : "lazy"}
-                className="h-full w-full object-cover opacity-[0.88] will-change-transform [transform:translateZ(0)]"
+                className="careers-mobile-clean-life-image h-full w-full object-cover object-center opacity-100 will-change-transform [transform:translateZ(0)] md:opacity-[0.88]"
               />
             </div>
-            <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(20,14,10,0.08),rgba(20,14,10,0.62)_62%,rgba(20,14,10,0.9))]" />
+            <div className="careers-mobile-clean-life-gradient absolute inset-0 bg-[linear-gradient(135deg,rgba(20,14,10,0.02),rgba(20,14,10,0.2)_62%,rgba(20,14,10,0.42))] md:bg-[linear-gradient(135deg,rgba(20,14,10,0.08),rgba(20,14,10,0.62)_62%,rgba(20,14,10,0.9))]" />
             <div
               data-life-ambient-layer
               className={cn(
-                "absolute inset-0 opacity-80",
+                "careers-mobile-clean-life-ambient absolute inset-0 opacity-35 md:opacity-80",
                 index === 0 && "bg-[radial-gradient(circle_at_24%_18%,rgba(214,180,95,0.28),transparent_34%),radial-gradient(circle_at_72%_78%,rgba(139,17,24,0.16),transparent_34%)]",
                 index === 1 && "bg-[radial-gradient(circle_at_72%_22%,rgba(255,246,216,0.28),transparent_32%),radial-gradient(circle_at_28%_76%,rgba(214,180,95,0.18),transparent_36%)]",
                 index === 2 && "bg-[radial-gradient(circle_at_48%_44%,rgba(214,180,95,0.26),transparent_36%),radial-gradient(circle_at_78%_68%,rgba(139,17,24,0.2),transparent_34%)]",
@@ -913,7 +1179,7 @@ function LifeStoryVisual({ activeIndex }: { activeIndex: number }) {
             </div>
 
             {index === 2 && (
-              <div data-life-network className="absolute inset-0 z-10">
+              <div data-life-network className="careers-mobile-image-overlay absolute inset-0 z-10 hidden md:block">
                 <svg
                   aria-hidden
                   viewBox="0 0 100 100"
@@ -955,40 +1221,40 @@ function LifeStoryVisual({ activeIndex }: { activeIndex: number }) {
 
             <motion.div
               style={{ x: glassX, y: glassY }}
-              className="absolute inset-[4%] z-20"
+              className="careers-mobile-image-overlay absolute inset-[4%] z-20 hidden md:block"
             >
               <div
                 data-life-glass
-                className="life-story-glass absolute left-5 top-5 flex max-w-[calc(100%-2.5rem)] items-center gap-3 rounded-[20px] px-4 py-3.5 md:left-10 md:top-10 md:max-w-[24rem] md:px-5 md:py-4"
+                className="life-story-glass absolute left-3 top-3 flex max-w-[calc(100%-1.5rem)] origin-top-left items-center gap-2.5 rounded-[18px] px-3 py-2.5 md:left-10 md:top-10 md:max-w-[24rem] md:gap-3 md:rounded-[20px] md:px-5 md:py-4"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] border border-[#d6b45f]/34 bg-white/[0.07] text-[#f2d994]">
-                  <Icon className="h-5 w-5" strokeWidth={1.7} />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] border border-[#d6b45f]/34 bg-white/[0.07] text-[#f2d994] md:h-10 md:w-10 md:rounded-[14px]">
+                  <Icon className="h-[18px] w-[18px] md:h-5 md:w-5" strokeWidth={1.7} />
                 </span>
                 <span className="min-w-0">
-                  <span className="block text-[0.62rem] font-semibold uppercase leading-[1.35] tracking-[0.18em] text-[#d6b45f]">
+                  <span className="block text-[0.56rem] font-semibold uppercase leading-[1.35] tracking-[0.16em] text-[#d6b45f] md:text-[0.62rem] md:tracking-[0.18em]">
                     {experience.signal}
                   </span>
-                  <span className="mt-1.5 block text-sm font-semibold leading-5 text-[#fff8ec]">Culture layer</span>
+                  <span className="mt-1 block text-[12px] font-semibold leading-4 text-[#fff8ec] md:mt-1.5 md:text-sm md:leading-5">Culture layer</span>
                 </span>
               </div>
 
               <div
                 data-life-glass
-                className="life-story-glass absolute bottom-5 left-5 right-5 rounded-[24px] p-5 md:bottom-10 md:left-10 md:right-auto md:w-[22rem] md:p-6"
+                className="life-story-glass absolute bottom-3 left-3 right-3 origin-bottom-left rounded-[20px] p-4 md:bottom-10 md:left-10 md:right-auto md:w-[22rem] md:rounded-[24px] md:p-6"
               >
-                <div className="flex items-center justify-between gap-5">
+                <div className="flex items-center justify-between gap-4 md:gap-5">
                   <div>
-                    <p className="text-[0.62rem] font-semibold uppercase leading-[1.35] tracking-[0.18em] text-[#d6b45f]">
+                    <p className="text-[0.56rem] font-semibold uppercase leading-[1.35] tracking-[0.16em] text-[#d6b45f] md:text-[0.62rem] md:tracking-[0.18em]">
                       Active Mode
                     </p>
-                    <p className="mt-3 font-display text-[26px] font-semibold leading-none tracking-normal md:text-[30px]">
+                    <p className="mt-2 font-display text-[22px] font-semibold leading-none tracking-normal md:mt-3 md:text-[30px]">
                       {experience.metric}
                     </p>
-                    <p className="mt-2.5 text-xs font-medium uppercase leading-[1.45] tracking-[0.14em] text-white/62">
+                    <p className="mt-2 text-[10px] font-medium uppercase leading-[1.45] tracking-[0.12em] text-white/62 md:mt-2.5 md:text-xs md:tracking-[0.14em]">
                       {experience.metricLabel}
                     </p>
                   </div>
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#d6b45f]/32 bg-[#d6b45f]/12">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#d6b45f]/32 bg-[#d6b45f]/12 md:h-12 md:w-12">
                     <span className="h-2 w-2 rounded-full bg-[#f1d58d] shadow-[0_0_22px_rgba(214,180,95,0.86)]" />
                   </div>
                 </div>
@@ -1053,6 +1319,34 @@ export function PremiumCareersPage() {
   const [activeLifeIndex, setActiveLifeIndex] = useState(0);
   const [activeProcessStep, setActiveProcessStep] = useState(0);
   const [applicationRole, setApplicationRole] = useState<string | null>(null);
+  const heroPointerX = useMotionValue(0);
+  const heroPointerY = useMotionValue(0);
+  const heroSmoothX = useSpring(heroPointerX, { stiffness: 82, damping: 26, mass: 0.55 });
+  const heroSmoothY = useSpring(heroPointerY, { stiffness: 82, damping: 26, mass: 0.55 });
+  const heroImageX = useTransform(heroSmoothX, [-1, 1], [-10, 10]);
+  const heroImageY = useTransform(heroSmoothY, [-1, 1], [-8, 8]);
+  const heroCardNearX = useTransform(heroSmoothX, [-1, 1], [8, -8]);
+  const heroCardNearY = useTransform(heroSmoothY, [-1, 1], [7, -7]);
+  const heroCardFarX = useTransform(heroSmoothX, [-1, 1], [-6, 6]);
+  const heroCardFarY = useTransform(heroSmoothY, [-1, 1], [-5, 5]);
+  const heroVisualRotateX = useTransform(heroSmoothY, [-1, 1], [1.8, -1.8]);
+  const heroVisualRotateY = useTransform(heroSmoothX, [-1, 1], [-2.4, 2.4]);
+
+  const handleHeroPointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (shouldReduceMotion) return;
+
+      const bounds = event.currentTarget.getBoundingClientRect();
+      heroPointerX.set(((event.clientX - bounds.left) / bounds.width - 0.5) * 2);
+      heroPointerY.set(((event.clientY - bounds.top) / bounds.height - 0.5) * 2);
+    },
+    [heroPointerX, heroPointerY, shouldReduceMotion]
+  );
+
+  const handleHeroPointerLeave = useCallback(() => {
+    heroPointerX.set(0);
+    heroPointerY.set(0);
+  }, [heroPointerX, heroPointerY]);
 
   const openApplicationModal = useCallback((roleTitle: string) => {
     setApplicationRole(roleTitle);
@@ -1123,6 +1417,15 @@ export function PremiumCareersPage() {
 
     const context = gsap.context(() => {
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const isMobileViewport = window.matchMedia("(max-width: 767px)").matches;
+      const revealY = isMobileViewport ? 20 : 34;
+      const lifePanelY = isMobileViewport ? 20 : 46;
+      const lifeItemY = isMobileViewport ? 18 : 40;
+      const lifeGlassY = isMobileViewport ? 16 : 34;
+      const lifeGlassScale = isMobileViewport ? 0.78 : 1;
+      const networkHiddenY = isMobileViewport ? 14 : 22;
+      const networkHiddenScale = isMobileViewport ? 0.74 : 0.92;
+      const networkVisibleScale = isMobileViewport ? 0.8 : 1;
 
       if (reduceMotion) {
         gsap.set("[data-careers-reveal]", { opacity: 1, y: 0 });
@@ -1134,7 +1437,7 @@ export function PremiumCareersPage() {
       gsap.utils.toArray<HTMLElement>("[data-careers-reveal]").forEach((element) => {
         gsap.fromTo(
           element,
-          { opacity: 0, y: 34 },
+          { opacity: 0, y: revealY },
           {
             opacity: 1,
             y: 0,
@@ -1151,7 +1454,7 @@ export function PremiumCareersPage() {
 
       if (heroArtRef.current) {
         gsap.to(heroArtRef.current, {
-          y: 44,
+          y: isMobileViewport ? 20 : 44,
           ease: "none",
           scrollTrigger: {
             trigger: root,
@@ -1188,13 +1491,13 @@ export function PremiumCareersPage() {
         const storyDuration = totalSegments + 0.95;
 
         gsap.set([lifeGrid, lifeGlow, lifeBackdrop].filter(Boolean), { force3D: true });
-        gsap.set(copyPanels, { autoAlpha: 0, y: 46, filter: "blur(10px)", force3D: true });
-        gsap.set(allCopyItems, { autoAlpha: 0, y: 40, filter: "blur(10px)", force3D: true });
+        gsap.set(copyPanels, { autoAlpha: 0, y: lifePanelY, filter: "blur(10px)", force3D: true });
+        gsap.set(allCopyItems, { autoAlpha: 0, y: lifeItemY, filter: "blur(10px)", force3D: true });
         gsap.set(visualLayers, { autoAlpha: 0, scale: 1.035, filter: "blur(8px)", force3D: true });
         gsap.set(visualImages, { scale: 1.14, xPercent: 1, yPercent: -1, force3D: true });
-        gsap.set(allGlass, { autoAlpha: 0, y: 34, filter: "blur(10px)", force3D: true });
+        gsap.set(allGlass, { autoAlpha: 0, y: lifeGlassY, scale: lifeGlassScale, filter: "blur(10px)", force3D: true });
         gsap.set(networkRoutes, { opacity: 0, strokeDasharray: 1, strokeDashoffset: 1 });
-        gsap.set(networkNodes, { autoAlpha: 0, y: 22, scale: 0.92, filter: "blur(8px)", force3D: true });
+        gsap.set(networkNodes, { autoAlpha: 0, y: networkHiddenY, scale: networkHiddenScale, filter: "blur(8px)", force3D: true });
         gsap.set(progressFill, { scaleY: 0, transformOrigin: "top center", force3D: true });
         gsap.set(progressGlow, { autoAlpha: 0.34, yPercent: 0, force3D: true });
         gsap.set(menuButtons, { opacity: (index) => (index === 0 ? 1 : 0.54), force3D: true });
@@ -1210,7 +1513,7 @@ export function PremiumCareersPage() {
         if (visualLayers[0]) {
           const firstGlass = gsap.utils.toArray<HTMLElement>("[data-life-glass]", visualLayers[0]);
           gsap.set(visualLayers[0], { autoAlpha: 1, scale: 1, filter: "blur(0px)" });
-          gsap.set(firstGlass, { autoAlpha: 1, y: 0, filter: "blur(0px)" });
+          gsap.set(firstGlass, { autoAlpha: 1, y: 0, scale: lifeGlassScale, filter: "blur(0px)" });
         }
 
         const lifeTimeline = gsap.timeline({
@@ -1321,7 +1624,7 @@ export function PremiumCareersPage() {
           );
           lifeTimeline.fromTo(
             currentCopy,
-            { autoAlpha: 0, y: 46, filter: "blur(10px)" },
+            { autoAlpha: 0, y: lifePanelY, filter: "blur(10px)" },
             {
               autoAlpha: 1,
               y: 0,
@@ -1332,7 +1635,7 @@ export function PremiumCareersPage() {
           );
           lifeTimeline.fromTo(
             currentItems,
-            { autoAlpha: 0, y: 40, filter: "blur(10px)" },
+            { autoAlpha: 0, y: lifeItemY, filter: "blur(10px)" },
             {
               autoAlpha: 1,
               y: 0,
@@ -1347,7 +1650,8 @@ export function PremiumCareersPage() {
             previousGlass,
             {
               autoAlpha: 0,
-              y: -20,
+              y: isMobileViewport ? -14 : -20,
+              scale: lifeGlassScale,
               filter: "blur(8px)",
               duration: 0.56,
               stagger: 0.04
@@ -1389,10 +1693,11 @@ export function PremiumCareersPage() {
           );
           lifeTimeline.fromTo(
             currentGlass,
-            { autoAlpha: 0, y: 36, filter: "blur(10px)" },
+            { autoAlpha: 0, y: lifeGlassY, scale: lifeGlassScale, filter: "blur(10px)" },
             {
               autoAlpha: 1,
               y: 0,
+              scale: lifeGlassScale,
               filter: "blur(0px)",
               duration: 0.92,
               stagger: 0.08
@@ -1441,7 +1746,7 @@ export function PremiumCareersPage() {
           {
             autoAlpha: 1,
             y: 0,
-            scale: 1,
+            scale: networkVisibleScale,
             filter: "blur(0px)",
             duration: 0.9,
             stagger: 0.09
@@ -1501,69 +1806,336 @@ export function PremiumCareersPage() {
 
   return (
     <div ref={rootRef} className="relative overflow-hidden bg-[#f8f3e8] text-[#1e1814]">
-      <section className="relative isolate flex min-h-[78vh] items-center px-5 pt-28 md:px-8 lg:pt-32">
-        <div
-          ref={heroArtRef}
-          className="pointer-events-none absolute inset-0 -z-10 opacity-80 will-change-transform"
-          aria-hidden
-        >
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_24%,rgba(214,180,95,0.22),transparent_34%),radial-gradient(circle_at_18%_78%,rgba(139,17,24,0.08),transparent_35%)]" />
-          <div className="absolute inset-0 opacity-[0.12] [background-image:linear-gradient(rgba(30,24,20,0.12)_1px,transparent_1px),linear-gradient(90deg,rgba(30,24,20,0.1)_1px,transparent_1px)] [background-size:72px_72px]" />
-          <div className="absolute left-[8%] top-[23%] h-px w-[34vw] rotate-[-12deg] bg-gradient-to-r from-transparent via-[#d6b45f]/55 to-transparent" />
-          <div className="absolute right-[10%] top-[34%] h-px w-[28vw] rotate-[16deg] bg-gradient-to-r from-transparent via-[#8b1118]/18 to-transparent" />
-        </div>
+      <section className="relative isolate min-h-[100svh] overflow-hidden px-4 pb-6 pt-[5.35rem] sm:px-6 md:px-8 md:pb-10 md:pt-28 lg:min-h-screen lg:pt-32">
+        <style>
+          {`
+            .careers-hero-grid {
+              background-image:
+                linear-gradient(rgba(87, 65, 38, 0.09) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(87, 65, 38, 0.075) 1px, transparent 1px);
+              background-size: 72px 72px;
+              mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.28) 74%, transparent);
+            }
 
-        <div className="mx-auto flex w-full max-w-[64rem] flex-col items-center text-center">
-          <motion.p
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, ease }}
-            className="text-[0.72rem] font-semibold uppercase tracking-[0.24em] text-[#8b1118]"
-          >
-            Careers at Ractysh
-          </motion.p>
-          <motion.h1
-            initial={{ opacity: 0, y: 34 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.08, ease }}
-            className="mt-6 max-w-[48rem] font-display text-[34px] font-semibold leading-[0.98] tracking-[-0.04em] text-[#181512] md:text-[44px] lg:text-[56px]"
-          >
-            Build the <span className="gold-gradient-text">future</span>
-            <br />
-            of enterprise systems.
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.86, delay: 0.16, ease }}
-            className="mt-6 max-w-[40rem] text-[15px] leading-[1.7] text-[#625747] md:text-[17px]"
-          >
-            Join a connected ecosystem focused on architecture, construction, real estate, enterprise operations,
-            export-import and OTC exchange innovation.
-          </motion.p>
+            .careers-hero-scan {
+              animation: careers-hero-scan 8.8s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+              will-change: transform, opacity;
+            }
+
+            .careers-hero-flow-line {
+              animation: careers-hero-flow-line 11s ease-in-out infinite;
+              will-change: transform, opacity;
+            }
+
+            .careers-hero-live-dot {
+              animation: careers-hero-live-dot 3.4s ease-in-out infinite;
+              will-change: opacity, transform;
+            }
+
+            @keyframes careers-hero-scan {
+              0%, 18% { opacity: 0; transform: translate3d(-62%, 0, 0); }
+              48% { opacity: 0.28; }
+              82%, 100% { opacity: 0; transform: translate3d(82%, 0, 0); }
+            }
+
+            @keyframes careers-hero-flow-line {
+              0%, 100% { opacity: 0.32; transform: translate3d(-8px, 0, 0); }
+              50% { opacity: 0.72; transform: translate3d(12px, 0, 0); }
+            }
+
+            @keyframes careers-hero-live-dot {
+              0%, 100% { opacity: 0.62; transform: scale(0.92); }
+              50% { opacity: 1; transform: scale(1); }
+            }
+
+            @media (max-width: 768px) {
+              .careers-mobile-image-overlay {
+                display: none !important;
+              }
+
+              .careers-mobile-clean-hero-gradient {
+                background:
+                  linear-gradient(115deg, rgba(18, 14, 11, 0.04), rgba(18, 14, 11, 0.03) 38%, rgba(18, 14, 11, 0.24)),
+                  linear-gradient(180deg, transparent 56%, rgba(18, 14, 11, 0.32)) !important;
+              }
+
+              .careers-mobile-clean-life-image {
+                opacity: 1 !important;
+              }
+
+              .careers-mobile-clean-life-gradient {
+                background: linear-gradient(135deg, rgba(20, 14, 10, 0.02), rgba(20, 14, 10, 0.2) 62%, rgba(20, 14, 10, 0.42)) !important;
+              }
+
+              .careers-mobile-clean-life-ambient {
+                opacity: 0.35 !important;
+              }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+              .careers-hero-scan,
+              .careers-hero-flow-line,
+              .careers-hero-live-dot {
+                animation: none !important;
+              }
+            }
+          `}
+        </style>
+
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(118deg,#fffdf8_0%,#f8f0e5_52%,#ecddc3_100%)]" aria-hidden />
+        <div className="careers-hero-grid pointer-events-none absolute inset-0 -z-10 opacity-80" aria-hidden />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(255,255,255,0.74),transparent_42%,rgba(214,180,95,0.1)),linear-gradient(180deg,rgba(255,255,255,0.58),transparent_48%,rgba(99,65,26,0.08))]" aria-hidden />
+        <div className="pointer-events-none absolute left-[-8%] top-[18%] -z-10 h-px w-[62vw] rotate-[-13deg] bg-gradient-to-r from-transparent via-[#d6b45f]/54 to-transparent" aria-hidden />
+        <div className="pointer-events-none absolute bottom-[16%] right-[-10%] -z-10 h-px w-[54vw] rotate-[10deg] bg-gradient-to-r from-transparent via-[#8b1118]/16 to-transparent" aria-hidden />
+
+        <div className="mx-auto grid min-h-[calc(100svh-6.85rem)] w-full max-w-[92rem] items-start gap-5 md:min-h-[calc(100svh-9rem)] md:gap-8 lg:grid-cols-[0.92fr_1.08fr] lg:items-center lg:gap-12">
+          <div className="relative z-10 max-w-[44rem] lg:pb-6">
+            <motion.p
+              initial={{ opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.72, ease }}
+              className="text-[0.68rem] font-bold uppercase tracking-[0.24em] text-[#8b1118] md:text-[0.74rem]"
+            >
+              Careers at Ractysh
+            </motion.p>
+
+            <h1 className="mt-3 text-[clamp(2.9rem,11.4vw,4.35rem)] font-semibold italic leading-[0.9] tracking-[0] text-[#17120f] font-display [word-spacing:0.035em] md:mt-5 md:text-[clamp(4.45rem,6.7vw,6.85rem)] md:[word-spacing:0.02em] lg:max-w-[13ch]">
+              <span className="md:hidden">
+                {["Build the", "future of", "enterprise", "excellence."].map((line, index) => (
+                  <motion.span
+                    key={line}
+                    initial={{ opacity: 0, y: 46, filter: "blur(10px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ duration: 0.92, delay: 0.08 + index * 0.08, ease }}
+                    className="block whitespace-nowrap will-change-[opacity,transform,filter]"
+                  >
+                    {line}
+                  </motion.span>
+                ))}
+              </span>
+              <span className="hidden md:block">
+                {["Build the", "future of", "enterprise", "excellence."].map((line, index) => (
+                  <motion.span
+                    key={line}
+                    initial={{ opacity: 0, y: 46, filter: "blur(10px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ duration: 0.92, delay: 0.08 + index * 0.08, ease }}
+                    className="block whitespace-nowrap will-change-[opacity,transform,filter]"
+                  >
+                    {line}
+                  </motion.span>
+                ))}
+              </span>
+            </h1>
+
+            <motion.div
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.82, delay: 0.32, ease }}
+              className="mt-5 max-w-[39rem] text-[14px] leading-[1.7] text-[#5f5549] md:mt-7 md:text-[17px]"
+            >
+              <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[0.72rem] font-semibold uppercase leading-[1.7] tracking-[0] text-[#b68a35] [font-family:var(--font-manrope)] md:gap-x-3.5 md:text-[0.82rem]">
+                {heroDisciplines.map((discipline, index) => (
+                  <span key={discipline} className="inline-flex items-center gap-x-3 md:gap-x-3.5">
+                    <span>{discipline.replace(/\.$/, "")}</span>
+                    {index < heroDisciplines.length - 1 ? (
+                      <span className="text-[#8b1118]/45" aria-hidden="true">
+                        •
+                      </span>
+                    ) : null}
+                  </span>
+                ))}
+              </p>
+              <p className="mt-3 max-w-[35rem] text-[1.12rem] font-semibold italic leading-[1.45] tracking-[0] text-[#67513b] font-display md:mt-4 md:text-[1.34rem]">
+                One ecosystem. One team. One standard of execution.
+              </p>
+            </motion.div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.78, delay: 0.42, ease }}
+              className="mt-5 flex flex-wrap items-center gap-2.5 md:mt-8 md:gap-3"
+            >
+              <a href="/book-consultation" className="premium-cta">
+                Book Consultation
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <a href="/contact" className="premium-cta-secondary">
+                Contact Team
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <a href="#open-roles" className="premium-cta">
+                Explore Opportunities
+                <ArrowUpRight className="h-4 w-4" />
+              </a>
+              <button
+                type="button"
+                onClick={() => openApplicationModal("General Application")}
+                className="premium-cta-secondary"
+              >
+                Submit Resume
+                <ArrowUpRight className="h-4 w-4" />
+              </button>
+            </motion.div>
+
+            <AnimatedHeroMetricsGroup
+              entrance
+              className="mt-8 hidden grid-cols-3 gap-3 lg:grid"
+              showTopAccent
+              metricClassName="rounded-[22px] border border-[#d9c79c]/76 bg-white/66 px-4 py-4 backdrop-blur-md transition duration-500 hover:border-[#c8a35a] hover:bg-[#fffaf0]"
+              valueClassName="min-w-[4.8rem] text-[34px] font-semibold leading-none text-[#181512]"
+              labelClassName="mt-2 text-[0.66rem] font-bold uppercase leading-4 tracking-[0.16em] text-[#806224]"
+            />
+          </div>
+
           <motion.div
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.82, delay: 0.24, ease }}
-            className="mt-8 flex flex-col items-center gap-3 sm:flex-row"
+            initial={{ opacity: 0, y: 28, scale: 0.98, filter: "blur(8px)" }}
+            animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+            transition={{ duration: 1.05, delay: 0.24, ease }}
+            onPointerMove={handleHeroPointerMove}
+            onPointerLeave={handleHeroPointerLeave}
+            style={{ rotateX: heroVisualRotateX, rotateY: heroVisualRotateY, transformPerspective: 1400 }}
+            className="relative z-10 mx-auto w-full max-w-[42rem] origin-center will-change-transform lg:max-w-none"
           >
-            <a
-              href="#open-roles"
-              className="premium-cta"
-            >
-              View Open Roles
-            </a>
-            <a
-              href="#life-at-ractysh"
-              className="premium-cta-secondary"
-            >
-              Life at Ractysh
-            </a>
+            <div ref={heroArtRef} className="relative h-[clamp(17rem,36svh,22rem)] w-full will-change-transform md:h-[34rem] lg:h-[clamp(38rem,70vh,46rem)]">
+              <div className="absolute inset-0 overflow-hidden rounded-[26px] border border-[#d9c799] bg-[#17120f] shadow-[0_32px_90px_rgba(73,48,23,0.18)] md:rounded-[34px]">
+                <motion.div
+                  initial={{ scale: 1.1 }}
+                  animate={{ scale: 1 }}
+                  transition={{ duration: shouldReduceMotion ? 0 : 1.25, ease }}
+                  style={{ x: heroImageX, y: heroImageY }}
+                  className="absolute inset-[-3%] will-change-transform"
+                >
+                  <Image
+                    src="/contact/enterprise-architecture-workspace.webp"
+                    alt="Premium Ractysh enterprise workspace"
+                    fill
+                    priority
+                    fetchPriority="high"
+                    sizes="(max-width: 1024px) 100vw, 52vw"
+                    className="object-cover object-center"
+                  />
+                </motion.div>
+                <div className="careers-mobile-clean-hero-gradient absolute inset-0 bg-[linear-gradient(115deg,rgba(18,14,11,0.04),rgba(18,14,11,0.03)_38%,rgba(18,14,11,0.24)),linear-gradient(180deg,transparent_56%,rgba(18,14,11,0.32))] md:bg-[linear-gradient(115deg,rgba(18,14,11,0.16),rgba(18,14,11,0.1)_38%,rgba(18,14,11,0.72)),linear-gradient(180deg,transparent_44%,rgba(18,14,11,0.74))]" aria-hidden />
+                <div className="careers-mobile-image-overlay absolute inset-0 hidden opacity-35 [background-image:linear-gradient(rgba(255,248,230,0.14)_1px,transparent_1px),linear-gradient(90deg,rgba(255,248,230,0.12)_1px,transparent_1px)] [background-size:54px_54px] md:block" aria-hidden />
+                <span className="careers-mobile-image-overlay careers-hero-scan pointer-events-none absolute inset-y-0 left-0 hidden w-1/2 bg-[linear-gradient(90deg,transparent,rgba(255,248,230,0.34),transparent)] md:block" aria-hidden />
+
+                <motion.div
+                  style={{ x: heroCardFarX, y: heroCardFarY }}
+                  className="careers-mobile-image-overlay absolute left-3 top-3 hidden w-[min(16rem,calc(100%-1.5rem))] rounded-[18px] border border-white/18 bg-[#fff8e8]/14 p-3 text-[#fff8ec] shadow-[0_18px_46px_rgba(0,0,0,0.18)] backdrop-blur-xl will-change-transform sm:left-5 sm:top-5 sm:w-[17rem] sm:p-4 md:block"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[12px] border border-[#d6b45f]/35 bg-[#17120f]/42 text-[#f1d58d]">
+                      <UsersRound className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-[0.58rem] font-bold uppercase tracking-[0.18em] text-[#f1d58d]">
+                        Live team
+                      </span>
+                      <span className="mt-1 block truncate text-sm font-semibold">Leadership sync active</span>
+                    </span>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between gap-3">
+                    <div className="flex -space-x-2">
+                      {heroTeamSignals.map((signal, index) => (
+                        <span
+                          key={signal}
+                          className="flex h-7 w-7 items-center justify-center rounded-full border border-white/24 bg-[#f8ead0] text-[10px] font-bold text-[#241a12] shadow-[0_8px_18px_rgba(0,0,0,0.16)]"
+                          title={signal}
+                          style={{ zIndex: heroTeamSignals.length - index }}
+                        >
+                          {signal.charAt(0)}
+                        </span>
+                      ))}
+                    </div>
+                    <span className="inline-flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-white/78">
+                      <span className="careers-hero-live-dot h-1.5 w-1.5 rounded-full bg-[#f1d58d] shadow-[0_0_14px_rgba(241,213,141,0.7)]" />
+                      Online
+                    </span>
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  style={{ x: heroCardNearX, y: heroCardNearY }}
+                  className="absolute right-3 top-3 hidden w-[15.5rem] rounded-[18px] border border-white/16 bg-[#17120f]/54 p-4 text-[#fff8ec] shadow-[0_18px_52px_rgba(0,0,0,0.2)] backdrop-blur-xl will-change-transform md:right-5 md:top-5 lg:block"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <span>
+                      <span className="block text-[0.58rem] font-bold uppercase tracking-[0.18em] text-[#f1d58d]">
+                        Executive dashboard
+                      </span>
+                      <span className="mt-1 block text-sm font-semibold">Operating signals</span>
+                    </span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-[12px] border border-white/14 bg-white/[0.07] text-[#f1d58d]">
+                      <PanelTop className="h-[18px] w-[18px]" strokeWidth={1.75} />
+                    </span>
+                  </div>
+                  <div className="mt-4 space-y-3">
+                    {heroDashboardRows.map((row) => (
+                      <div key={row.label}>
+                        <div className="flex items-center justify-between text-[11px] font-semibold text-white/72">
+                          <span>{row.label}</span>
+                          <span>{row.value}</span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/12">
+                          <span
+                            className="careers-hero-flow-line block h-full rounded-full bg-gradient-to-r from-[#8b1118] via-[#d6b45f] to-[#fff0b8]"
+                            style={{ width: row.width }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+
+                <motion.div
+                  style={{ x: heroCardNearX, y: heroCardNearY }}
+                  className="careers-mobile-image-overlay absolute bottom-4 right-4 hidden w-[22rem] rounded-[20px] border border-white/16 bg-[#fff8e8]/13 p-4 text-[#fff8ec] shadow-[0_22px_58px_rgba(0,0,0,0.22)] backdrop-blur-xl will-change-transform md:block"
+                >
+                  <div className="flex items-center justify-between gap-4">
+                    <span>
+                      <span className="block text-[0.58rem] font-bold uppercase tracking-[0.18em] text-[#f1d58d]">
+                        Project activity
+                      </span>
+                      <span className="mt-1 block text-sm font-semibold">Enterprise workstreams</span>
+                    </span>
+                    <CheckCircle2 className="h-5 w-5 text-[#f1d58d]" strokeWidth={1.8} />
+                  </div>
+                  <div className="mt-4 grid gap-2">
+                    {heroActivityCards.map(({ title, detail, status, Icon }) => (
+                      <div key={title} className="grid grid-cols-[2rem_1fr_auto] items-center gap-3 rounded-[13px] border border-white/10 bg-white/[0.06] px-3 py-2.5">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-[#17120f]/44 text-[#f1d58d]">
+                          <Icon className="h-4 w-4" strokeWidth={1.8} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-[13px] font-semibold">{title}</span>
+                          <span className="mt-0.5 block truncate text-[11px] font-medium text-white/56">{detail}</span>
+                        </span>
+                        <span className="rounded-full border border-[#d6b45f]/28 bg-[#d6b45f]/12 px-2.5 py-1 text-[0.56rem] font-bold uppercase tracking-[0.12em] text-[#f1d58d]">
+                          {status}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </motion.div>
+
+                <AnimatedHeroMetricsGroup
+                  dark
+                  className="careers-mobile-image-overlay absolute inset-x-3 bottom-3 hidden grid-cols-3 gap-2 md:grid lg:hidden"
+                  metricClassName="min-w-0 rounded-[15px] border border-white/18 bg-[#fff8e8]/18 px-2.5 py-2.5 text-[#fff8ec] backdrop-blur-xl"
+                  valueClassName="min-w-[3.35rem] text-[22px] font-semibold leading-none md:text-[28px]"
+                  labelClassName="mt-1 text-[0.52rem] font-bold uppercase leading-[1.25] tracking-[0.12em] text-[#f1d58d]"
+                />
+              </div>
+
+              <div className="pointer-events-none absolute -bottom-3 left-6 right-6 h-px bg-gradient-to-r from-transparent via-[#8b1118]/18 to-transparent" aria-hidden />
+            </div>
           </motion.div>
         </div>
       </section>
 
-      <section className="px-5 py-16 md:px-8 lg:py-20">
+      <section className="px-5 py-12 md:px-8 md:py-16 lg:py-20">
         <div className="mx-auto max-w-[86rem]">
           <div data-careers-reveal className="max-w-[34rem]">
             <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-[#8b1118]">Enterprise Culture</p>
@@ -1592,7 +2164,7 @@ export function PremiumCareersPage() {
         </div>
       </section>
 
-      <section id="open-roles" className="px-5 py-16 md:px-8 lg:py-20">
+      <section id="open-roles" className="px-5 py-12 md:px-8 md:py-16 lg:py-20">
         <div className="mx-auto max-w-[86rem]">
           <div data-careers-reveal className="flex flex-col gap-4 border-t border-[#d8c9aa] pt-10 md:flex-row md:items-end md:justify-between">
             <div>
@@ -1634,7 +2206,7 @@ export function PremiumCareersPage() {
       <section
         id="life-at-ractysh"
         ref={lifeSectionRef}
-        className="relative isolate scroll-mt-28 overflow-hidden px-5 py-10 md:px-8 lg:min-h-screen lg:py-0"
+        className="relative isolate scroll-mt-28 overflow-hidden px-5 py-12 md:px-8 md:py-10 lg:min-h-screen lg:py-0"
       >
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[#f7f0e2]" data-life-backdrop aria-hidden />
         <div
@@ -1649,15 +2221,15 @@ export function PremiumCareersPage() {
         />
         <div className="pointer-events-none absolute bottom-[10%] left-[6%] -z-10 h-[16rem] w-[16rem] rounded-full bg-[radial-gradient(circle,rgba(139,17,24,0.07),transparent_68%)]" aria-hidden />
 
-        <div ref={lifePinRef} className="mx-auto flex min-h-[100svh] max-w-[86rem] items-center py-6 md:py-10 lg:py-24">
-          <div data-careers-reveal className="grid w-full items-center gap-7 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+        <div ref={lifePinRef} className="mx-auto flex min-h-[100svh] max-w-[86rem] items-start py-0 md:items-center md:py-10 lg:py-24">
+          <div data-careers-reveal className="grid w-full items-center gap-4 md:gap-7 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
             <div className="relative flex flex-col justify-center lg:min-h-[42rem]">
               <div className="flex items-start justify-between gap-6">
                 <div>
                   <p className="text-[0.72rem] font-semibold uppercase tracking-[0.22em] text-[#8b1118]">
                     Life at Ractysh
                   </p>
-                  <p className="mt-3 max-w-[24rem] text-[14px] leading-6 text-[#776b5b]">
+                  <p className="mt-2 max-w-[24rem] text-[13px] leading-5 text-[#776b5b] md:mt-3 md:text-[14px] md:leading-6">
                     A calm operating culture moving through precision, intelligence, collaboration and modern craft.
                   </p>
                 </div>
@@ -1682,7 +2254,7 @@ export function PremiumCareersPage() {
                 </div>
               </div>
 
-              <div className="relative mt-5 min-h-[18.5rem] md:min-h-[21rem] lg:min-h-[23rem]">
+              <div className="relative mt-4 min-h-[12.5rem] md:mt-5 md:min-h-[21rem] lg:min-h-[23rem]">
                 {lifeExperiences.map((experience, index) => (
                   <article
                     key={experience.title}
@@ -1698,7 +2270,7 @@ export function PremiumCareersPage() {
                           }
                         : undefined
                     }
-                    className="absolute inset-x-0 top-0 pl-3 opacity-0 will-change-[opacity,transform,filter]"
+                    className="absolute inset-x-0 top-0 pl-0 opacity-0 will-change-[opacity,transform,filter] md:pl-3"
                   >
                     <p
                       data-life-copy-item
@@ -1708,13 +2280,13 @@ export function PremiumCareersPage() {
                     </p>
                     <h2
                       data-life-copy-item
-                      className="mt-5 max-w-[42rem] font-display text-[36px] font-semibold leading-[0.98] tracking-normal text-[#181512] md:text-[52px] lg:text-[64px]"
+                      className="mt-4 max-w-[42rem] font-display text-[clamp(2rem,7vw,3rem)] font-semibold leading-[0.98] tracking-normal text-[#181512] md:mt-5 md:text-[52px] lg:text-[64px]"
                     >
                       {experience.title}
                     </h2>
                     <p
                       data-life-copy-item
-                      className="mt-6 max-w-[35rem] text-[15px] leading-[1.8] text-[#625747] md:text-[17px]"
+                      className="mt-4 max-w-[35rem] text-[15px] leading-[1.65] text-[#625747] md:mt-6 md:text-[17px] md:leading-[1.8]"
                     >
                       {experience.body}
                     </p>
@@ -1782,7 +2354,7 @@ export function PremiumCareersPage() {
               </div>
             </div>
 
-            <div className="relative min-h-[19.5rem] sm:min-h-[22rem] md:min-h-[34rem] lg:min-h-[42rem]">
+            <div className="relative mx-auto h-[clamp(320px,44svh,380px)] w-full min-h-0 md:h-auto md:min-h-[34rem] lg:min-h-[42rem]">
               <div className="pointer-events-none absolute -right-6 top-10 h-40 w-40 rounded-full bg-[radial-gradient(circle,rgba(214,180,95,0.16),transparent_68%)]" aria-hidden />
               <LifeStoryVisual activeIndex={activeLifeIndex} />
             </div>
@@ -1790,7 +2362,7 @@ export function PremiumCareersPage() {
         </div>
       </section>
 
-      <section className="px-5 py-16 md:px-8 lg:py-20">
+      <section className="px-5 py-12 md:px-8 md:py-16 lg:py-20">
         <div className="mx-auto max-w-[86rem]">
           <div
             ref={processJourneyRef}
@@ -1914,7 +2486,7 @@ export function PremiumCareersPage() {
         </div>
       </section>
 
-      <section className="relative isolate px-5 py-16 md:px-8 lg:py-20">
+      <section className="relative isolate px-5 py-12 md:px-8 md:py-16 lg:py-20">
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(circle_at_50%_44%,rgba(214,180,95,0.24),transparent_36%)]" />
         <div data-careers-reveal className="mx-auto max-w-[38rem] text-center">
           <h2 className="font-display text-[24px] font-semibold leading-[1.04] tracking-[-0.04em] md:text-[30px] lg:text-[36px]">

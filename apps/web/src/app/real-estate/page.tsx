@@ -1,22 +1,13 @@
 import type { Metadata } from "next";
-import { EnterprisePillarLandingPage } from "@/components/EnterprisePillarLandingPage";
-import { MarketingChrome } from "@/components/MarketingChrome";
-import { getEnterprisePillar } from "@/data/enterprisePillars";
-import { getSiteContent } from "@/lib/api";
+import { DivisionPortalPlaceholderPage, divisionPortalConfig } from "@/components/DivisionPortalPlaceholderPage";
 
-const pillar = getEnterprisePillar("real-estate")!;
+const division = divisionPortalConfig["real-estate"];
 
 export const metadata: Metadata = {
-  title: `${pillar.title} | Ractysh Group`,
-  description: pillar.summary
+  title: `${division.title} Launching Soon | Ractysh Group`,
+  description: division.metadataDescription
 };
 
-export default async function RealEstateDivisionPage() {
-  const content = await getSiteContent();
-
-  return (
-    <MarketingChrome content={content}>
-      <EnterprisePillarLandingPage pillar={pillar} />
-    </MarketingChrome>
-  );
+export default function RealEstateDivisionPage() {
+  return <DivisionPortalPlaceholderPage division="real-estate" />;
 }

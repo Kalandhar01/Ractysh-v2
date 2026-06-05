@@ -57,12 +57,12 @@ export function AboutWhoWeAreEditorial({
           <p className="text-[0.72rem] font-semibold uppercase leading-none tracking-[0.28em] text-[#8d6a25]">
             WHO WE ARE
           </p>
-          <h2 className="font-cormorant mt-7 max-w-[43rem] text-[3.05rem] font-semibold leading-[0.96] tracking-normal text-[#20140f] sm:text-[4.05rem] lg:text-[4.3rem] xl:text-[4.55rem]">
+          <h2 className="mt-7 max-w-[43rem] [--ractysh-body-font:var(--font-cormorant)] [--ractysh-heading-tracking:-0.04em] font-display text-[clamp(2.65rem,7.2vw,4.9rem)] font-bold leading-[0.95] tracking-[-0.04em] text-[#17120f] [text-wrap:balance]">
             <span className="block">One ecosystem</span>
             <span className="block">built for modern</span>
             <span className="block">enterprise execution.</span>
           </h2>
-          <p className="mt-8 max-w-[35rem] text-[1rem] font-medium leading-[1.9] tracking-normal text-[#6b5d4f] md:text-[1.08rem]">
+          <p className="mt-8 max-w-[35rem] font-sans text-[clamp(1rem,1.18vw,1.12rem)] font-medium leading-[1.95] tracking-[0] text-[#51463c]">
             Ractysh integrates Architecture, Construction, Real Estate, Export & Import and OTC Exchange into one
             premium operational ecosystem designed for modern execution.
           </p>

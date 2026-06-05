@@ -415,7 +415,7 @@ function HeroSection() {
 
           <h1
             aria-label="Project execution coordinated through precision systems."
-            className="mt-7 max-w-[760px] font-cormorant text-[3.35rem] font-semibold leading-[0.94] text-[#18130f] sm:text-[4.65rem] lg:text-[5.25rem] xl:text-[5.9rem]"
+            className="mt-7 max-w-[760px] font-display text-[3.35rem] font-semibold leading-[0.94] text-[#18130f] sm:text-[4.65rem] lg:text-[5.25rem] xl:text-[5.9rem]"
           >
             {["Project execution", "coordinated through", "precision systems."].map((line, index) => (
               <motion.span
@@ -529,7 +529,7 @@ function OperationalEcosystemVisual() {
                 0{index + 1}
               </span>
             </div>
-            <p className="mt-3 max-w-[24rem] font-cormorant text-[1.58rem] font-semibold leading-tight text-[#18130f] sm:text-[1.85rem]">
+            <p className="mt-3 max-w-[24rem] font-display text-[1.58rem] font-semibold leading-tight text-[#18130f] sm:text-[1.85rem]">
               {layer.title}
             </p>
             <div className="pm-progress-line relative mt-4 h-px overflow-hidden bg-[#1c1712]/12">
@@ -557,7 +557,7 @@ function ExecutionProcess() {
       <div className="mx-auto max-w-[1140px]">
         <Reveal className="mx-auto max-w-[770px] text-center">
           <p className="text-[0.72rem] font-bold uppercase text-[#8e6f30]">Execution Process</p>
-          <h2 className="mt-5 font-cormorant text-[2.7rem] font-semibold leading-[0.98] text-[#18130f] sm:text-[3.8rem] lg:text-[4.35rem]">
+          <h2 className="mt-5 font-display text-[2.7rem] font-semibold leading-[0.98] text-[#18130f] sm:text-[3.8rem] lg:text-[4.35rem]">
             Strategy to delivery, governed as one enterprise rhythm.
           </h2>
           <p className="mx-auto mt-6 max-w-[630px] text-[1rem] font-medium leading-8 text-[#625649]">
@@ -584,9 +584,9 @@ function ExecutionProcess() {
                       <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] border border-[#d8c49b] bg-[#fffaf0] text-[#8e6f30]">
                         <Icon className="h-5 w-5" strokeWidth={1.9} />
                       </div>
-                      <span className="font-cormorant text-[3rem] font-semibold leading-none text-[#18130f]/10">0{index + 1}</span>
+                      <span className="font-display text-[3rem] font-semibold leading-none text-[#18130f]/10">0{index + 1}</span>
                     </div>
-                    <h3 className="mt-8 font-cormorant text-[2rem] font-semibold leading-none text-[#18130f]">{step.title}</h3>
+                    <h3 className="mt-8 font-display text-[2rem] font-semibold leading-none text-[#18130f]">{step.title}</h3>
                     <p className="mt-4 text-[0.96rem] font-medium leading-7 text-[#625649]">{step.body}</p>
                   </Reveal>
 
@@ -612,7 +612,7 @@ function LiveOperationModules() {
         <Reveal className="flex flex-col justify-between gap-7 md:flex-row md:items-end">
           <div>
             <p className="text-[0.72rem] font-bold uppercase text-[#8e6f30]">Live Operation Modules</p>
-            <h2 className="mt-5 max-w-[660px] font-cormorant text-[2.7rem] font-semibold leading-[0.98] text-[#18130f] sm:text-[3.8rem] lg:text-[4.35rem]">
+            <h2 className="mt-5 max-w-[660px] font-display text-[2.7rem] font-semibold leading-[0.98] text-[#18130f] sm:text-[3.8rem] lg:text-[4.35rem]">
               Floating control surfaces for enterprise coordination.
             </h2>
           </div>
@@ -637,7 +637,7 @@ function LiveOperationModules() {
                       Module 0{index + 1}
                     </span>
                   </div>
-                  <h3 className="mt-10 font-cormorant text-[2rem] font-semibold leading-tight text-[#18130f]">{module.title}</h3>
+                  <h3 className="mt-10 font-display text-[2rem] font-semibold leading-tight text-[#18130f]">{module.title}</h3>
                   <p className="mt-4 max-w-[28rem] text-[0.96rem] font-medium leading-7 text-[#625649]">{module.body}</p>
                   <div className="pm-module-connector mt-8 h-px bg-gradient-to-r from-[#c6a45b] via-[#d8c49b] to-transparent" />
                 </article>
@@ -658,7 +658,7 @@ function EnterpriseMetrics() {
           <div className="flex flex-col justify-between gap-6 border-b border-[#1c1712]/10 pb-8 md:flex-row md:items-end">
             <div>
               <p className="text-[0.72rem] font-bold uppercase text-[#8e6f30]">Enterprise Metrics</p>
-              <h2 className="mt-4 font-cormorant text-[2.55rem] font-semibold leading-none text-[#18130f] sm:text-[3.45rem]">
+              <h2 className="mt-4 font-display text-[2.55rem] font-semibold leading-none text-[#18130f] sm:text-[3.45rem]">
                 Minimal signals. Maximum clarity.
               </h2>
             </div>
@@ -671,7 +671,7 @@ function EnterpriseMetrics() {
           <div className="grid gap-5 pt-8 sm:grid-cols-2 lg:grid-cols-4">
             {metrics.map((metric) => (
               <div key={metric.label} className="pm-metric-tile rounded-[8px] border border-[#decda9]/72 bg-[#fffaf0]/58 p-5">
-                <p className="font-cormorant text-[3.25rem] font-semibold leading-none text-[#18130f] sm:text-[3.65rem]">{metric.value}</p>
+                <p className="font-display text-[3.25rem] font-semibold leading-none text-[#18130f] sm:text-[3.65rem]">{metric.value}</p>
                 <p className="mt-5 text-[0.92rem] font-bold text-[#1c1712]">{metric.label}</p>
                 <p className="mt-3 text-[0.84rem] font-medium leading-6 text-[#6a5d4d]">{metric.note}</p>
               </div>
@@ -700,7 +700,7 @@ function FullWidthVisual() {
           <div className="relative flex min-h-[34rem] items-end p-7 sm:p-10 lg:min-h-[43rem] lg:p-14">
             <div className="max-w-[650px]">
               <p className="text-[0.72rem] font-bold uppercase text-[#e2c476]">Controlled Enterprise Execution</p>
-              <h2 className="mt-5 font-cormorant text-[3rem] font-semibold leading-[0.96] text-[#fffaf0] sm:text-[4.25rem] lg:text-[5rem]">
+              <h2 className="mt-5 font-display text-[3rem] font-semibold leading-[0.96] text-[#fffaf0] sm:text-[4.25rem] lg:text-[5rem]">
                 Designed for
                 <span className="block">controlled enterprise</span>
                 <span className="block">execution.</span>
@@ -720,7 +720,7 @@ function ProjectExecutionCTA() {
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[8px] border border-[#d8c49b] bg-[#fffdf8]/76 text-[#8e6f30] shadow-[0_18px_44px_rgba(69,52,31,0.1)]">
           <BarChart3 className="h-5 w-5" strokeWidth={1.9} />
         </div>
-        <h2 className="mx-auto mt-7 max-w-[760px] font-cormorant text-[2.9rem] font-semibold leading-[0.98] text-[#18130f] sm:text-[4.1rem] lg:text-[4.8rem]">
+        <h2 className="mx-auto mt-7 max-w-[760px] font-display text-[2.9rem] font-semibold leading-[0.98] text-[#18130f] sm:text-[4.1rem] lg:text-[4.8rem]">
           Connect with the Ractysh project execution desk.
         </h2>
         <p className="mx-auto mt-6 max-w-[610px] text-[1rem] font-medium leading-8 text-[#625649]">

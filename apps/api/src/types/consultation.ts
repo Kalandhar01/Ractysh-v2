@@ -35,7 +35,6 @@ export const workflowStepDefinitions = [
 
 export type WorkflowStageKey = (typeof workflowStepDefinitions)[number]["key"];
 export type WorkflowStageStatus = "locked" | "active" | "waiting" | "completed" | "rejected";
-export type WorkflowAdminAction = "approve" | "reject" | "move_next" | "add_note" | "update_status" | "upload_response";
 export type UploadedDocumentKind = "submission" | "response";
 export type ConsultationStatus = "new" | "reviewed" | "contacted" | "archived";
 
@@ -68,7 +67,6 @@ export interface ConsultationWorkflowStage {
   position: number;
   status: WorkflowStageStatus;
   stateLabel: string;
-  adminNotes?: string;
   startedAt?: string;
   unlockedAt?: string;
   completedAt?: string;
@@ -103,20 +101,6 @@ export interface StatusHistoryRecord {
   createdAt: string;
 }
 
-export interface AdminActionRecord {
-  id: string;
-  consultationId: string;
-  stageId?: string;
-  stageKey?: WorkflowStageKey;
-  action: WorkflowAdminAction;
-  statusBefore?: string;
-  statusAfter?: string;
-  notes?: string;
-  adminId?: string;
-  adminEmail?: string;
-  createdAt: string;
-}
-
 export interface ConsultationRecord extends ConsultationSubmissionInput {
   _id: string;
   id: string;
@@ -126,7 +110,6 @@ export interface ConsultationRecord extends ConsultationSubmissionInput {
   workflowStages: ConsultationWorkflowStage[];
   logs: WorkflowLogRecord[];
   statusHistory: StatusHistoryRecord[];
-  adminActions: AdminActionRecord[];
   currentStageKey: WorkflowStageKey;
   status: ConsultationStatus;
   source: string;

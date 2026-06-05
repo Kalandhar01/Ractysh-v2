@@ -1,8 +1,8 @@
 import { serve } from "inngest/next";
-import { adminInngestFunctions } from "@/lib/inngest/functions";
+import { websiteInngestFunctions } from "@/lib/inngest/functions";
 import { inngest } from "@/lib/inngest/client";
 
 export const { GET, POST, PUT } = serve({
   client: inngest,
-  functions: adminInngestFunctions
+  functions: websiteInngestFunctions
 });

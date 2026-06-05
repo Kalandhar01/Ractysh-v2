@@ -7,6 +7,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowRight, Building2, CheckCircle2, Grid3X3, Ruler, ShieldCheck } from "lucide-react";
 import Link from "next/link";
+import { CompanyContactPanel } from "@/components/CompanyContactPanel";
 import { useLenis } from "@/components/providers/SmoothScrollProvider";
 import { ServiceRequestCTA } from "@/components/ServiceRequestCTA";
 
@@ -244,6 +245,7 @@ function FinalCTA() {
             Start Consultation
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
+          <CompanyContactPanel mode="consultation" tone="transparent" compact className="mt-6" />
         </div>
       </div>
     </section>
@@ -381,6 +383,7 @@ export function StructuralWorkExperience() {
                 <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </motion.div>
+            <CompanyContactPanel mode="consultation" tone="transparent" compact className="mt-6 max-w-4xl" />
           </div>
 
           <StructuralVisual />

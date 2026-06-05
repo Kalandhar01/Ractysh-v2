@@ -13,9 +13,6 @@ CREATE TYPE "WorkflowStageStatus" AS ENUM ('locked', 'active', 'waiting', 'compl
 -- CreateEnum
 CREATE TYPE "UploadedDocumentKind" AS ENUM ('submission', 'response');
 
--- CreateEnum
-CREATE TYPE "WorkflowAdminAction" AS ENUM ('approve', 'reject', 'move_next', 'add_note', 'update_status', 'upload_response');
-
 -- CreateTable
 CREATE TABLE "Consultation" (
     "id" TEXT NOT NULL,
@@ -52,7 +49,6 @@ CREATE TABLE "WorkflowStage" (
     "position" INTEGER NOT NULL,
     "status" "WorkflowStageStatus" NOT NULL DEFAULT 'locked',
     "stateLabel" TEXT NOT NULL DEFAULT 'Locked',
-    "adminNotes" TEXT,
     "startedAt" TIMESTAMP(3),
     "unlockedAt" TIMESTAMP(3),
     "completedAt" TIMESTAMP(3),
@@ -97,23 +93,6 @@ CREATE TABLE "UploadedDocument" (
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "UploadedDocument_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
-CREATE TABLE "AdminAction" (
-    "id" TEXT NOT NULL,
-    "consultationId" TEXT NOT NULL,
-    "stageId" TEXT,
-    "stageKey" "WorkflowStageKey",
-    "action" "WorkflowAdminAction" NOT NULL,
-    "statusBefore" TEXT,
-    "statusAfter" TEXT,
-    "notes" TEXT,
-    "adminId" TEXT,
-    "adminEmail" TEXT,
-    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT "AdminAction_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
@@ -169,12 +148,6 @@ CREATE INDEX "UploadedDocument_consultationId_kind_idx" ON "UploadedDocument"("c
 CREATE INDEX "UploadedDocument_stageId_idx" ON "UploadedDocument"("stageId");
 
 -- CreateIndex
-CREATE INDEX "AdminAction_consultationId_createdAt_idx" ON "AdminAction"("consultationId", "createdAt");
-
--- CreateIndex
-CREATE INDEX "AdminAction_stageId_idx" ON "AdminAction"("stageId");
-
--- CreateIndex
 CREATE INDEX "StatusHistory_consultationId_createdAt_idx" ON "StatusHistory"("consultationId", "createdAt");
 
 -- CreateIndex
@@ -194,12 +167,6 @@ ALTER TABLE "UploadedDocument" ADD CONSTRAINT "UploadedDocument_consultationId_f
 
 -- AddForeignKey
 ALTER TABLE "UploadedDocument" ADD CONSTRAINT "UploadedDocument_stageId_fkey" FOREIGN KEY ("stageId") REFERENCES "WorkflowStage"("id") ON DELETE SET NULL ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "AdminAction" ADD CONSTRAINT "AdminAction_consultationId_fkey" FOREIGN KEY ("consultationId") REFERENCES "Consultation"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "AdminAction" ADD CONSTRAINT "AdminAction_stageId_fkey" FOREIGN KEY ("stageId") REFERENCES "WorkflowStage"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "StatusHistory" ADD CONSTRAINT "StatusHistory_consultationId_fkey" FOREIGN KEY ("consultationId") REFERENCES "Consultation"("id") ON DELETE CASCADE ON UPDATE CASCADE;

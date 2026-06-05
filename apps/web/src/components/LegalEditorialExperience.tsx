@@ -67,7 +67,7 @@ export function LegalEditorialExperience({
           <div className="mx-auto max-w-[1000px] text-center">
             <Reveal>
               <p className="text-[0.78rem] font-semibold uppercase text-[#9a7428]">{eyebrow}</p>
-              <h1 className="mx-auto mt-5 max-w-[820px] text-[3.45rem] font-semibold leading-[0.92] text-[#18130f] [font-family:var(--font-cormorant)] sm:text-[4.5rem] md:text-[5.6rem] lg:text-[6.5rem]">
+              <h1 className="mx-auto mt-5 max-w-[820px] text-[3.45rem] font-semibold leading-[0.92] text-[#18130f] font-display sm:text-[4.5rem] md:text-[5.6rem] lg:text-[6.5rem]">
                 {document.title}
               </h1>
               <p className="mx-auto mt-7 max-w-[46rem] text-[1rem] leading-8 text-[#62584e] md:text-[1.12rem] md:leading-9">
@@ -115,7 +115,7 @@ export function LegalEditorialExperience({
                       <p className="text-[0.76rem] font-semibold uppercase text-[#9a7428]">
                         {String(index + 1).padStart(2, "0")}
                       </p>
-                      <h2 className="mt-3 text-[2.05rem] font-semibold leading-tight text-[#1b1511] [font-family:var(--font-cormorant)] md:text-[2.65rem]">
+                      <h2 className="mt-3 text-[2.05rem] font-semibold leading-tight text-[#1b1511] font-display md:text-[2.65rem]">
                         {section.title}
                       </h2>
                       <p className="mt-4 max-w-[54rem] text-[1rem] leading-8 text-[#5d5349] md:text-[1.05rem] md:leading-9">

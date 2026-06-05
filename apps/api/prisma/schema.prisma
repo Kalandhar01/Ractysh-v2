@@ -27,16 +27,12 @@ enum MediaAssetKind {
   other
 }
 
-enum UserRole {
-  admin
-  editor
-  viewer
-}
-
 enum InquiryStatus {
   new
-  qualified
   contacted
+  qualified
+  proposal_sent
+  won
   closed
   archived
 }
@@ -45,6 +41,27 @@ enum SubscriptionStatus {
   active
   unsubscribed
   bounced
+}
+
+enum NewsletterStatus {
+  draft
+  scheduled
+  published
+  archived
+}
+
+enum BlogStatus {
+  draft
+  scheduled
+  published
+  archived
+}
+
+enum CommentStatus {
+  pending
+  approved
+  rejected
+  archived
 }
 
 enum CareerApplicationStatus {
@@ -91,13 +108,165 @@ enum UploadedDocumentKind {
   response
 }
 
-enum WorkflowAdminAction {
-  approve
-  reject
-  move_next
-  add_note
-  update_status
-  upload_response
+enum IngestionSourceType {
+  website_contact_form
+  book_consultation_form
+  newsletter_form
+  service_inquiry_form
+  career_form
+  admin_newsletter
+  admin_project
+  admin_document
+  admin_media
+  api
+}
+
+enum IngestionEntityType {
+  lead
+  newsletter
+  project
+  document
+  media
+}
+
+enum IngestionStatus {
+  received
+  processing
+  completed
+  failed
+}
+
+enum IngestionPriority {
+  low
+  medium
+  high
+}
+
+enum LeadStatus {
+  new
+  qualified
+  contacted
+  proposal_sent
+  won
+  closed
+  archived
+}
+
+enum IngestedProjectStatus {
+  concept
+  active
+  delayed
+  completed
+  archived
+}
+
+enum IngestedMediaKind {
+  image
+  video
+  document
+  model
+  other
+}
+
+enum NotificationPriority {
+  low
+  medium
+  high
+  critical
+}
+
+enum NotificationStatus {
+  unread
+  read
+  archived
+}
+
+model Admin {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  name         String
+  imageUrl     String?
+  passwordHash String?
+  googleId     String?
+  active       Boolean    @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  roles        Role[]     @relation("AdminRoles")
+  auditLogs    AuditLog[]
+  settings     Settings[] @relation("SettingsUpdatedBy")
+  notifications Notification[]
+
+  @@index([active])
+  @@index([lastLoginAt])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?  @db.Text
+  permissions String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  admins      Admin[]  @relation("AdminRoles")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String?
+  action    String
+  entity    String
+  entityId  String?
+  summary   String   @db.Text
+  metadata  Json?
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+  admin     Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId, createdAt])
+  @@index([action, createdAt])
+  @@index([entity, entityId])
+}
+
+model Settings {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  label       String
+  scope       String   @default("global")
+  value       Json     @default("{}")
+  updatedById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  updatedBy   Admin?   @relation("SettingsUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  @@index([scope])
+  @@index([updatedById])
+}
+
+model Notification {
+  id         String               @id @default(cuid())
+  adminId    String?
+  dedupeKey  String               @unique
+  title      String
+  message    String               @db.Text
+  project    String               @default("group")
+  priority   NotificationPriority @default(medium)
+  status     NotificationStatus   @default(unread)
+  entity     String?
+  entityId   String?
+  actionUrl  String?
+  metadata   Json?
+  readAt     DateTime?
+  archivedAt DateTime?
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+  admin      Admin?               @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId, status, createdAt])
+  @@index([project, status, createdAt])
+  @@index([priority, createdAt])
+  @@index([entity, entityId])
 }
 
 model SiteConfig {
@@ -121,7 +290,6 @@ model SiteConfig {
   navItems          NavItem[]
   heroSections      HeroSection[]
   pageSections      PageSection[]
-  contentRevisions  ContentRevision[]
 }
 
 model NavItem {
@@ -225,6 +393,12 @@ model ServiceOffer {
   category     String
   href         String?
   imageUrl     String?
+  heroContent  Json             @default("{}")
+  metrics      Json             @default("[]")
+  images       String[]         @default([])
+  sections     Json             @default("[]")
+  cta          Json             @default("{}")
+  seo          Json             @default("{}")
   tags         String[]         @default([])
   status       PublishStatus    @default(published)
   position     Int              @default(0)
@@ -361,6 +535,231 @@ model BlogPost {
 
   @@index([status, publishedAt])
   @@index([category])
+}
+
+model Blog {
+  id             String        @id @default(cuid())
+  title          String
+  slug           String        @unique
+  excerpt        String        @db.Text
+  content        String        @db.Text
+  coverImage     String
+  coverImageAlt  String?
+  imageMetadata  Json?
+  author         String
+  category       String
+  tags           String[]      @default([])
+  featured       Boolean       @default(false)
+  status         BlogStatus    @default(draft)
+  publishedAt    DateTime?
+  readTime       String
+  seoTitle       String?
+  seoDescription String?       @db.Text
+  canonicalUrl   String?
+  views          Int           @default(0)
+  likes          Int           @default(0)
+  aiGenerated    Boolean       @default(false)
+  aiPrompt       String?       @db.Text
+  relatedSlugs   String[]      @default([])
+  newsletterId   String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  comments       BlogComment[]
+
+  @@index([status, publishedAt])
+  @@index([featured, status])
+  @@index([category])
+  @@index([views])
+  @@index([newsletterId])
+}
+
+model BlogComment {
+  id          String        @id @default(cuid())
+  blogId      String
+  authorName  String
+  authorEmail String
+  content     String        @db.Text
+  status      CommentStatus @default(pending)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  blog        Blog          @relation(fields: [blogId], references: [id], onDelete: Cascade)
+
+  @@index([blogId, status])
+  @@index([createdAt])
+}
+
+model Newsletter {
+  id          String           @id @default(cuid())
+  title       String
+  slug        String           @unique
+  excerpt     String           @db.Text
+  content     String           @db.Text
+  coverImage  String
+  category    String
+  author      String
+  featured    Boolean          @default(false)
+  status      NewsletterStatus @default(draft)
+  publishDate DateTime?
+  tags        String[]         @default([])
+  readTime    String
+  views       Int              @default(0)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  @@index([status, publishDate])
+  @@index([featured, status])
+  @@index([category])
+  @@index([views])
+}
+
+model Subscriber {
+  id        String             @id @default(cuid())
+  email     String             @unique
+  status    SubscriptionStatus @default(active)
+  source    String             @default("executive-intelligence-center")
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  @@index([status])
+  @@index([source])
+  @@index([createdAt])
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model IngestionEvent {
+  id           String              @id @default(cuid())
+  sourceType   IngestionSourceType
+  entityType   IngestionEntityType
+  status       IngestionStatus     @default(received)
+  priority     IngestionPriority   @default(high)
+  source       String
+  service      String?
+  location     String?
+  entityId     String?
+  entityModel  String?
+  payload      Json                @default("{}")
+  aiSummary    String?             @db.Text
+  errorMessage String?             @db.Text
+  startedAt    DateTime?
+  processedAt  DateTime?
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+  lead         Lead?
+  project      IngestedProject?
+  document     IngestedDocument?
+  media        IngestedMedia?
+
+  @@index([sourceType, createdAt])
+  @@index([entityType, createdAt])
+  @@index([status, createdAt])
+  @@index([priority, createdAt])
+  @@index([entityModel, entityId])
+}
+
+model Lead {
+  id               String               @id @default(cuid())
+  fullName         String
+  email            String
+  phone            String?
+  companyName      String?
+  source           String
+  sourceType       IngestionSourceType  @default(website_contact_form)
+  service          String?
+  location         String?
+  status           LeadStatus           @default(new)
+  message          String?              @db.Text
+  aiSummary        String?              @db.Text
+  metadata         Json?
+  ingestionEventId String?              @unique
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  ingestionEvent   IngestionEvent?      @relation(fields: [ingestionEventId], references: [id], onDelete: SetNull)
+
+  @@index([email])
+  @@index([sourceType, createdAt])
+  @@index([status, createdAt])
+  @@index([service])
+  @@index([location])
+}
+
+model IngestedProject {
+  id               String                @id @default(cuid())
+  title            String
+  division         String
+  status           IngestedProjectStatus @default(active)
+  progress         Int                   @default(0)
+  owner            String?
+  dueDate          DateTime?
+  priority         IngestionPriority     @default(high)
+  budget           Decimal?              @db.Decimal(14, 2)
+  location         String?
+  summary          String?               @db.Text
+  aiSummary        String?               @db.Text
+  metadata         Json?
+  ingestionEventId String?               @unique
+  createdAt        DateTime              @default(now())
+  updatedAt        DateTime              @updatedAt
+  ingestionEvent   IngestionEvent?       @relation(fields: [ingestionEventId], references: [id], onDelete: SetNull)
+
+  @@index([division, status])
+  @@index([status, dueDate])
+  @@index([priority, dueDate])
+  @@index([owner])
+}
+
+model IngestedDocument {
+  id               String          @id @default(cuid())
+  filename         String
+  mimeType         String
+  size             Int?
+  url              String?
+  provider         String          @default("metadata")
+  providerId       String?
+  category         String
+  projectId        String?
+  projectName      String?
+  uploadedBy       String          @default("admin")
+  uploadDate       DateTime        @default(now())
+  aiSummary        String?         @db.Text
+  metadata         Json?
+  ingestionEventId String?         @unique
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  ingestionEvent   IngestionEvent? @relation(fields: [ingestionEventId], references: [id], onDelete: SetNull)
+
+  @@index([category, uploadDate])
+  @@index([projectId])
+  @@index([projectName])
+  @@index([uploadDate])
+}
+
+model IngestedMedia {
+  id               String            @id @default(cuid())
+  kind             IngestedMediaKind  @default(image)
+  title            String
+  altText          String?
+  url              String?
+  category         String
+  tags             String[]          @default([])
+  projectId        String?
+  metadata         Json?
+  aiDescription    String?           @db.Text
+  ingestionEventId String?           @unique
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  ingestionEvent   IngestionEvent?   @relation(fields: [ingestionEventId], references: [id], onDelete: SetNull)
+
+  @@index([kind])
+  @@index([category, createdAt])
+  @@index([projectId])
+  @@index([createdAt])
 }
 
 model Statistic {
@@ -502,6 +901,9 @@ model CareerApplication {
   fullName     String
   email        String
   phone        String?
+  position     String
+  experience   String
+  message      String                  @db.Text
   resumeUrl    String?
   portfolioUrl String?
   coverLetter  String?                 @db.Text
@@ -513,25 +915,30 @@ model CareerApplication {
 
   @@index([jobId])
   @@index([email])
+  @@index([position])
   @@index([status])
+  @@index([createdAt])
 }
 
 model ContactInquiry {
-  id          String        @id @default(cuid())
-  fullName    String
-  email       String
-  phone       String?
-  companyName String?
-  interest    String?
-  message     String        @db.Text
-  status      InquiryStatus @default(new)
-  source      String        @default("website")
-  metadata    Json?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id         String        @id @default(cuid())
+  name       String
+  email      String
+  phone      String?
+  company    String?
+  service    String?
+  subject    String?
+  message    String        @db.Text
+  sourcePage String?
+  status     InquiryStatus @default(new)
+  notes      String?       @db.Text
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
 
   @@index([email])
   @@index([status, createdAt])
+  @@index([service])
+  @@index([sourcePage])
 }
 
 model ServiceRequest {
@@ -558,52 +965,6 @@ model Subscription {
   updatedAt      DateTime           @updatedAt
 }
 
-model AdminUser {
-  id               String            @id @default(cuid())
-  email            String            @unique
-  passwordHash     String
-  name             String?
-  role             UserRole          @default(admin)
-  active           Boolean           @default(true)
-  lastLoginAt      DateTime?
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  auditLogs        AuditLog[]
-  contentRevisions ContentRevision[]
-}
-
-model AuditLog {
-  id         String     @id @default(cuid())
-  actorId    String?
-  action     String
-  entityType String
-  entityId   String?
-  metadata   Json?
-  ipAddress  String?
-  userAgent  String?
-  createdAt  DateTime   @default(now())
-  actor      AdminUser? @relation(fields: [actorId], references: [id], onDelete: SetNull)
-
-  @@index([actorId])
-  @@index([entityType, entityId])
-  @@index([createdAt])
-}
-
-model ContentRevision {
-  id           String     @id @default(cuid())
-  siteConfigId String
-  authorId     String?
-  label        String
-  content      Json
-  published    Boolean    @default(false)
-  createdAt    DateTime   @default(now())
-  siteConfig   SiteConfig @relation(fields: [siteConfigId], references: [id], onDelete: Cascade)
-  author       AdminUser? @relation(fields: [authorId], references: [id], onDelete: SetNull)
-
-  @@index([siteConfigId, createdAt])
-  @@index([authorId])
-}
-
 model Consultation {
   id                        String             @id @default(cuid())
   trackingToken             String             @unique @default(uuid())
@@ -628,7 +989,6 @@ model Consultation {
   workflowStages            WorkflowStage[]
   workflowLogs              WorkflowLog[]
   uploadedDocuments         UploadedDocument[]
-  adminActions              AdminAction[]
   statusHistory             StatusHistory[]
 
   @@index([emailAddress])
@@ -646,7 +1006,6 @@ model WorkflowStage {
   position          Int
   status            WorkflowStageStatus @default(locked)
   stateLabel        String              @default("Locked")
-  adminNotes        String?             @db.Text
   startedAt         DateTime?
   unlockedAt        DateTime?
   completedAt       DateTime?
@@ -656,7 +1015,6 @@ model WorkflowStage {
   consultation      Consultation        @relation(fields: [consultationId], references: [id], onDelete: Cascade)
   workflowLogs      WorkflowLog[]
   uploadedDocuments UploadedDocument[]
-  adminActions      AdminAction[]
   statusHistory     StatusHistory[]
 
   @@unique([consultationId, key])
@@ -701,25 +1059,6 @@ model UploadedDocument {
   stage          WorkflowStage?       @relation(fields: [stageId], references: [id], onDelete: SetNull)
 
   @@index([consultationId, kind])
-  @@index([stageId])
-}
-
-model AdminAction {
-  id             String              @id @default(cuid())
-  consultationId String
-  stageId        String?
-  stageKey       WorkflowStageKey?
-  action         WorkflowAdminAction
-  statusBefore   String?
-  statusAfter    String?
-  notes          String?             @db.Text
-  adminId        String?
-  adminEmail     String?
-  createdAt      DateTime            @default(now())
-  consultation   Consultation        @relation(fields: [consultationId], references: [id], onDelete: Cascade)
-  stage          WorkflowStage?      @relation(fields: [stageId], references: [id], onDelete: SetNull)
-
-  @@index([consultationId, createdAt])
   @@index([stageId])
 }
 

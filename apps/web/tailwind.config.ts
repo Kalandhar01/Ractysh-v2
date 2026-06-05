@@ -17,15 +17,15 @@ const config: Config = {
       fontSize: {
         "ractysh-hero": [
           "clamp(4rem, 7vw, 7rem)",
-          { lineHeight: "0.95", letterSpacing: "-0.03em", fontWeight: "700" }
+          { lineHeight: "0.95", letterSpacing: "0", fontWeight: "700" }
         ],
         "ractysh-section": [
           "clamp(2.8rem, 4vw, 5rem)",
-          { lineHeight: "0.96", letterSpacing: "-0.03em", fontWeight: "700" }
+          { lineHeight: "0.96", letterSpacing: "0", fontWeight: "700" }
         ],
         "ractysh-card": [
           "clamp(1.5rem, 2vw, 2.2rem)",
-          { lineHeight: "1", letterSpacing: "-0.03em", fontWeight: "600" }
+          { lineHeight: "1", letterSpacing: "0", fontWeight: "600" }
         ]
       },
       colors: {
