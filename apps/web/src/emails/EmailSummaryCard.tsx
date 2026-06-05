@@ -1,4 +1,5 @@
 import { Column, Row, Section, Text } from "./emailPrimitives";
+import * as React from "react";
 import type { CSSProperties } from "react";
 import { ractyshEmailPalette } from "./branding";
 

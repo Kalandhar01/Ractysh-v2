@@ -1,3 +1,5 @@
+/* eslint-disable @next/next/no-head-element, @next/next/no-img-element -- Email markup renders raw HTML outside the Next page tree. */
+import * as React from "react";
 import type {
   AnchorHTMLAttributes,
   CSSProperties,
@@ -109,7 +111,7 @@ export function Button({ children, ...props }: ButtonProps) {
 }
 
 export function Img(props: ImgHTMLAttributes<HTMLImageElement>) {
-  return <img {...props} />;
+  return <img alt="" {...props} />;
 }
 
 export function Heading({ as = "h1", children, ...props }: HeadingProps) {
