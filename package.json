@@ -2,6 +2,7 @@
   "name": "ractysh-group-platform",
   "version": "1.0.0",
   "private": true,
+  "packageManager": "npm@11.13.0",
   "workspaces": [
     "apps/web",
     "apps/api",
