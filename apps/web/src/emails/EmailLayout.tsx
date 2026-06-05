@@ -7,7 +7,8 @@ import {
   Preview,
   Section,
   Text
-} from "@react-email/components";
+} from "./emailPrimitives";
+import * as React from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { getRactyshNewsletterEmailBrand, ractyshEmailPalette, type RactyshEmailBrand } from "./branding";
 import { EmailFooter } from "./EmailFooter";
